@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-DOC-09 |
 | Title | System Architecture Document |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (Batch 3) |
 | 0.2.0 | 2026-12-21 | Developer | Recorded ADR-001: SQLite only, SQLAlchemy ORM, controlled migrations; closed DEC-004 |
+| 0.3.0 | 2026-12-21 | Developer | Updated frontend to Next.js, React, TypeScript, CSS; added database row (ADR-001 final stack) |
 
 ## 1. Purpose
 
@@ -38,7 +39,7 @@ This document gives the top-level system architecture of FarmTwin: the parts, th
 
 ```mermaid
 flowchart LR
-    OP["Operator / Farmer"] -->|browser| WEB["Dashboard (HTML, CSS, JS, Chart.js, Three.js, Leaflet)"]
+    OP["Operator / Farmer"] -->|browser| WEB["Dashboard (Next.js, React, TypeScript, CSS; Chart.js, Three.js, Leaflet)"]
     ADM["Administrator"] -->|browser| WEB
     WEB <-->|HTTP REST + WebSocket| API["FarmTwin Backend (FastAPI + SQLAlchemy + SQLite)"]
     API <-->|Paho-MQTT| BRK["Mosquitto MQTT Broker"]
@@ -139,13 +140,14 @@ L1 and L2 work without the network. L3 and L4 add visibility and a second check.
 
 | Requirement area | Technology | Status |
 |---|---|---|
-| Frontend | HTML, CSS, JavaScript, Chart.js, Three.js, Leaflet | Approved baseline |
+| Frontend | Next.js, React, TypeScript, CSS; Chart.js, Three.js, Leaflet (ADR-001) | Approved baseline |
 | Backend | Python, FastAPI, SQLAlchemy ORM, SQLite only (ADR-001); controlled migrations | Approved baseline |
+| Database | SQLite only, single file `FarmTwin.db`; foreign keys on, WAL mode where suitable, controlled migrations (ADR-001, DBR-01..DBR-10) | Approved baseline |
 | IoT | MQTT, Mosquitto, Paho-MQTT, WebSocket | Approved baseline |
 | Firmware | ESP32 DevKit V1, Arduino framework | Approved baseline |
 | AI | Python, Colab, PyTorch or TensorFlow (DEC-002), MobileNetV3-class CNN, YOLOv8n, Random Forest/XGBoost | Approved baseline / Pending decision |
 | AI serving | Separate local FastAPI service on localhost (proposed, DEC-009) | Pending decision |
-| Frontend serving | Static files served by FastAPI (proposed, DEC-008) | Pending decision |
+| Frontend serving | Next.js production server on a local port, or Next.js static export served by FastAPI (proposed, revised DEC-008) | Pending decision |
 
 ## 10. Module to component map
 

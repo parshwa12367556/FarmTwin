@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-DOC-20 |
 | Title | Deployment Architecture |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (Batch 3) |
 | 0.2.0 | 2026-12-21 | Developer | Recorded ADR-001: SQLite in every environment; closed DEC-004 |
+| 0.3.0 | 2026-12-21 | Developer | Added Next.js frontend process, port and start step per ADR-001 (DEC-008 pending) |
 
 ## 1. Purpose
 
@@ -39,8 +40,9 @@ ADR-001 applies to every environment: SQLite is the only database in ENV-01 to E
 flowchart LR
     subgraph LAPTOP["Windows laptop (8 GB RAM)"]
         subgraph BROWSER["Browser (Chrome or Edge)"]
-            WEB["C-WEB dashboard + C-DT Twin + C-MAP + C-CH"]
+            WEB["Rendered dashboard: C-WEB, C-DT, C-MAP, C-CH"]
         end
+        WEBAPP["Process: Next.js frontend (port 3000, or static export served by FastAPI per DEC-008)"]
         subgraph API_PROC["Process: farmtwin-api (Python, port 8000)"]
             API["FastAPI app"]
             MQ["Paho MQTT client thread"]
@@ -50,11 +52,12 @@ flowchart LR
             AIS["FastAPI app + model files + KB"]
         end
         BRK["Process: mosquitto (port 1883, localhost)"]
-        DBF[("farmtwin.db (SQLite file)")]
+        DBF[("FarmTwin.db (SQLite file)")]
         SIM["Process: simulator/sim_device.py"]
         ENVF[".env (not committed)"]
     end
-    WEB <-->|HTTP :8000, WS :8000/ws| API
+    WEB <-->|HTTP :3000 or :8000| WEBAPP
+    WEBAPP <-->|HTTP :8000, WS :8000/ws| API
     API <-->|localhost:8001 HTTP| AIS
     API <-->|localhost:1883 MQTT| BRK
     SIM <-->|MQTT| BRK
@@ -74,7 +77,8 @@ Figure FT-DOC-20-1: Development deployment. Source: `diagrams/FT-DOC-20_Fig-1.mm
 | Process | Port | Bind | Depends on | Purpose |
 |---|---|---|---|---|
 | Mosquitto (`mosquitto`) | 1883 | localhost now; LAN with auth for hardware tests | Config file, password file | MQTT broker |
-| Backend (`farmtwin-api`) | 8000 | localhost or LAN for a phone on the same network | Mosquitto, SQLite, AI service for AI routes | REST API, WebSocket, MQTT client |
+| Backend (`farmtwin-api`) | 8000 | localhost or LAN for a phone on the same network | Mosquitto, SQLite (`FarmTwin.db`), AI service for AI routes | REST API, WebSocket, MQTT client |
+| Frontend (Next.js) | 3000 proposed (or 8000 as static export) | localhost | Backend for REST and WebSocket | Next.js, React, TypeScript app; serving method is DEC-008 |
 | AI service (`farmtwin-ai`) | 8001 | localhost only | Model files, KB files | Inference, fertilizer rules, advisory |
 | Simulator (`sim_device.py`) | — | outbound only | Mosquitto | Simulated telemetry and ACK |
 | Browser | — | — | Backend | Dashboard, Twin, map, charts |
@@ -97,17 +101,19 @@ Values are never written in documents or committed. The file is `.env` in `backe
 | `FT_CMD_TIMEOUT_S`, `FT_HEARTBEAT_TIMEOUT_S` | Backend | Timeouts (may move to settings table) |
 | `FT_MODEL_DIR` | AI service | Model file folder |
 | `FT_KB_DIR` | AI service | Advisory knowledge base folder |
+| `NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_WS_URL` | Frontend | Backend REST and WebSocket addresses at build time |
 
 Device secrets for the rover and simulator are stored in the devices table (hashed or protected) and in the broker password file. They are not in source control.
 
 ## 6. Start order (development and demo)
 
 1. Mosquitto broker.
-2. Backend `farmtwin-api` (connects to broker, creates or migrates SQLite database, starts WebSocket).
+2. Backend `farmtwin-api` (connects to broker, runs SQLite migrations on `FarmTwin.db`, starts WebSocket).
 3. AI service `farmtwin-ai` (loads model files and KB).
-4. Browser opens the dashboard on `http://localhost:8000`.
-5. Simulator starts (or the rover powers on in ENV-04).
-6. Check `GET /health`: database, broker and AI service must report up (FR-M18-03).
+4. Frontend: build with Next.js and serve it per DEC-008 (static export through FastAPI, or `next start` on port 3000).
+5. Browser opens the dashboard (on port 8000 or 3000, per DEC-008).
+6. Simulator starts (or the rover powers on in ENV-04).
+7. Check `GET /health`: database, broker and AI service must report up (FR-M18-03).
 
 Stop order: simulator or rover first, then AI service, then backend, then broker. Stopping the backend does not stop the rover: firmware interlocks keep the rover safe on link loss (FR-M17-04).
 
@@ -137,7 +143,7 @@ Colab is an offline step. No runtime request from the demo depends on Colab or t
 
 1. Map tiles are cached locally for the demo area (NFR-REL-06, ASM-015).
 2. AI inference runs locally (DEC-009).
-3. No CDN is used for Chart.js, Three.js or Leaflet: library files are stored in `frontend/vendor/`.
+3. No CDN is used: Next.js, React, Chart.js, Three.js and Leaflet are bundled from local npm packages; CSS and fonts are local.
 4. Fonts and icons are local.
 5. A pre-loaded history dataset is available if telemetry fails.
 
@@ -146,6 +152,7 @@ Colab is an offline step. No runtime request from the demo depends on Colab or t
 | Item | Method | Rollback |
 |---|---|---|
 | Backend or AI code | Replace files and restart the process | Keep the previous version folder or git commit |
+| Frontend | Rebuild Next.js app from a known commit and restart or redeploy the export | Re-serve the previous build |
 | Database schema | Tracked migrations (NFR-COMP-04) | Restore the database file copy taken before migration |
 | Model version | Copy new file and register a new version; switch the active version | Switch back to the previous version |
 | Knowledge base | Versioned folder; new version activated after check | Keep previous folder |

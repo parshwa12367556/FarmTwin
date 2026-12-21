@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-PM-02 |
 | Title | Document Control and Naming Standard |
-| Version | 0.2.0 |
+| Version | 0.4.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -16,6 +16,8 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (Batch 1) |
 | 0.2.0 | 2026-12-21 | Developer | Added 15_Security_and_Privacy folder, SEC and ST ID patterns, security file naming and status note |
+| 0.3.0 | 2026-12-21 | Developer | Added ADR-nnn ID pattern and ADR file naming rule (ADR-001) |
+| 0.4.0 | 2026-12-21 | Developer | Noted the second numbered documentation tree and provisional PLAN-xx-nn IDs (DEC-014) |
 
 ## 1. Purpose
 
@@ -46,7 +48,7 @@ FarmTwin/docs/
 
 Rules:
 
-1. Do not add new top-level folders without approval. `15_Security_and_Privacy/` was added with owner approval (security addendum, 2026-12-21).
+1. Do not add new top-level folders without approval. `15_Security_and_Privacy/` was added with owner approval (security addendum, 2026-12-21). A second numbered tree (`01_Requirements_and_Analysis/`, `02_System_Architecture/`, `03_UI_UX_Design/`, `04_Database_Design/`, `05_Backend_and_API/`, `06_Frontend_Development/`, `07_IoT_and_Communication/`, `08_Hardware_and_Electronics/`, `09_Firmware_Development/`, `10_Digital_Twin/`, `11_AI_and_Machine_Learning/`, `12_Testing_and_Quality_Assurance/`, `13_Deployment_and_Maintenance/`, `14_Final_Report_and_Delivery/`, diagram subfolders) was added at owner request on 2026-12-21. Its files use the pattern `NN_<Title>.md` or `NN_<Title>.csv` and provisional IDs `PLAN-<AREA>-<nn>`; relation to the FT-DOC set is DEC-014.
 2. Source diagrams live in `diagrams/`. A document copies a diagram inline with a caption and points to the source file.
 3. Empty folders hold a `.gitkeep` file until content is added.
 
@@ -59,6 +61,7 @@ Pattern: `FT-<TYPE>-<NN>_<Title>.md`
 - Title: PascalCase words joined by underscores, no spaces, no version in the filename.
 - Example: `FT-DOC-13_Digital_Twin_Architecture.md`.
 - Exception for the security set: files in `15_Security_and_Privacy/` use the approved addendum names `NN_<TITLE>.md` (for example `04_THREAT_MODEL.md`). The control register is `03_SECURITY_CONTROL_REGISTER.csv`. These files do not take `FT-DOC-NN` IDs.
+- Exception for architecture decision records: `ADR-<NNN>-<Title-With-Hyphens>.md` (for example `ADR-001-Technology-Stack.md`) in `03_System_Architecture/`. These files do not take `FT-DOC-NN` IDs and their version starts at 1.0.0 when approved.
 
 ## 4. Identifier scheme
 
@@ -74,7 +77,8 @@ Pattern: `FT-<TYPE>-<NN>_<Title>.md`
 | Non-functional requirement | `NFR-<CAT>-nn` | NFR-SEC-02 |
 | Hardware requirement | `HR-nn` | HR-08 |
 | Test case | `TC-<AREA>-nn` | TC-API-05 |
-| Decision | `DEC-nnn` | DEC-002 |
+| Decision (open or resolved) | `DEC-nnn` | DEC-002 |
+| Architecture decision record | `ADR-nnn` | ADR-001 |
 | Assumption | `ASM-nnn` | ASM-004 |
 | Open question | `OQ-nnn` | OQ-003 |
 | Risk | `RSK-nnn` | RSK-001 |

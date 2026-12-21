@@ -1,0 +1,11 @@
+flowchart LR
+    D["Device X (firmware or simulator)"] -->|"CONNECT user=X, secret"| B["Broker: password check"]
+    B -->|"invalid"| X1["Refuse connection, log event"]
+    B -->|"valid"| C["Session opened; ACL for X applied"]
+    C --> D
+    D -->|"publish telemetry, status, ack, event"| A["ACL check: own subtree only"]
+    A -->|"deny"| X2["Drop message, log, optional alert"]
+    A -->|"allow"| T["Route to backend"]
+    T -->|"command on X/cmd"| A2["ACL: backend account only"]
+    A2 --> D
+    D -->|"link lost"| L["Broker publishes last will: status offline, retained"]

@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-DOC-11 |
 | Title | Software Architecture Document |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (Batch 3) |
 | 0.2.0 | 2026-12-21 | Developer | Recorded ADR-001: SQLite only, SQLAlchemy ORM, controlled migrations |
+| 0.3.0 | 2026-12-21 | Developer | Updated frontend to Next.js, React, TypeScript, CSS per ADR-001 |
 
 ## 1. Purpose
 
@@ -29,7 +30,7 @@ This document describes the software architecture of the FarmTwin backend, AI se
 | Internal layering | Router → Service → Repository → Model | Clear test seams; modules stay separate | Proposed design |
 | AI service | Separate local FastAPI process on port 8001 | Model memory and dependencies stay out of the API process; models can restart alone (DEC-009) | Pending decision |
 | Realtime link | WebSocket endpoint `/ws` | Native FastAPI support; no extra service (DEC-006) | Pending decision |
-| Frontend | Static HTML/CSS/JS served by FastAPI, no build step | Small toolchain; no Node build on 8 GB laptop (DEC-008) | Pending decision |
+| Frontend | Next.js, React, TypeScript, CSS; Chart.js, Three.js, Leaflet | Approved baseline (ADR-001). Typed React app; Node toolchain for build. Serving method is DEC-008. | Approved baseline |
 | Database | SQLite only (ADR-001); SQLAlchemy ORM; controlled migrations | Approved baseline: one file database for all modules; alternatives excluded | Approved baseline |
 | MQTT client | Paho-MQTT in a background thread | Approved stack; runs beside FastAPI | Approved baseline |
 | Simulator | Python script publishing the firmware schema | Full path test before hardware (DEC-005) | Pending decision |
@@ -150,11 +151,14 @@ FarmTwin/
 │   │   ├── registry/        # model versions and metadata
 │   │   └── kb/              # advisory entries
 │   └── requirements.txt
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   ├── js/                  # app.js, ws.js, twin.js, map.js, charts.js, modules/
-│   └── assets/              # offline map tiles (later)
+├── frontend/                # Next.js app (TypeScript)
+│   ├── app/                 # routes and pages per module view
+│   ├── components/          # panels, Twin, map, charts, shared UI
+│   ├── lib/                 # api.ts, ws.ts, store.ts, types.ts
+│   ├── styles/              # CSS files
+│   ├── public/              # static assets, offline map tiles (later)
+│   ├── package.json
+│   └── tsconfig.json
 ├── simulator/
 │   └── sim_device.py
 ├── firmware/                # created in PH-13 (ESP32)
@@ -190,14 +194,16 @@ Rules:
 
 | Part | File (proposed) | Responsibility |
 |---|---|---|
-| Shell | `index.html`, `app.js` | Routing between views, role-based menu, login state |
-| API client | `api.js` | REST calls, token attach, error display |
-| WebSocket client | `ws.js` | Connect, subscribe to device, auto-reconnect with backoff, update store |
-| Client store | `store.js` | Latest snapshot per device, alert list, command state |
-| Live views | `modules/*.js` | Bind store data to panels; show source and stale labels |
-| Twin | `twin.js` | Three.js scene, model parts, indicator updates |
-| Map | `map.js` | Leaflet map, marker, accuracy circle, track polyline |
-| Charts | `charts.js` | Chart.js time-series, min/max/avg |
+| Shell | `app/layout.tsx`, `app/page.tsx` | Routing between views, role-based menu, login state |
+| Module views | `app/<view>/page.tsx` | One route per module view (M03..M22) |
+| UI components | `components/` | Panels, forms, alert banner, shared UI |
+| API client | `lib/api.ts` | Typed REST calls, token attach, error display |
+| WebSocket client | `lib/ws.ts` | Connect, subscribe to device, auto-reconnect with backoff, update store |
+| Client store | `lib/store.ts` | Latest snapshot per device, alert list, command state |
+| Twin | `components/twin/` | Three.js scene, model parts, indicator updates |
+| Map | `components/map/` | Leaflet map, marker, accuracy circle, track polyline |
+| Charts | `components/charts/` | Chart.js time-series, min/max/avg |
+| Types | `lib/types.ts` | Shared TypeScript types that mirror the API schemas |
 
 Frontend rules:
 
@@ -249,6 +255,7 @@ Log rules: UTC timestamps, device ID, component ID and request or command ID in 
 | MQTT host, port, user, password | env file | `FT_MQTT_HOST`, `FT_MQTT_PORT`, `FT_MQTT_USER`, `FT_MQTT_PASSWORD` |
 | AI service URL and token | env file | `FT_AI_URL`, `FT_AI_TOKEN` |
 | Token expiry, timeouts, limits | env file or settings table | `FT_ACCESS_TOKEN_MINUTES`, `FT_CMD_TIMEOUT_S`, `FT_HEARTBEAT_TIMEOUT_S` |
+| Frontend API and WebSocket base URLs | Next.js public env file | `NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_WS_URL` |
 
 Rules: the env file is in `.gitignore`. Thresholds that an operator edits at runtime live in the database (NFR-MAINT-04), not in code.
 

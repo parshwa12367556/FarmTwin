@@ -1,0 +1,48 @@
+# Navigation Structure
+
+| Field | Value |
+|---|---|
+| Document ID | PLAN-UX-04 |
+| Title | Navigation Structure |
+| Version | 0.1.0 |
+| Status | Draft – skeleton for review |
+| Date | 2026-12-21 |
+| Owner | Individual Developer (Project Owner) |
+| Applies to | FarmTwin – Smart Agricultural Rover |
+
+## Revision history
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 03_UI_UX_Design structure request |
+
+## 1. Purpose
+
+This file reserves the place for **Navigation Structure** in the `03_UI_UX_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+
+## 2. Current status
+
+| Item | State |
+|---|---|
+| Content | Skeleton only – needs writing or consolidation |
+| Design approved | No |
+| Implemented | No |
+| Tested | No |
+
+## 3. Planned content
+
+Write the content for navigation structure with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+
+## 4. Authoritative related documents
+
+The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+
+- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (FR-M03-03, NFR-USE-01..06)
+- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md` (C-WEB, C-DT, C-MAP, C-CH)
+- `03_System_Architecture/ADR-001-Technology-Stack.md` (Next.js, React, TypeScript, CSS)
+
+## 5. Open items
+
+| Ref | Item |
+|---|---|
+| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |

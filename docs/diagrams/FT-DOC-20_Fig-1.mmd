@@ -1,8 +1,9 @@
 flowchart LR
     subgraph LAPTOP["Windows laptop (8 GB RAM)"]
         subgraph BROWSER["Browser (Chrome or Edge)"]
-            WEB["C-WEB dashboard + C-DT Twin + C-MAP + C-CH"]
+            WEB["Rendered dashboard: C-WEB, C-DT, C-MAP, C-CH"]
         end
+        WEBAPP["Process: Next.js frontend (port 3000, or static export served by FastAPI per DEC-008)"]
         subgraph API_PROC["Process: farmtwin-api (Python, port 8000)"]
             API["FastAPI app"]
             MQ["Paho MQTT client thread"]
@@ -12,11 +13,12 @@ flowchart LR
             AIS["FastAPI app + model files + KB"]
         end
         BRK["Process: mosquitto (port 1883, localhost)"]
-        DBF[("farmtwin.db (SQLite file)")]
+        DBF[("FarmTwin.db (SQLite file)")]
         SIM["Process: simulator/sim_device.py"]
         ENVF[".env (not committed)"]
     end
-    WEB <-->|HTTP :8000, WS :8000/ws| API
+    WEB <-->|HTTP :3000 or :8000| WEBAPP
+    WEBAPP <-->|HTTP :8000, WS :8000/ws| API
     API <-->|localhost:8001 HTTP| AIS
     API <-->|localhost:1883 MQTT| BRK
     SIM <-->|MQTT| BRK

@@ -1,5 +1,5 @@
 flowchart LR
-    OP["Operator / Farmer"] -->|browser| WEB["Dashboard (HTML, CSS, JS, Chart.js, Three.js, Leaflet)"]
+    OP["Operator / Farmer"] -->|browser| WEB["Dashboard (Next.js, React, TypeScript, CSS; Chart.js, Three.js, Leaflet)"]
     ADM["Administrator"] -->|browser| WEB
     WEB <-->|HTTP REST + WebSocket| API["FarmTwin Backend (FastAPI + SQLAlchemy + SQLite)"]
     API <-->|Paho-MQTT| BRK["Mosquitto MQTT Broker"]

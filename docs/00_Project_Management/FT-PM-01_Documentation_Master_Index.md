@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-PM-01 |
 | Title | Documentation Master Index |
-| Version | 0.2.0 |
+| Version | 0.5.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -16,6 +16,9 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (Batch 1) |
 | 0.2.0 | 2026-12-21 | Developer | Added Batch 3 states and the 15_Security_and_Privacy security set |
+| 0.3.0 | 2026-12-21 | Developer | Added ADR-001 document; recorded ADR-001 stack change (Next.js frontend, SQLite only) |
+| 0.4.0 | 2026-12-21 | Developer | Security folder: design files 06–14 and templates 16–22 created (21 of 23 files) |
+| 0.5.0 | 2026-12-21 | Developer | Added Section 4B: numbered documentation tree (177 files + 12 diagram subfolders); security placeholders 01/03 |
 
 ## 1. Purpose
 
@@ -145,6 +148,7 @@ This index is the single entry point to the FarmTwin documentation set. It lists
 | FT-PM-03 | Decision Register | 00_Project_Management | Created |
 | FT-PM-04 | Assumptions Register | 00_Project_Management | Created |
 | FT-PM-05 | Glossary and Terminology | 00_Project_Management | Created |
+| ADR-001 | Technology Stack Decision (Approved baseline, closes DEC-004) | 03_System_Architecture | Approved |
 
 ## 4A. Security documentation set (15_Security_and_Privacy)
 
@@ -153,34 +157,65 @@ Added by the owner security addendum (2026-12-21). This set is in addition to th
 | File | Content | State |
 |---|---|---|
 | `00_SECURITY_FRAMEWORK_BASELINE.md` | Rules, lifecycle, inventory, schedule | Created |
-| `01_UNIVERSAL_SECURITY_CHECKLIST.md` | Exact copy of 300-item checklist | Blocked – source text missing (BLK-01) |
+| `01_UNIVERSAL_SECURITY_CHECKLIST.md` | Exact copy of 300-item checklist | Placeholder only – source text missing (BLK-01) |
 | `02_FARMTWIN_SECURITY_REQUIREMENTS.md` | SEC-301..SEC-360 | Created |
-| `03_SECURITY_CONTROL_REGISTER.csv` | 17-column control register | Blocked – needs the 300-item text |
+| `03_SECURITY_CONTROL_REGISTER.csv` | 17-column control register | Header row only, 0 rows – needs the 300-item text (BLK-01) |
 | `04_THREAT_MODEL.md` | Assets, boundaries, attack surface, 26 threats | Created |
 | `05_SECURITY_ARCHITECTURE.md` | Control layers, phase gates, tools, acceptance criteria | Created |
-| `06_AUTHENTICATION_AND_AUTHORIZATION.md` | Auth design | Planned |
-| `07_API_AND_WEBSOCKET_SECURITY.md` | API and WS security | Planned |
-| `08_MQTT_AND_ESP32_SECURITY.md` | Broker and firmware security | Planned |
-| `09_DATABASE_AND_DATA_SECURITY.md` | Database security | Planned |
-| `10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md` | Secrets and dependencies | Planned |
-| `11_AI_AND_ML_SECURITY.md` | AI security | Planned |
-| `12_DIGITAL_TWIN_SECURITY.md` | Twin security | Planned |
-| `13_HARDWARE_AND_PHYSICAL_SAFETY.md` | Hardware safety | Planned |
-| `14_PRIVACY_AND_DATA_PROTECTION.md` | Privacy | Planned |
-| `15_SECURITY_TEST_PLAN.md` | 60 security tests ST-... and schedule | Created |
-| `16_SECURITY_AUDIT_REPORT.md` | Audit report | Planned |
-| `17_VULNERABILITY_REGISTER.md` | Findings register | Planned |
-| `18_SECURITY_INCIDENT_RESPONSE.md` | Incident response | Planned |
-| `19_BACKUP_AND_RECOVERY_SECURITY.md` | Backup security | Planned |
-| `20_DEPENDENCY_AUDIT_REPORT.md` | Scan evidence | Planned |
-| `21_SECRETS_SCAN_REPORT.md` | Scan evidence | Planned |
-| `22_PRODUCTION_SECURITY_ACCEPTANCE.md` | Release acceptance | Planned |
+| `06_AUTHENTICATION_AND_AUTHORIZATION.md` | Auth design | Created |
+| `07_API_AND_WEBSOCKET_SECURITY.md` | API and WS security | Created |
+| `08_MQTT_AND_ESP32_SECURITY.md` | Broker and firmware security | Created |
+| `09_DATABASE_AND_DATA_SECURITY.md` | Database security (ADR-001) | Created |
+| `10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md` | Secrets and dependencies | Created |
+| `11_AI_AND_ML_SECURITY.md` | AI security | Created |
+| `12_DIGITAL_TWIN_SECURITY.md` | Twin security | Created |
+| `13_HARDWARE_AND_PHYSICAL_SAFETY.md` | Hardware safety | Created |
+| `14_PRIVACY_AND_DATA_PROTECTION.md` | Privacy | Created |
+| `15_SECURITY_TEST_PLAN.md` | 63 security tests ST-... and schedule | Created |
+| `16_SECURITY_AUDIT_REPORT.md` | Audit report | Created – template, no audit run |
+| `17_VULNERABILITY_REGISTER.md` | Findings register | Created – empty register |
+| `18_SECURITY_INCIDENT_RESPONSE.md` | Incident response | Created |
+| `19_BACKUP_AND_RECOVERY_SECURITY.md` | Backup security | Created |
+| `20_DEPENDENCY_AUDIT_REPORT.md` | Scan evidence | Created – template, no scan run |
+| `21_SECRETS_SCAN_REPORT.md` | Scan evidence | Created – template, no scan run |
+| `22_PRODUCTION_SECURITY_ACCEPTANCE.md` | Release acceptance | Created – template, not started |
+
+## 4B. Numbered documentation tree (added 2026-12-21)
+
+A second documentation tree was requested by the owner on 2026-12-21. All paths exist. The files are **skeletons** (`PLAN-<AREA>-<nn>` provisional IDs) with a standard header, a notice that they hold no design content, and links to the authoritative FT documents. They are not approved designs and contain no results.
+
+| Folder | Files | State |
+|---|---|---|
+| `00_Project_Management/` | 11 | Skeleton created (next to FT-PM-01..05) |
+| `01_Requirements_and_Analysis/` | 12 md + 1 CSV matrix | Skeleton created; CSV header only |
+| `02_System_Architecture/` | 10 | Skeleton created |
+| `03_UI_UX_Design/` | 9 | Skeleton created |
+| `04_Database_Design/` | 10 | Skeleton created (ADR-001 applies: SQLite only) |
+| `05_Backend_and_API/` | 13 | Skeleton created |
+| `06_Frontend_Development/` | 11 | Skeleton created (Next.js, React, TypeScript, CSS) |
+| `07_IoT_and_Communication/` | 11 | Skeleton created |
+| `08_Hardware_and_Electronics/` | 15 | Skeleton created |
+| `09_Firmware_Development/` | 11 | Skeleton created |
+| `10_Digital_Twin/` | 10 | Skeleton created |
+| `11_AI_and_Machine_Learning/` | 17 | Skeleton created |
+| `12_Testing_and_Quality_Assurance/` | 13 md + 2 CSV | Skeleton created; CSVs header only |
+| `13_Deployment_and_Maintenance/` | 11 | Skeleton created |
+| `14_Final_Report_and_Delivery/` | 10 | Skeleton created |
+| `15_Security_and_Privacy/` | 23 | Already created in the security work; 01 and 03 are placeholders (BLK-01) |
+| `diagrams/` subfolders | 12 folders with `.gitkeep` | Created: `system_architecture`, `use_case`, `data_flow`, `database_erd`, `api_sequence`, `mqtt_communication`, `hardware_circuit`, `firmware_flow`, `digital_twin`, `ai_ml_pipeline`, `security_threat_model`, `deployment` |
+
+Totals: 177 files in the numbered tree (174 Markdown skeletons + 3 header-only CSV) plus 23 security files and 12 diagram subfolders. Rules:
+
+1. The FT-DOC / FT-PM set stays the source of truth until the owner decides DEC-014.
+2. Skeleton files are not duplicated copies of FT-DOC content. They point to the related FT document.
+3. No skeleton file carries `Implemented`, `Tested` or a result claim.
+4. When DEC-014 is answered, the two trees are merged or the skeletons are filled in later batches.
 
 ## 5. Documentation batches
 
 | Batch | Scope | Documents | Status |
 |---|---|---|---|
-| S | Security baseline and security-by-design set | `15_Security_and_Privacy/` 23 files, SEC-001..SEC-360 | Draft created – for review; 2 files blocked (BLK-01) |
+| S | Security baseline and security-by-design set | `15_Security_and_Privacy/` 23 files, SEC-001..SEC-360 | Draft created – for review; 21 of 23 files created; 2 blocked (BLK-01) |
 | 1 | Project foundation and project management | FT-PM-01..05, FT-DOC-01..06 | Approved 2026-12-21; updated with security baseline 2026-12-21 |
 | 2 | Requirements and scope | FT-DOC-07, FT-DOC-08 | Approved 2026-12-21 |
 | 3 | System architecture and design | FT-DOC-09..12, FT-DOC-15..20 | Draft created – for review |
@@ -200,7 +235,7 @@ Note: FT-DOC-13 (Digital Twin Architecture) and FT-DOC-14 (AI/ML Architecture) a
 | `FarmTwin/requirements.txt` | Exists, empty |
 | `FarmTwin/.gitignore` | Exists, empty |
 | `FarmTwin/docs/` | Created in Batch 1; 15_Security_and_Privacy added 2026-12-21 |
-| `FarmTwin/docs/15_Security_and_Privacy/` | 5 security documents created; checklist and CSV register blocked (BLK-01) |
+| `FarmTwin/docs/15_Security_and_Privacy/` | 21 of 23 security files created; checklist (01) and CSV register (03) blocked (BLK-01); report templates 16, 17, 20, 21, 22 hold no results |
 | Application source code | Not present |
 | Hardware | Not purchased |
 | Implementation or test evidence | None |
@@ -210,5 +245,7 @@ Note: FT-DOC-13 (Digital Twin Architecture) and FT-DOC-14 (AI/ML Architecture) a
 - Approve this index and the document set.
 - Approve DEC-001 (batch placement of FT-DOC-13 and FT-DOC-14).
 - **BLK-01:** place the original 300-item checklist text in the project (as `01_UNIVERSAL_SECURITY_CHECKLIST.md` or a source file). The applicability mapping and the CSV register wait for it.
+- DEC-004 is closed by ADR-001 (SQLite only). Batch 4 documents must follow ADR-001 (database rules DBR-01..DBR-10). DEC-008 (Next.js delivery) is pending with revised options.
+- **DEC-014:** choose how the numbered tree (00..14, PLAN-xx-nn skeletons) relates to the FT-DOC / FT-PM set before Batch 4 starts.
 - Approve DEC-011 (link of `10_Security/` to `15_Security_and_Privacy/`), DEC-012 (password hash) and DEC-013 (security tools).
 - All other open items are in FT-PM-03 and FT-PM-04.

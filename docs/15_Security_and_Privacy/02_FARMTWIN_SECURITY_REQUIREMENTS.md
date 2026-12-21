@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SEC-REQ |
 | Title | FarmTwin-Specific Security Requirements |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -15,10 +15,11 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (security addendum, Batch 1 integration) |
+| 0.2.0 | 2026-12-21 | Developer | Added SEC-361..363 for SQLite rules from ADR-001 |
 
 ## 1. Purpose
 
-This document adds security controls that the general checklist does not cover fully: the rover hardware, MQTT link, ESP32 firmware, GPS, crop images, AI and Digital Twin. IDs SEC-301..SEC-360 come after the 300 baseline IDs. Original IDs SEC-001..SEC-300 are not changed. The full mapping of the 300 baseline items is pending the checklist text (BLK-01).
+This document adds security controls that the general checklist does not cover fully: the rover hardware, MQTT link, ESP32 firmware, GPS, crop images, AI and Digital Twin. IDs SEC-301..SEC-363 come after the 300 baseline IDs. Original IDs SEC-001..SEC-300 are not changed. The full mapping of the 300 baseline items is pending the checklist text (BLK-01).
 
 ## 2. Rules
 
@@ -133,6 +134,16 @@ This document adds security controls that the general checklist does not cover f
 | SEC-359 | Maintain the vulnerability register (findings, owner, fix, retest). A finding stays open until retest evidence exists. | Must | ALL | — | ST-REG-02 |
 | SEC-360 | Do not deploy to production without explicit owner authorization. Record the acceptance review before any release. | Must | ALL | — | ST-REG-03 |
 
+## 11A. SQLite database rules (SEC-361..363)
+
+These controls cover the binding database rules DBR-01..DBR-10 in `03_System_Architecture/ADR-001-Technology-Stack.md`.
+
+| ID | Requirement | Priority | Module | Links | Test ID |
+|---|---|---|---|---|---|
+| SEC-361 | Enable SQLite foreign-key enforcement (`PRAGMA foreign_keys=ON`) on every connection. Wrap multi-step state changes (command state, irrigation event, alert state) in transactions. | Must | ALL | DBR-03, DBR-04, NFR-DATA-01 | ST-DB-05 |
+| SEC-362 | Handle concurrency with WAL journal mode and a busy timeout where suitable. Use a single-writer pattern and test concurrent read and write (telemetry ingest plus API requests) without lock errors or lost records. | Must | ALL | DBR-05, NFR-REL-01, NFR-PERF-02 | ST-DB-06 |
+| SEC-363 | Define and enforce a retention and archival policy for high-volume telemetry. Deletion needs the export or confirmation rule (NFR-DATA-03). The policy is configurable, not hard-coded. | Should | M14, M16 | DBR-08, NFR-DATA-03, FR-M16-01 | ST-DB-07 |
+
 ## 12. Traceability
 
 | Area | Controls | Main design file (planned) |
@@ -140,7 +151,7 @@ This document adds security controls that the general checklist does not cover f
 | Auth and authz | SEC-301..307 | 06_AUTHENTICATION_AND_AUTHORIZATION.md |
 | API and WebSocket | SEC-325..334 | 07_API_AND_WEBSOCKET_SECURITY.md |
 | MQTT and ESP32 | SEC-308..324 | 08_MQTT_AND_ESP32_SECURITY.md |
-| Database | SEC-325..330, SEC-354 | 09_DATABASE_AND_DATA_SECURITY.md |
+| Database | SEC-325..330, SEC-354, SEC-361..363 | 09_DATABASE_AND_DATA_SECURITY.md |
 | AI | SEC-335..341 | 11_AI_AND_ML_SECURITY.md |
 | Digital Twin | SEC-342..345 | 12_DIGITAL_TWIN_SECURITY.md |
 | Hardware and physical safety | SEC-317..324 | 13_HARDWARE_AND_PHYSICAL_SAFETY.md |

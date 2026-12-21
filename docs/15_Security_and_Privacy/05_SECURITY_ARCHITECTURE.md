@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SEC-ARCH |
 | Title | Security Architecture Plan |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -15,6 +15,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (security addendum, Batch 1 integration) |
+| 0.2.0 | 2026-12-21 | Developer | Recorded ADR-001: npm audit selected for the Next.js frontend; SQLite controls SEC-361..363 added to C-DB |
 
 ## 1. Purpose and status
 
@@ -60,7 +61,7 @@ Figure SEC-ARCH-1: Security layers. Source: `diagrams/SEC-ARCH_Fig-1.mmd`. Lower
 | C-CMD, C-SAFE | SEC-312, SEC-315, SEC-345 | 08, 13 |
 | C-IRR | SEC-315, pump and tank interlocks (M08, M09) | 13 |
 | C-ALERT | SEC-351, SEC-353 | 08 |
-| C-DB | SEC-325, SEC-328, SEC-330, SEC-354 | 09 |
+| C-DB | SEC-325, SEC-328, SEC-330, SEC-354, SEC-361..363 (SQLite foreign keys, transactions, WAL, retention per ADR-001) | 09 |
 | C-AIREST, C-AISERV, C-FERT, C-KB, C-MODELS | SEC-335..341 | 11 |
 | C-WEB, C-DT, C-MAP | SEC-336, SEC-342..344, SEC-346..350 | 11, 12, 14 |
 | C-FW | SEC-317..324 | 08, 13 |
@@ -116,6 +117,7 @@ No tool is installed at documentation stage. Selection is a proposal (DEC-013). 
 | Gitleaks | Scan git history and files for secrets | Catches leaked tokens, device secrets, passwords | Before each phase exit and before demo | Secret scan report (file 21) |
 | Bandit | Python static analysis for common security issues | Backend and AI service are Python | PH-04 onward, each phase exit | Static analysis report |
 | pip-audit | Check pinned Python packages against known vulnerabilities | Dependencies are pinned in `requirements.txt` | Each phase exit, before release | Dependency audit report (file 20) |
+| npm audit | Check Node packages of the Next.js frontend against known vulnerabilities | ADR-001 adds Next.js, React and TypeScript; the frontend has a `package.json` and lockfile | PH-02 onward, each phase exit, before release | Frontend dependency audit report (file 20) |
 | OWASP ZAP (baseline scan) | Authorized dynamic test of the local web app | Checks headers, auth redirects, common web issues against the running local app | PH-06, PH-09, PH-14; only on localhost with owner approval | DAST report |
 
 Not selected, with reasons:
@@ -124,7 +126,6 @@ Not selected, with reasons:
 |---|---|
 | Semgrep | Overlaps with Bandit for this Python-only backend; revisit if rules beyond Bandit are needed |
 | OSV-Scanner | pip-audit already covers Python; no other dependency ecosystems in the approved stack |
-| npm audit | The frontend has no npm build step. Libraries are vendored files; review their versions by hand when added |
 | Trivy, Syft, Grype | No container images or artifact registries in scope; revisit when container or cloud deployment is added |
 | Secrets in frontend scan | Covered by Gitleaks |
 

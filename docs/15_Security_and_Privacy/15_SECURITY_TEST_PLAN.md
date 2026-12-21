@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SEC-TEST |
 | Title | Security Test Plan |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -15,6 +15,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (security addendum, Batch 1 integration) |
+| 0.2.0 | 2026-12-21 | Developer | Added ST-DB-05..07 for ADR-001 SQLite rules (foreign keys, transactions, WAL, retention) |
 
 ## 1. Purpose and status
 
@@ -30,6 +31,8 @@ These tests complement the functional test groups `TC-...` from FT-DOC-07; Batch
 | L-2 Integration | End of each module | Backend + broker + simulator end to end | Stage C |
 | L-3 System and security | Before release | Roles, APIs, MQTT, firmware, AI, Twin, backup | Stage D |
 | L-4 Regression | After each fix, each gate | Re-run affected tests | Stages C, D, E |
+
+Database tests ST-DB-01..07 follow the binding SQLite rules DBR-01..DBR-10 in `03_System_Architecture/ADR-001-Technology-Stack.md`.
 
 Rules:
 
@@ -106,6 +109,9 @@ Evidence lives in the evidence folder (to be created in PH-04) and is referenced
 | ST-DB-02 | Constraints | Insert duplicate device ID, duplicate `command_id`, orphan foreign key | Database or layer rejects; no duplicate row | 328 |
 | ST-DB-03 | File protection | Check web routes and folders for DB file and backups | DB file not reachable by HTTP; permissions limited | 330 |
 | ST-DB-04 | Log integrity and time | Trigger safety events; inspect storage | Events stored with UTC time; not editable from dashboard | 354 |
+| ST-DB-05 | Foreign keys and transactions | Check connection pragma; try an orphan insert; force a failure inside a multi-step command or irrigation state change | `PRAGMA foreign_keys` is ON; orphan insert refused; failed transaction rolls back fully with no partial state | 361 |
+| ST-DB-06 | Concurrency | Run telemetry ingest while API requests read and write; inspect journal mode and busy timeout | WAL mode active where enabled; no lock error exposed to users; no lost or duplicated records | 362 |
+| ST-DB-07 | Retention and archival | Configure a retention rule; attempt deletion without export; run archive/export then cleanup | Rule applies as configured; deletion needs export or confirmation; archived count matches removed count | 363 |
 
 ## 8. Test cases – firmware and physical safety (ST-FW, ST-ESTOP)
 
@@ -164,7 +170,7 @@ Follows FT-PM-01 gates and `00_SECURITY_FRAMEWORK_BASELINE.md`, Section 9:
 | G-02 (PH-04) | ST-AUTH-01..07, ST-API-01, ST-SECRET-01, ST-SAST-01, ST-DEP-01 |
 | G-03 (PH-05, PH-06) | ST-API-02..04, ST-REPLAY-01..02, ST-RATE-01, ST-MQTT-04, ST-MQTT-06, ST-FW-01..03 (simulator) |
 | G-04 (PH-07, PH-08) | ST-MQTT-01..03, ST-MQTT-05, ST-MQTT-07..09, ST-API-05, ST-API-07 |
-| G-05 (PH-09, PH-10) | ST-API-06, ST-API-08, ST-DB-01..04, ST-PRIV-01, ST-PRIV-02, ST-PRIV-04, ST-PRIV-05 |
+| G-05 (PH-09, PH-10) | ST-API-06, ST-API-08, ST-DB-01..07, ST-PRIV-01, ST-PRIV-02, ST-PRIV-04, ST-PRIV-05 |
 | G-06 (PH-11, PH-12) | ST-AI-01..02, ST-SECRET-02 |
 | G-07 (PH-13) | ST-FW-04..05, ST-ESTOP-01..02, ST-AI-03..04, ST-UPLOAD-01..03, ST-PRIV-03 |
 | G-08 (PH-14) | ST-SECRET-03, ST-RATE-02, ST-BACKUP-01, ST-REG-01..03, plus re-run of all tests on the final build |

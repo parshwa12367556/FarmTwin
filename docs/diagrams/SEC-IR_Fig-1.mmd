@@ -1,0 +1,11 @@
+flowchart TD
+    S(["Event noticed"]) --> CON["Contain: stop actuators, power down or remove network if unsafe"]
+    CON --> ISO["Isolate: disable device or user, revoke session, take system off the network"]
+    ISO --> PRES["Preserve: copy logs, DB copy, scan reports, photos before changes"]
+    PRES --> ASS["Assess: what was touched, how, who, which controls failed, severity"]
+    ASS --> NOT["Inform project owner with facts only"]
+    NOT --> FIX["Fix root cause and add or adjust a test"]
+    FIX --> REC["Recover: restore from clean backup or patched build, verify with tests"]
+    REC --> REG["Record: vulnerability register, control register, incident entry"]
+    REG --> REV["Review: lessons learned, update threat model and plan"]
+    REV --> E(["Close incident"])

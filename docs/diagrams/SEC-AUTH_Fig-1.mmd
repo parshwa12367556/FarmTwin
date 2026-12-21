@@ -1,0 +1,19 @@
+flowchart TD
+    S(["User opens login page"]) --> IN["Enter username and password"]
+    IN --> RATE{"Too many recent failures?"}
+    RATE -->|yes| LOCK["Refuse and show wait time"]
+    RATE -->|no| LOOK["Look up user by username"]
+    LOOK --> EXISTS{"User exists and enabled?"}
+    EXISTS -->|no| GEN["Verify a dummy hash, return generic error"]
+    EXISTS -->|yes| VER{"Password hash matches?"}
+    GEN --> FAIL["Log failure, count attempt"]
+    VER -->|no| FAIL
+    VER -->|yes| RESET["Reset failure count"]
+    RESET --> ROLE["Create access token with user ID and role"]
+    ROLE --> OK["Return token, role and expiry"]
+    FAIL --> LIMIT{"Attempt limit reached?"}
+    LIMIT -->|yes| LOCKOUT["Lock for a short period, log event"]
+    LIMIT -->|no| IN
+    LOCKOUT --> E(["End"])
+    OK --> E
+    LOCK["End"] --> E2(["End"])

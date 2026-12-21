@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SEC-BASE |
 | Title | Security Framework Baseline |
-| Version | 0.1.0 |
+| Version | 0.4.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -15,6 +15,9 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Initial draft (security addendum, Batch 1 integration) |
+| 0.2.0 | 2026-12-21 | Developer | Recorded ADR-001: SEC-361..363 and ST-DB-05..07; blocks updated |
+| 0.3.0 | 2026-12-21 | Developer | Created design files 06–14 and plan/report templates 16–22 (21 of 23 files created; 01 and 03 blocked) |
+| 0.4.0 | 2026-12-21 | Developer | Added placeholder 01 and header-only 03 CSV so all 23 paths exist; content still blocked by BLK-01 |
 
 ## 1. Purpose
 
@@ -27,7 +30,7 @@ This document sets security as a mandatory acceptance requirement for FarmTwin. 
 | Baseline checklist | Universal Software Security Framework V1.0 – 300 Security Requirements Across 25 Categories |
 | Control IDs | SEC-001 to SEC-300, kept exactly as given (checklist items 1–300) |
 | Rule | Do not remove, renumber, rewrite or merge original controls |
-| FarmTwin additions | SEC-301 to SEC-360 (Section 6 of this doc, detail in `02_FARMTWIN_SECURITY_REQUIREMENTS.md`) |
+| FarmTwin additions | SEC-301 to SEC-363 (Section 6 of this doc, detail in `02_FARMTWIN_SECURITY_REQUIREMENTS.md`) |
 | Baseline text received | **No.** The 300-item checklist text is not in the project yet. Only the addendum rules arrived. |
 | Where the original text goes | `01_UNIVERSAL_SECURITY_CHECKLIST.md` (verbatim copy) |
 | Mapping result | `03_SECURITY_CONTROL_REGISTER.csv` (all 300 rows plus SEC-301..SEC-360) |
@@ -41,28 +44,30 @@ Folder: `docs/15_Security_and_Privacy/`.
 | File | Content | State |
 |---|---|---|
 | `00_SECURITY_FRAMEWORK_BASELINE.md` | This document: rules, lifecycle, inventory, schedule | Created |
-| `01_UNIVERSAL_SECURITY_CHECKLIST.md` | Exact copy of the 300-item checklist | Blocked – source text missing |
-| `02_FARMTWIN_SECURITY_REQUIREMENTS.md` | FarmTwin-specific controls SEC-301..SEC-360 | Created |
-| `03_SECURITY_CONTROL_REGISTER.csv` | All 300 + 60 controls with the 17 required columns | Blocked – needs SEC-001..SEC-300 text |
+| `01_UNIVERSAL_SECURITY_CHECKLIST.md` | Exact copy of the 300-item checklist | Placeholder only – source text missing (BLK-01) |
+| `02_FARMTWIN_SECURITY_REQUIREMENTS.md` | FarmTwin-specific controls SEC-301..SEC-363 | Created |
+| `03_SECURITY_CONTROL_REGISTER.csv` | All 300 + 63 controls with the 17 required columns | Header row only, 0 data rows – needs SEC-001..SEC-300 text (BLK-01) |
 | `04_THREAT_MODEL.md` | Assets, trust boundaries, attack surface, threats | Created (initial) |
 | `05_SECURITY_ARCHITECTURE.md` | Security control layers, phase gates, tool plan | Created (plan) |
-| `06_AUTHENTICATION_AND_AUTHORIZATION.md` | Login, hashing, tokens, roles | Planned |
-| `07_API_AND_WEBSOCKET_SECURITY.md` | Input validation, limits, CORS, WS auth | Planned |
-| `08_MQTT_AND_ESP32_SECURITY.md` | Device auth, ACL, replay, firmware safety, secure boot assessment | Planned |
-| `09_DATABASE_AND_DATA_SECURITY.md` | Queries, constraints, ownership, backups | Planned |
-| `10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md` | Secret handling, scans, pinning | Planned |
-| `11_AI_AND_ML_SECURITY.md` | Uploads, data integrity, model integrity, abstain | Planned |
-| `12_DIGITAL_TWIN_SECURITY.md` | Command auth, source labels, sim/physical separation | Planned |
-| `13_HARDWARE_AND_PHYSICAL_SAFETY.md` | E-stop, limits, interlocks, ratings | Planned |
-| `14_PRIVACY_AND_DATA_PROTECTION.md` | GPS, images, account data | Planned |
-| `15_SECURITY_TEST_PLAN.md` | Security tests ST-... and evidence rules | Created (strategy) |
-| `16_SECURITY_AUDIT_REPORT.md` | Audit results | Planned |
-| `17_VULNERABILITY_REGISTER.md` | Findings, fixes, retests | Planned |
-| `18_SECURITY_INCIDENT_RESPONSE.md` | Incident steps | Planned |
-| `19_BACKUP_AND_RECOVERY_SECURITY.md` | Backup and restore tests | Planned |
-| `20_DEPENDENCY_AUDIT_REPORT.md` | Scan output (evidence only after a real run) | Planned |
-| `21_SECRETS_SCAN_REPORT.md` | Scan output (evidence only after a real run) | Planned |
-| `22_PRODUCTION_SECURITY_ACCEPTANCE.md` | Final acceptance gate | Planned |
+| `06_AUTHENTICATION_AND_AUTHORIZATION.md` | Login, hashing, tokens, roles, permission matrix | Created (design) |
+| `07_API_AND_WEBSOCKET_SECURITY.md` | Input validation, limits, CORS, WS auth, error contract | Created (design) |
+| `08_MQTT_AND_ESP32_SECURITY.md` | Broker config, ACL, command validation, limits, secure boot assessment | Created (design) |
+| `09_DATABASE_AND_DATA_SECURITY.md` | ADR-001 rules to controls, SQLite pragmas, constraints, ownership, retention | Created (design) |
+| `10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md` | Secret inventory, rotation, pinning, audit tools | Created (plan) |
+| `11_AI_AND_ML_SECURITY.md` | Upload pipeline, outputs as untrusted, dataset and model integrity | Created (design) |
+| `12_DIGITAL_TWIN_SECURITY.md` | Server-state-only Twin, source labels, simul/physical separation | Created (design) |
+| `13_HARDWARE_AND_PHYSICAL_SAFETY.md` | Hazards, defence layers, safety controls, safe test prerequisites | Created (analysis) |
+| `14_PRIVACY_AND_DATA_PROTECTION.md` | Data inventory, privacy rules, access summary | Created (design) |
+| `15_SECURITY_TEST_PLAN.md` | 63 security tests ST-... and evidence rules | Created (strategy) |
+| `16_SECURITY_AUDIT_REPORT.md` | Audit results | Created (template – no audit run) |
+| `17_VULNERABILITY_REGISTER.md` | Findings, fixes, retests | Created (open register – empty) |
+| `18_SECURITY_INCIDENT_RESPONSE.md` | Incident steps, containment, post-incident record | Created (plan) |
+| `19_BACKUP_AND_RECOVERY_SECURITY.md` | What to back up, rules, restore procedure, integrity checks | Created (plan) |
+| `20_DEPENDENCY_AUDIT_REPORT.md` | Scan output (evidence only after a real run) | Created (template – no scan run) |
+| `21_SECRETS_SCAN_REPORT.md` | Scan output (evidence only after a real run) | Created (template – no scan run) |
+| `22_PRODUCTION_SECURITY_ACCEPTANCE.md` | Stage D checklist, acceptance criteria, sign-off | Created (template – not started) |
+
+Note: files 16, 17, 20, 21 and 22 are empty report templates. They hold no results, no findings and no clean-scan claim. Fill them only from real tests, scans and audits. Files 01 and 03 exist only as placeholders (01 says it is not the checklist; 03 has the 17 column headers and 0 rows). Both stay blocked until the exact 300-item checklist text is placed in the project (BLK-01). Never fill them from memory.
 
 Related planned documents in `10_Security/`: FT-DOC-44..48 (Batch 7). Their link to this set is DEC-011.
 
@@ -130,8 +135,11 @@ Current Stage A coverage: items 1, 3, 4, 5, 6, 7, 14, 15 started in this set. It
 | 346–350 | 5 | Privacy |
 | 351–354 | 4 | Logging and monitoring |
 | 355–360 | 6 | Process, tools, backups, release |
+| 361–363 | 3 | SQLite integrity, concurrency and retention (ADR-001 database rules) |
 
 The IDs follow SEC-300 without changing any original ID. Detail: `02_FARMTWIN_SECURITY_REQUIREMENTS.md`.
+
+SQLite rules DBR-01..DBR-10 from ADR-001 map to SEC-328 (constraints), SEC-330 (file protection), SEC-358 (backup restore), SEC-361 (foreign keys, transactions), SEC-362 (WAL, busy timeout, concurrency) and SEC-363 (retention and archival).
 
 ## 7. Applicability method (for SEC-001..SEC-300)
 
