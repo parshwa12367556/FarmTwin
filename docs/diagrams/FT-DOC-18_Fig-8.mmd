@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant OP as Operator on site
+    participant HW as E-stop hardware (L1)
+    participant FW as C-FW
+    participant BR as C-BROKER
+    participant MQ as C-MQTT
+    participant SAFE as C-SAFE
+    participant ST as C-STATE
+    participant WS as C-WS
+    participant UI as Dashboard
+    OP->>HW: press latching E-stop
+    HW->>HW: cut actuator power (motors and pump)
+    FW->>BR: publish event estop_active (if sense input present)
+    BR->>MQ: deliver event
+    MQ->>SAFE: record event, block actuator commands
+    SAFE->>ST: estop = active
+    ST->>WS: state event
+    WS-->>UI: show E-stop, disable controls
+    OP->>HW: release and reset on site
+    FW->>BR: publish event estop_reset, device stays stopped
+    BR->>MQ: deliver event
+    MQ->>SAFE: estop = cleared, but actuators still stopped
+    SAFE->>ST: estop = cleared, movement = stopped
+    ST->>WS: state event
+    WS-->>UI: controls re-enabled, no automatic motion
+    Note over UI,FW: A new explicit operator command is needed to move or pump again.

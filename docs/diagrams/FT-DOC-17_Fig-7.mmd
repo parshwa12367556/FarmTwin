@@ -1,0 +1,15 @@
+flowchart TD
+    S(["Operator presses physical E-stop"]) --> CUT["Actuator power removed in hardware"]
+    CUT --> SENSE{"E-stop sense input reports active?"}
+    SENSE -->|yes| PUB["Firmware publishes estop_active event"]
+    SENSE -->|no| WAIT["Hardware still cut power, state unknown to firmware"]
+    PUB --> BK["Backend records safety event, alert, updates Twin"]
+    BK --> LOCK["Backend blocks movement and pump commands"]
+    LOCK --> HOLD["Stay stopped. No auto-resume"]
+    HOLD --> REL{"Operator releases E-stop on site and resets"}
+    REL --> CLR["Firmware publishes estop_reset, device stays stopped"]
+    CLR --> OP{"Operator sends new explicit command?"}
+    OP -->|yes| NORM["Normal command flow ACT-03"]
+    OP -->|no| HOLD
+    NORM --> E(["End"])
+    WAIT --> E

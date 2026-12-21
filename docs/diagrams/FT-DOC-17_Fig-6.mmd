@@ -1,0 +1,19 @@
+flowchart TD
+    S(["Operator opens fertilizer form"]) --> IN["Select crop (7 approved) and growth stage, enter soil test values"]
+    IN --> V1{"Crop present?"}
+    V1 -->|no| R1["Reject: crop required"]
+    V1 -->|yes| V2{"Growth stage present and valid for crop?"}
+    V2 -->|no| R2["Reject: growth stage required"]
+    V2 -->|yes| V3{"Required soil fields present? (pH, N-P-K minimum)"}
+    V3 -->|no| R3["Reject: list missing fields"]
+    V3 -->|yes| R4{"Values in valid range?"}
+    R4 -->|no| R5["Reject: field out of range"]
+    R4 -->|yes| ENG["Apply rule set for crop and stage"]
+    ENG --> RES["Return inputs, units, rule version, reasoning"]
+    RES --> ST["Store recommendation with inputs and version"]
+    ST --> SHOW["Show with limitation text"]
+    R1 --> E(["End"])
+    R2 --> E
+    R3 --> E
+    R5 --> E
+    SHOW --> E

@@ -1,0 +1,31 @@
+flowchart LR
+    OP["Operator / Admin"] -->|credentials| P1["P1 Authenticate and authorize"]
+    P1 <--> D2[("D2 Users")]
+    OP -->|device setup, settings| P2["P2 Manage devices and settings"]
+    P2 <--> D1[("D1 Devices")]
+    P2 <--> D6[("D6 Settings")]
+    DEV["Device / Simulator"] -->|telemetry| P3["P3 Ingest telemetry"]
+    P3 -->|valid record| D3[("D3 Telemetry")]
+    P3 -->|snapshot| P9["P9 Live state and broadcast"]
+    P3 -->|values| P5["P5 Irrigation rules"]
+    P3 -->|values| P6["P6 Alert engine"]
+    P5 -->|pump request| P4["P4 Command and safety"]
+    OP -->|move or pump command| P4
+    P4 -->|interlock data| D6
+    P4 -->|command, state| D4[("D4 Commands")]
+    P4 -->|MQTT command| DEV
+    DEV -->|ACK, safety events| P4
+    P6 -->|alert| D5[("D5 Alerts")]
+    P6 -->|safety event| D9[("D9 Safety log")]
+    OP -->|image, soil test input| P8["P8 AI processing"]
+    P8 <-->|request, result| AI["AI service"]
+    AI -->|reads| D8[("D8 Advisory KB")]
+    P8 -->|result| D7[("D7 AI results")]
+    P8 -->|result event| P9
+    P9 -->|WebSocket events| OP
+    OP -->|history, export request| P7["P7 History and reports"]
+    P7 -->|query| D3
+    P7 -->|query| D4
+    P7 -->|query| D5
+    P7 -->|query| D7
+    P7 -->|file| OP

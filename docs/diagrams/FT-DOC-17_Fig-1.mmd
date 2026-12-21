@@ -1,0 +1,11 @@
+flowchart TD
+    S(["Start"]) --> IN["User enters username and password"]
+    IN --> CHK{"Credentials valid and account enabled?"}
+    CHK -->|no| FAIL["Show error, count failed attempt"]
+    FAIL --> LOCK{"Attempt limit reached?"}
+    LOCK -->|yes| LOCKED["Lock for a short period, log event"]
+    LOCK -->|no| IN
+    LOCKED --> E(["End"])
+    CHK -->|yes| TOK["Issue access token with role"]
+    TOK --> MENU["Open dashboard with role-based menu"]
+    MENU --> E

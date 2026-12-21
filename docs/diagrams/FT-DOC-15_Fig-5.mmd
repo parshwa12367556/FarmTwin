@@ -1,0 +1,12 @@
+flowchart LR
+    T["New soil moisture + tank + mode"] --> M{"Mode = auto?"}
+    M -->|no| N1["No automatic action"]
+    M -->|yes| ES{"E-stop active?"}
+    ES -->|yes| N2["Do not act, no auto-resume"]
+    ES -->|no| PU{"Pump currently on?"}
+    PU -->|no| S1{"Moisture below start threshold and tank above minimum?"}
+    S1 -->|yes| ON["Request pump on via P4, log event"]
+    S1 -->|no| N3["Stay off"]
+    PU -->|yes| S2{"Moisture at or above stop threshold, or max run time reached, or tank low?"}
+    S2 -->|yes| OFF["Request pump off via P4, record volume and time"]
+    S2 -->|no| N4["Keep pumping"]

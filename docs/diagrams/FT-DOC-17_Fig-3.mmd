@@ -1,0 +1,20 @@
+flowchart TD
+    S(["Operator selects direction"]) --> ROLE{"Role allowed?"}
+    ROLE -->|no| R1["403 refuse"]
+    ROLE -->|yes| ACT{"Active movement command pending?"}
+    ACT -->|yes| R2["Reject: command in progress"]
+    ACT -->|no| IL{"Interlocks pass? E-stop off, device online, battery ok, no obstacle, not low power"}
+    IL -->|no| R3["Reject with reason, state = stopped_safety"]
+    IL -->|yes| PB["Create command ID, publish MQTT cmd, state = sent"]
+    PB --> WS1["Show sent"]
+    WS1 --> WAIT{"ACK before timeout?"}
+    WAIT -->|executed or accepted| ACK["State = acknowledged, show acknowledged"]
+    WAIT -->|rejected| REJ["State = rejected with reason"]
+    WAIT -->|timeout| TO["State = failed, publish stop command"]
+    TO --> AL["Raise alert if configured"]
+    ACK --> E(["End"])
+    REJ --> E
+    R1 --> E
+    R2 --> E
+    R3 --> E
+    AL --> E

@@ -1,0 +1,11 @@
+flowchart LR
+    OP["Operator / Farmer"] -->|browser| WEB["Dashboard (HTML, CSS, JS, Chart.js, Three.js, Leaflet)"]
+    ADM["Administrator"] -->|browser| WEB
+    WEB <-->|HTTP REST + WebSocket| API["FarmTwin Backend (FastAPI + SQLAlchemy + SQLite)"]
+    API <-->|Paho-MQTT| BRK["Mosquitto MQTT Broker"]
+    BRK <-->|MQTT| FW["Rover Firmware (ESP32, Arduino framework)"]
+    BRK <-->|MQTT, same schema| SIM["Telemetry Simulator (Python)"]
+    API <-->|HTTP localhost| AI["AI Service (disease, pest, deficiency, fertilizer, advisory)"]
+    API --- DB[("SQLite database")]
+    COL["Google Colab training"] -.->|model files exported manually| AI
+    FW --- HW["Sensors, motors, pump, power (proposed hardware)"]

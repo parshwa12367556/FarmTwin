@@ -1,0 +1,20 @@
+flowchart TD
+    S(["Device or simulator publishes telemetry"]) --> V{"Schema version and required fields valid?"}
+    V -->|no| RJ["Reject, log, no store"]
+    V -->|yes| D{"Duplicate msg_id?"}
+    D -->|yes| IGN["Ignore"]
+    D -->|no| R{"Values in physical range?"}
+    R -->|no| FL["Reject field, log"]
+    R -->|yes| ST["Store record with source, UTC time, schema version"]
+    ST --> SN["Update live state snapshot"]
+    SN --> WS["Broadcast telemetry.update"]
+    SN --> AL["Run alert rules"]
+    SN --> IR{"Device irrigation mode = auto?"}
+    IR -->|yes| RULE["Run irrigation rules ACT-04"]
+    IR -->|no| E(["End"])
+    AL --> E
+    WS --> E
+    RJ --> E
+    IGN --> E
+    FL --> E
+    RULE --> E

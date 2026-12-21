@@ -1,0 +1,7 @@
+flowchart LR
+    A["Stage A: Before development<br/>14 planning items + register"] --> B["Stage B: During development<br/>per module and feature"]
+    B --> C["Stage C: After feature<br/>module verification + evidence"]
+    C --> D["Stage D: Before final release<br/>full audit, scans, regression"]
+    D --> E["Stage E: After deployment<br/>monitor, update, review"]
+    C -->|failed control| B
+    D -->|finding| B

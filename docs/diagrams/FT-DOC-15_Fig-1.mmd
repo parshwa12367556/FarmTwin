@@ -1,0 +1,9 @@
+flowchart LR
+    OP["Operator / Administrator"] -->|login, commands, settings, images, soil test input| FT["0. FarmTwin System"]
+    FT -->|live state, alerts, AI results, advisory, reports| OP
+    DEV["Rover Firmware (ESP32)"] -->|telemetry, status, ACK, safety events| FT
+    FT -->|commands| DEV
+    SIM["Simulator"] -->|simulated telemetry, ACK, injected faults| FT
+    FT -->|commands| SIM
+    AI["AI Service"] -->|classes, detections, confidence, abstain, recommendations| FT
+    FT -->|images, structured input| AI

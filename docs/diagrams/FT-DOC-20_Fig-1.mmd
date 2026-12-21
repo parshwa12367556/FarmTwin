@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph LAPTOP["Windows laptop (8 GB RAM)"]
+        subgraph BROWSER["Browser (Chrome or Edge)"]
+            WEB["C-WEB dashboard + C-DT Twin + C-MAP + C-CH"]
+        end
+        subgraph API_PROC["Process: farmtwin-api (Python, port 8000)"]
+            API["FastAPI app"]
+            MQ["Paho MQTT client thread"]
+            WSP["WebSocket manager"]
+        end
+        subgraph AI_PROC["Process: farmtwin-ai (Python, port 8001)"]
+            AIS["FastAPI app + model files + KB"]
+        end
+        BRK["Process: mosquitto (port 1883, localhost)"]
+        DBF[("farmtwin.db (SQLite file)")]
+        SIM["Process: simulator/sim_device.py"]
+        ENVF[".env (not committed)"]
+    end
+    WEB <-->|HTTP :8000, WS :8000/ws| API
+    API <-->|localhost:8001 HTTP| AIS
+    API <-->|localhost:1883 MQTT| BRK
+    SIM <-->|MQTT| BRK
+    API --> DBF
+    API --- ENVF
+    AIS --- ENVF
+    subgraph COLAB["Google Colab (offline step)"]
+        NB["Training notebooks"]
+    end
+    NB -. export model file by manual download .-> AIS

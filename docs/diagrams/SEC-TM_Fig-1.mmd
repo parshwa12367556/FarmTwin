@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph TB1["TB-01 Browser zone (untrusted input)"]
+        BR["Browser: dashboard, Twin, map"]
+    end
+    subgraph TB2["TB-02 Backend zone (trusted code, local)"]
+        API["C-API + C-AUTH"]
+        SVC["C-CMD, C-SAFE, C-IRR, C-INGEST, C-ALERT, C-STATE, C-WS"]
+        DB[("C-DB SQLite")]
+    end
+    subgraph TB3["TB-03 AI service zone (local)"]
+        AI["C-AISERV, C-FERT, C-KB, C-MODELS"]
+        MF[("Model files + KB")]
+    end
+    subgraph TB4["TB-04 Broker zone"]
+        BRK["C-BROKER Mosquitto"]
+    end
+    subgraph TB5["TB-05 Device zone (physical world)"]
+        FW["C-FW ESP32 firmware"]
+        HW["Sensors, motors, pump, E-stop"]
+    end
+    subgraph TB6["TB-06 Development and supply chain"]
+        DEV["Developer laptop, git repo, dependencies, Colab, datasets"]
+    end
+    BR -->|"TB-01 / I-REST, I-WS"| API
+    API --> SVC
+    SVC --> DB
+    API -->|"TB-03 / I-AI HTTP"| AI
+    AI --> MF
+    SVC -->|"TB-04 / I-MQTT"| BRK
+    BRK -->|"TB-05 / I-MQTT, authenticates device"| FW
+    FW --> HW
+    DEV -.->|"TB-06 supplies code, models, secrets"| API
+    DEV -.-> AI

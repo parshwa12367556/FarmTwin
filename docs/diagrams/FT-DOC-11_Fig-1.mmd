@@ -1,0 +1,39 @@
+flowchart TB
+    subgraph API["FastAPI process: farmtwin-api"]
+        R["C-API: REST routers M01-M22"]
+        AU["C-AUTH: login, tokens, roles"]
+        S["C-STATE: live snapshot store"]
+        IG["C-INGEST: validate + store"]
+        CM["C-CMD: command lifecycle + timeout"]
+        SF["C-SAFE: interlock checks"]
+        IR["C-IRR: irrigation rules"]
+        AL["C-ALERT: alert engine"]
+        WS["C-WS: WebSocket manager"]
+        MQ["C-MQTT: Paho client"]
+        AIR["C-AIREST: AI bridge"]
+        DB["C-DB: SQLAlchemy + SQLite"]
+    end
+    WEB["C-WEB browser"] -->|REST| R
+    R --> AU
+    R --> DB
+    R --> CM
+    R --> IR
+    R --> AL
+    R --> AIR
+    WS <-->|WebSocket| WEB
+    MQ <-->|MQTT| BRK["C-BROKER Mosquitto"]
+    MQ --> IG
+    MQ --> CM
+    IG --> DB
+    IG --> S
+    IG --> AL
+    IG --> IR
+    CM --> SF
+    IR --> SF
+    CM --> MQ
+    SF --> CM
+    AL --> WS
+    S --> WS
+    CM --> WS
+    R --> WS
+    AIR -->|HTTP localhost:8001| AIS["AI service"]

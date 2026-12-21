@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as C-API
+    participant AIR as C-AIREST
+    participant AIS as C-AISERV
+    participant REG as C-MODELS
+    participant DB as C-DB
+    UI->>API: POST /ai/disease (image)
+    API->>API: check role, file type, size
+    API->>AIR: forward image
+    AIR->>AIS: POST /v1/disease/predict
+    AIS->>REG: load model name and version
+    REG-->>AIS: model handle
+    AIS->>AIS: predict, apply confidence threshold
+    alt confident and supported
+        AIS-->>AIR: class, confidence, model version, limitation text
+    else low confidence or unsupported
+        AIS-->>AIR: abstain, reason, model version
+    end
+    AIR->>DB: store result (model version, confidence, abstain flag)
+    AIR-->>API: result
+    API-->>UI: show result with confidence, abstain state, limitation text
+    Note over UI: Result is never labelled a confirmed agronomic diagnosis.

@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph ROVER["Rover (or simulator)"]
+        FW["C-FW firmware / C-SIM simulator"]
+        SEN["Sensors + actuators"]
+    end
+    subgraph LAPTOP["Development laptop"]
+        BRK["C-BROKER: Mosquitto 1883 (localhost)"]
+        MQ["C-MQTT: Paho client"]
+        API["C-API + C-INGEST + C-CMD"]
+        WS["C-WS"]
+        WEB["C-WEB browser"]
+    end
+    SEN --> FW
+    FW <-->|MQTT v1 topics| BRK
+    BRK <-->|MQTT v1 topics| MQ
+    MQ <--> API
+    API --> WS
+    WS <-->|WebSocket /ws| WEB

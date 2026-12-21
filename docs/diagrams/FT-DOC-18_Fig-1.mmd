@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as C-API
+    participant AU as C-AUTH
+    participant DB as C-DB
+    UI->>API: POST /auth/login (username, password)
+    API->>AU: verify credentials
+    AU->>DB: read user by username
+    DB-->>AU: user record with password hash
+    alt valid and enabled
+        AU-->>API: access token with role
+        API-->>UI: 200 token and role
+        UI->>API: later request with Bearer token
+        API->>AU: check token and role
+        AU-->>API: allowed
+    else invalid or disabled
+        AU-->>API: reject
+        API-->>UI: 401 error
+    end

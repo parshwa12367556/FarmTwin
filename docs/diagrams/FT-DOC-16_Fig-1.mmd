@@ -1,0 +1,75 @@
+flowchart LR
+    VW["Actor: Viewer"]
+    OP["Actor: Operator"]
+    AD["Actor: Administrator"]
+    AG["Actor: Agronomy Advisor"]
+    DV["Actor: Device / Simulator"]
+    AI["Actor: AI Service"]
+
+    subgraph SYS["FarmTwin System Boundary"]
+        UC01(["UC-01 Log in"])
+        UC02(["UC-02 Manage users"])
+        UC03(["UC-03 Manage devices"])
+        UC04(["UC-04 View main dashboard"])
+        UC05(["UC-05 View soil monitoring"])
+        UC06(["UC-06 View environment monitoring"])
+        UC07(["UC-07 Control rover movement"])
+        UC08(["UC-08 View GPS map and track"])
+        UC09(["UC-09 Configure irrigation"])
+        UC10(["UC-10 Switch pump on or off"])
+        UC11(["UC-11 View tank and flow"])
+        UC12(["UC-12 View battery and solar"])
+        UC13(["UC-13 View Digital Twin"])
+        UC14(["UC-14 Screen crop disease from image"])
+        UC15(["UC-15 Screen pest from image"])
+        UC16(["UC-16 Screen nutrient deficiency"])
+        UC17(["UC-17 Get fertilizer recommendation"])
+        UC18(["UC-18 View pest and disease advisory"])
+        UC19(["UC-19 Manage alerts"])
+        UC20(["UC-20 View history and export data"])
+        UC21(["UC-21 Configure settings"])
+        UC22(["UC-22 View safety state and faults"])
+        UC23(["UC-23 Run simulator test flow"])
+    end
+
+    VW --> UC01
+    VW --> UC04
+    VW --> UC05
+    VW --> UC06
+    VW --> UC08
+    VW --> UC11
+    VW --> UC12
+    VW --> UC13
+    VW --> UC20
+    VW --> UC22
+    OP --> UC07
+    OP --> UC10
+    OP --> UC14
+    OP --> UC15
+    OP --> UC16
+    OP --> UC17
+    OP --> UC18
+    OP --> UC19
+    AD --> UC02
+    AD --> UC03
+    AD --> UC09
+    AD --> UC21
+    AD --> UC23
+    AG --> UC18
+    AG --> UC14
+    AG --> UC15
+    AG --> UC16
+    AG --> UC17
+    DV --> UC04
+    DV --> UC22
+    AI --> UC14
+    AI --> UC15
+    AI --> UC16
+    AI --> UC17
+    AI --> UC18
+    UC07 -. include .-> UC22
+    UC10 -. include .-> UC22
+    UC14 -. include .-> UC18
+    UC15 -. include .-> UC18
+    UC16 -. include .-> UC17
+    UC19 -. extend .-> UC22

@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph COMPUTE["Compute"]
+        ESP["ESP32 DevKit V1 (3.3V logic)"]
+    end
+    subgraph SENSE["Sensing"]
+        SM["Capacitive soil moisture sensor"]
+        PH["Soil pH sensor + interface"]
+        DHT["DHT22 temperature and humidity"]
+        RAIN["Rain sensor"]
+        GPS["NEO-6M GPS module"]
+        US["Ultrasonic obstacle sensor"]
+        TANK["Tank level sensor"]
+        FLOW["Water flow sensor"]
+    end
+    subgraph ACT["Actuation"]
+        DRV["2 x BTS7960 motor drivers (to be validated)"]
+        MOT["4 x 12V geared DC motors"]
+        PUMP["12V water pump + 2-4 nozzles"]
+        RELAY["Relay / MOSFET pump driver"]
+    end
+    subgraph POWER["Power (proposed)"]
+        SOL["Solar panel"]
+        SCC["Solar charge controller"]
+        BAT["12V rechargeable battery"]
+        BUCK["Buck converters"]
+        PROT["Fuses, master disconnect, protection"]
+    end
+    subgraph SAFE["Safety"]
+        ESTOP["Physical emergency stop (latching, cuts actuator power)"]
+        OBS["Obstacle stop (firmware)"]
+        LVC["Low-battery protection"]
+    end
+    SM --> ESP
+    PH --> ESP
+    DHT --> ESP
+    RAIN --> ESP
+    GPS --> ESP
+    US --> ESP
+    TANK --> ESP
+    FLOW --> ESP
+    ESP --> DRV
+    DRV --> MOT
+    ESP --> RELAY
+    RELAY --> PUMP
+    SOL --> SCC
+    SCC --> BAT
+    BAT --> PROT
+    PROT --> DRV
+    PROT --> RELAY
+    PROT --> BUCK
+    BUCK --> ESP
+    ESTOP --> PROT
+    BAT -. battery voltage sense .-> ESP

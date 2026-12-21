@@ -1,0 +1,21 @@
+flowchart TD
+    S(["Telemetry update in auto mode"]) --> ES{"E-stop active?"}
+    ES -->|yes| NA["No action, no auto-resume"]
+    ES -->|no| PU{"Pump reported on?"}
+    PU -->|no| TRIG{"Moisture below start threshold?"}
+    TRIG -->|no| NO["Stay off"]
+    TRIG -->|yes| TANK{"Tank above minimum level?"}
+    TANK -->|no| BLK["Block, alert: tank low"]
+    TANK -->|yes| ON["Request pump on via ACT-03, log start"]
+    PU -->|yes| STOP{"Moisture at or above stop threshold, or max run time reached?"}
+    STOP -->|no| LOW{"Tank below minimum?"}
+    LOW -->|yes| OFF["Request pump off, alert"]
+    LOW -->|no| KEEP["Keep pumping"]
+    STOP -->|yes| OFF2["Request pump off, record volume and time"]
+    NA --> E(["End"])
+    NO --> E
+    BLK --> E
+    ON --> E
+    OFF --> E
+    OFF2 --> E
+    KEEP --> E

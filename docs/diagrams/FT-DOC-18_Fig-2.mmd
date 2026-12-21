@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant FW as Device (ESP32 or simulator)
+    participant BR as C-BROKER
+    participant MQ as C-MQTT
+    participant ING as C-INGEST
+    participant DB as C-DB
+    participant ST as C-STATE
+    participant WS as C-WS
+    participant UI as Dashboard
+    participant DT as Digital Twin
+    FW->>BR: publish farmtwin/v1/{device_id}/telemetry
+    Note over FW: source = measured (firmware) or simulated (simulator)
+    BR->>MQ: deliver message
+    MQ->>ING: validate schema, ranges, msg_id dedupe
+    alt valid
+        ING->>DB: insert telemetry (source, UTC time, schema_version)
+        ING->>ST: update snapshot for device_id
+        ST->>WS: telemetry.update
+        WS-->>UI: live values with timestamp and source label
+        WS-->>DT: state event
+        DT->>DT: update indicators and sensor values, no position math
+    else invalid
+        ING->>ING: reject and log
+    end

@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant FW as Device
+    participant BR as C-BROKER
+    participant MQ as C-MQTT
+    participant CMD as C-CMD
+    participant AL as C-ALERT
+    participant ST as C-STATE
+    participant WS as C-WS
+    participant UI as Dashboard
+    FW--xBR: link lost (Wi-Fi drop or power loss)
+    BR->>MQ: publish last will: status offline, retained
+    MQ->>ST: device online = false
+    ST->>WS: device.status offline
+    WS-->>UI: show offline, last seen time, disable controls
+    MQ->>CMD: fail pending commands
+    CMD->>CMD: mark active commands failed, publish stop when broker returns
+    MQ->>AL: raise communication loss alert
+    Note over MQ,UI: If the will is lost, the offline monitor marks the device offline after the heartbeat timeout.

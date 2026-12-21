@@ -1,0 +1,17 @@
+flowchart LR
+    SOL["Solar panel"] --> SCC["Solar charge controller"]
+    SCC --> BAT["12V battery"]
+    BAT --> MD["Master battery disconnect"]
+    MD --> F1["Main fuse"]
+    F1 --> ESTOP["Emergency stop (latching)"]
+    ESTOP --> BR1["Fuse: motor driver 1"]
+    ESTOP --> BR2["Fuse: motor driver 2"]
+    ESTOP --> FP["Fuse: pump"]
+    BR1 --> D1["BTS7960 #1 (2 motors)"]
+    BR2 --> D2["BTS7960 #2 (2 motors)"]
+    FP --> PR["Relay / MOSFET pump driver"]
+    ESTOP --> B1["Buck converter: 5V rail"]
+    ESTOP --> B2["Buck converter: sensor/aux rail"]
+    B1 --> ESP["ESP32 DevKit V1 (5V input / 3.3V logic)"]
+    B2 --> SENS["Sensors (per their rated voltage)"]
+    MD -. voltage sense via divider .-> ESP

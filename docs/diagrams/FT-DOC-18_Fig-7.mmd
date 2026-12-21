@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as C-API
+    participant AIR as C-AIREST
+    participant FERT as C-FERT
+    participant KB as C-KB
+    participant DB as C-DB
+    UI->>API: POST /ai/fertilizer (crop, growth_stage, soil values)
+    API->>AIR: forward input
+    AIR->>FERT: validate required fields
+    alt fields missing
+        FERT-->>AIR: 422 reject with missing field list
+        AIR-->>UI: error message listing missing fields
+    else fields valid
+        FERT->>FERT: apply rules for crop and growth stage
+        FERT-->>AIR: inputs, units, rule version, reasoning
+        AIR->>DB: store recommendation with inputs and version
+        AIR-->>UI: show recommendation with limitation text
+    end
+    UI->>API: GET /ai/advisory?crop=...&issue=...
+    API->>AIR: forward query
+    AIR->>KB: lookup crop and issue
+    alt verified entry exists
+        KB-->>AIR: entry with source citation and verification status
+        AIR->>DB: store lookup
+        AIR-->>UI: show advice with source and chemical warning if present
+    else no entry
+        KB-->>AIR: not found
+        AIR-->>UI: verified guidance is not available
+    end

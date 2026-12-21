@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph L7["L7 Process and supply chain"]
+        P1["SEC-355..360: secret scans, dependency audits, backups, regression, release gate"]
+    end
+    subgraph L6["L6 Presentation (C-WEB, C-DT, C-MAP)"]
+        W1["No secrets; output escaping; no tracker; labels from server events"]
+    end
+    subgraph L5["L5 Application (C-API, C-AUTH, C-WS)"]
+        A1["Authn + RBAC on backend; input validation; CORS, limits, WS auth"]
+    end
+    subgraph L4["L4 Services and data (C-CMD, C-SAFE, C-INGEST, C-ALERT, C-DB)"]
+        S1["Interlocks; replay protection; dedupe; parameterized queries; constraints"]
+    end
+    subgraph L3["L3 AI (C-AIREST, C-AISERV, C-FERT, C-KB, C-MODELS)"]
+        I1["Upload checks; model versioning; confidence + abstain; sourced advice only"]
+    end
+    subgraph L2["L2 Communication (C-BROKER, C-MQTT, C-FW network)"]
+        M1["Per-device credentials; topic ACL; TLS where supported; schema validation"]
+    end
+    subgraph L1["L1 Firmware and physical (C-FW, hardware)"]
+        F1["Command validation; safe limits; deadman timeout; no auto-resume; E-stop cuts power; fuses"]
+    end
+    L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> L1

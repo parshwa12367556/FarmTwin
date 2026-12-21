@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant FW as Device (ESP32 or simulator)
+    participant BR as Mosquitto
+    participant MQ as Backend MQTT client
+    participant IN as Ingest service
+    participant DB as SQLite
+    participant ST as Live state
+    participant WS as WebSocket
+    participant UI as Dashboard / Twin
+    FW->>BR: publish telemetry (msg_id, ts, source, sensors)
+    BR->>MQ: deliver on telemetry topic
+    MQ->>IN: validate schema and ranges
+    alt valid
+        IN->>DB: store record with source label
+        IN->>ST: update device snapshot
+        IN->>WS: telemetry.update
+        WS->>UI: live update
+    else invalid
+        IN->>IN: reject and log (FR-M12-05)
+    end

@@ -1,0 +1,13 @@
+flowchart LR
+    REQ["Command request (user or P5)"] --> AU{"User role allowed?"}
+    AU -->|no| R1["403 refuse, log"]
+    AU -->|yes| L1{"One active movement command?"}
+    L1 -->|no| R2["Reject: command in progress"]
+    L1 -->|yes| IL{"Interlocks pass? E-stop, online, battery, obstacle, tank, timeout"}
+    IL -->|no| R3["State = stopped_safety, reason"]
+    IL -->|yes| PB["Publish MQTT cmd, state = sent"]
+    PB --> WT["Wait for ACK until timeout"]
+    WT -->|ACK accepted or executed| OK["State = acknowledged"]
+    WT -->|ACK rejected| RC["State = rejected, reason"]
+    WT -->|no ACK before timeout| TO["State = failed, publish stop cmd"]
+    TO --> SL["Write to D9 safety log if needed"]

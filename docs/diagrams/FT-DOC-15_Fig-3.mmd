@@ -1,0 +1,12 @@
+flowchart LR
+    IN["Telemetry message"] --> V1{"Schema version and required fields valid?"}
+    V1 -->|no| RJ["Reject, log, count error"]
+    V1 -->|yes| V2{"Duplicate msg_id?"}
+    V2 -->|yes| IG["Ignore duplicate"]
+    V2 -->|no| V3{"Values in physical range?"}
+    V3 -->|no| FL["Flag and reject invalid field, log"]
+    V3 -->|yes| SV["Store in D3 with source label and UTC time"]
+    SV --> SN["Update C-STATE snapshot"]
+    SN --> EV["Emit: telemetry.update"]
+    SN --> AL["Call P6 alert engine"]
+    SN --> IR["Call P5 irrigation rules if auto mode"]

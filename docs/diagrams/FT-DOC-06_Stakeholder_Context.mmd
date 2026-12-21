@@ -1,0 +1,11 @@
+flowchart LR
+    OP["STK-02 Farmer / Operator"] -->|uses| DB["FarmTwin Dashboard"]
+    AD["Administrator"] -->|configures| DB
+    VW["STK-04 Agronomy Advisor"] -->|uploads photos, reviews advice| DB
+    DB -->|live data and control| RV["FarmTwin Rover (ESP32)"]
+    RV -->|telemetry| BK["Backend: FastAPI + SQLite + MQTT"]
+    BK -->|live updates| DB
+    BK -->|AI requests| AI["AI Services"]
+    AI -->|results with confidence| BK
+    EV["STK-03 Evaluator"] -->|reviews evidence| DOC["Documentation and Test Evidence"]
+    AU["STK-05 Demo Audience"] -->|observes| DB

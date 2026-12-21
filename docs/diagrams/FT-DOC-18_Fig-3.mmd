@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as C-API
+    participant CMD as C-CMD
+    participant SAFE as C-SAFE
+    participant MQ as C-MQTT
+    participant BR as C-BROKER
+    participant FW as Device
+    participant WS as C-WS
+    UI->>API: POST /devices/{id}/commands (move_forward)
+    API->>CMD: create command_id, state = pending
+    CMD->>SAFE: check interlocks
+    alt blocked
+        SAFE-->>CMD: refused, reason
+        CMD-->>API: state = stopped_safety
+        API-->>UI: 409 with reason
+    else allowed
+        CMD->>MQ: publish cmd (command_id, expires_at)
+        MQ->>BR: farmtwin/v1/{device_id}/cmd
+        CMD->>WS: command.update (sent)
+        WS-->>UI: show sent
+        BR->>FW: deliver cmd
+        FW->>FW: check expiry, interlocks, mode
+        alt device accepts
+            FW->>BR: publish ack (command_id, status = executed)
+            BR->>MQ: deliver ack
+            MQ->>CMD: match command_id
+            CMD->>WS: command.update (acknowledged)
+            WS-->>UI: show acknowledged
+        else device rejects
+            FW->>BR: publish ack (command_id, status = rejected, reason)
+            BR->>MQ: deliver ack
+            MQ->>CMD: match command_id
+            CMD->>WS: command.update (rejected)
+            WS-->>UI: show rejected with reason
+        else no ACK before timeout
+            CMD->>CMD: mark failed, publish stop command
+            CMD->>WS: command.update (failed)
+            WS-->>UI: show failed
+        end
+    end

@@ -1,0 +1,17 @@
+flowchart TD
+    S(["Operator uploads crop image"]) --> V{"File type and size valid?"}
+    V -->|no| RJ["Reject with message"]
+    V -->|yes| TASK["Send to AI service for selected task"]
+    TASK --> RUN["Model loads by name and version, predicts"]
+    RUN --> CONF{"Confidence at or above threshold and input supported?"}
+    CONF -->|no| ABS["Return abstain with reason"]
+    CONF -->|yes| OUT["Return class or detections with confidence"]
+    ABS --> ST["Store result: model version, confidence, abstain flag"]
+    OUT --> ST
+    ST --> SHOW["Show result with confidence, label and limitation text"]
+    SHOW --> AD{"Verified advisory entry exists?"}
+    AD -->|yes| ADV["Offer advisory link"]
+    AD -->|no| NONE["No advisory offered"]
+    ADV --> E(["End"])
+    NONE --> E
+    RJ --> E

@@ -1,0 +1,21 @@
+flowchart LR
+    IN["Image and/or structured input"] --> CK{"File type, size, task valid?"}
+    CK -->|no| R["Return 4xx, no result stored"]
+    CK -->|yes| T{"Task type"}
+    T -->|disease, pest, deficiency| MD["Load model by name and version"]
+    MD --> PR["Predict with confidence"]
+    PR --> AB{"Confidence at or above threshold and input supported?"}
+    AB -->|no| ABS["Return abstain with reason"]
+    AB -->|yes| RES["Return class or detections with confidence"]
+    T -->|fertilizer| FV{"Crop, growth stage and required soil fields present?"}
+    FV -->|no| REJ["Reject, list missing fields"]
+    FV -->|yes| FR["Apply rule set, return inputs, rule version, reasoning"]
+    T -->|advisory| KB["Lookup D8 by crop and issue"]
+    KB --> KF{"Verified entry exists?"}
+    KF -->|no| NA["Return: verified guidance not available"]
+    KF -->|yes| KOUT["Return entry with source citation and verification status"]
+    RES --> SV["Store in D7 with model version"]
+    ABS --> SV
+    FR --> SV
+    KOUT --> SV
+    SV --> EV["Emit ai.result event"]

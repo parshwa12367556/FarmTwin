@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant US as Ultrasonic sensor
+    participant FW as C-FW
+    participant BR as C-BROKER
+    participant MQ as C-MQTT
+    participant SAFE as C-SAFE
+    participant AL as C-ALERT
+    participant ST as C-STATE
+    participant WS as C-WS
+    participant UI as Dashboard
+    US->>FW: distance below limit
+    FW->>FW: stop motors locally (L2 safety, no network needed)
+    FW->>BR: publish event (obstacle_stop)
+    BR->>MQ: deliver event
+    MQ->>SAFE: record safety event
+    SAFE->>AL: raise alert (warning or critical)
+    SAFE->>ST: movement = stopped, fault active
+    ST->>WS: state event
+    WS-->>UI: show stop, alert, disable movement

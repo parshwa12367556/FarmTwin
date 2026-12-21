@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant FW as Device
+    participant BR as C-BROKER
+    participant MQ as C-MQTT
+    participant ING as C-INGEST
+    participant IRR as C-IRR
+    participant SAFE as C-SAFE
+    participant CMD as C-CMD
+    participant WS as C-WS
+    participant UI as Dashboard
+    FW->>BR: telemetry (soil moisture, tank level, pump state)
+    BR->>MQ: deliver
+    MQ->>ING: validate and store
+    ING->>IRR: evaluate device in auto mode
+    IRR->>SAFE: interlock check (E-stop, tank level, online)
+    alt start allowed
+        SAFE-->>IRR: allowed
+        IRR->>CMD: request pump_on
+        CMD->>BR: publish cmd pump_on
+        BR->>FW: deliver pump_on
+        FW->>BR: ack pump_on
+        BR->>CMD: ack
+        CMD->>WS: command.update and pump state
+        WS-->>UI: pump on
+    else stop condition or block
+        SAFE-->>IRR: blocked or stop needed
+        IRR->>CMD: request pump_off (if on)
+        CMD->>BR: publish cmd pump_off
+        IRR->>WS: irrigation event logged with volume and time
+        WS-->>UI: pump off, event shown
+    end
