@@ -39,7 +39,7 @@ sequenceDiagram
 
 Figure PLAN-TW-05-1: Twin sync event path. Source: `diagrams/digital_twin/PLAN-TW-05_Fig-1.mmd`.
 
-(Placeholder diagram ref; source file to be created with the Twin work.)
+
 
 ## Rules
 

@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant FW as Device / simulator
+    participant BR as Broker
+    participant MQ as Backend MQTT client
+    participant ING as Ingest
+    participant ST as Live state
+    participant WS as WebSocket
+    participant DT as Digital Twin
+    FW->>BR: telemetry / event / ACK
+    BR->>MQ: deliver
+    MQ->>ING: validate and store
+    ING->>ST: update snapshot
+    ST->>WS: state event
+    WS->>DT: event for allowed device only
+    DT->>DT: update indicators; no position math

@@ -55,6 +55,7 @@ This folder holds the source files for Mermaid diagrams used in FarmTwin documen
 | `SEC-ARCH_Fig-1.mmd` | SEC-ARCH-1 | `15_Security_and_Privacy/05_SECURITY_ARCHITECTURE.md`, Section 2 |
 | `SEC-AUTH_Fig-1.mmd` | SEC-AUTH-1 | `15_Security_and_Privacy/06_AUTHENTICATION_AND_AUTHORIZATION.md`, Section 2 |
 | `SEC-IOT_Fig-1.mmd` | SEC-IOT-1 | `15_Security_and_Privacy/08_MQTT_AND_ESP32_SECURITY.md`, Section 4 |
+| `digital_twin/PLAN-TW-05_Fig-1.mmd` | PLAN-TW-05-1 | `10_Digital_Twin/05_Real_Time_State_Synchronization.md` |
 | `SEC-IR_Fig-1.mmd` | SEC-IR-1 | `15_Security_and_Privacy/18_SECURITY_INCIDENT_RESPONSE.md`, Section 3 |
 
 ## Rules
