@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-10 |
 | Title | GPIO Pin Mapping |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10 (DEC-014) |
 
-## 1. Purpose
+## GPIO mapping (provisional interface plan)
 
-This file reserves the place for **GPIO Pin Mapping** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+**No GPIO number is assigned in this document.** Exact pins are fixed in FT-DOC-30 after board and part selection.
 
-## 2. Current status
+| Device | Signal type (provisional) | Interface on ESP32 (type) | Note |
+|---|---|---|---|
+| Soil moisture | Analog | ADC | ADC calibration needed |
+| Soil pH | Analog or digital | ADC or UART/I2C | Level to verify |
+| DHT22 | Digital single-wire | GPIO | Pull-up |
+| Rain sensor | Analog or digital | ADC or GPIO | Level to verify |
+| NEO-6M GPS | UART | UART | TX/RX pins |
+| Ultrasonic | Trigger/echo | 2 x GPIO | 5V echo needs level shifting or divider |
+| Tank level | Analog or digital | ADC or GPIO | Type not selected |
+| Water flow | Pulse | GPIO interrupt | Level shifting if 5V |
+| BTS7960 x 2 | PWM + direction | PWM + GPIO | 2 drivers for 4 motors |
+| Pump driver | ON/OFF | GPIO via module | Flyback protection |
+| Battery sense | Analog via divider | ADC | Divider <= 3.3V |
+| E-stop sense (optional) | Digital input | GPIO if present | E-stop must cut power in hardware, not only signal ESP32 |
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+Rules: 3.3V limit on every pin (HR-01); avoid strapping pins and input-only pins where output is needed; record every pin and its conflict check in FT-DOC-30. Status: To be verified.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for gpio pin mapping with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

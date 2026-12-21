@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-FIN-04 |
 | Title | Limitations and Future Scope |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,34 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 14_Final_Report_and_Delivery structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-08, FT-DOC-07 (DEC-014) |
 
-## 1. Purpose
+## Current limitations (by scope and design)
 
-This file reserves the place for **Limitations and Future Scope** in the `14_Final_Report_and_Delivery` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Limit | Reason |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| No autonomous navigation or path planning | Operator commands with obstacle stop and timeout stop only |
+| No wheel odometry or precise position | Movement state from command/ACK; position from GPS only with accuracy |
+| No automatic chemical spraying or fertilizer injection | Safety rule; advisory is text only |
+| No pesticide dose from image | Human verification and label compliance required |
+| AI is a screening aid | Confidence, abstain and limitation text; never confirmed diagnosis |
+| No chemical or water-quality treatment | Clean water only |
+| One rover | Device ID field allows more later, but fleet management is out of scope |
+| No RTK precision | NEO-6M standard GPS |
+| No OTA firmware update | USB flashing with actuators isolated |
+| No cloud requirement, no live video, no native app, no weather forecast | Not in approved scope |
+| Local-first demo | Offline demo planned; no production deployment without approval |
 
-## 3. Planned content
+## Deferred items (DEF-01..DEF-08 in FT-DOC-08)
 
-Write the content for limitations and future scope with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Regional-language interface; more crops; PDF summary report (Could); cloud deployment; larger rover with more sensors or camera; chemical advisory plans; wind or light sensors; wheel encoders.
 
-## 4. Authoritative related documents
+## Not yet measured
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+No accuracy, performance, power or hardware ratings are claimed. Results are added only after real tests (FT-DOC-54, FT-DOC-55, FT-DOC-64).
 
-- `01_Project_Foundation/FT-DOC-01_Project_Overview_and_Abstract.md`
-- `00_Project_Management/FT-PM-01_Documentation_Master_Index.md`
-- FT-DOC-69 is planned in Batch 8; result claims need real evaluation and test evidence
+## Sources and status
 
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-08, FT-DOC-07. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

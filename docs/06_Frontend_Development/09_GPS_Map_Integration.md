@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-FE-09 |
 | Title | GPS Map Integration |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,28 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 06_Frontend_Development structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, FT-DOC-12 (DEC-014) |
 
-## 1. Purpose
+## Map integration (Leaflet, module M07)
 
-This file reserves the place for **GPS Map Integration** in the `06_Frontend_Development` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Requirement | Rule |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| FR-M07-02 | Show device position with marker and accuracy circle |
+| FR-M07-03 | Draw the recorded track for a selected time range |
+| FR-M07-04 | Drop or flag GPS reports without a valid fix; do not plot |
+| FR-M07-05 | Label GPS position as measured; never show estimated movement as a GPS position |
+| NFR-REL-06 | Map works offline for the demo: cached local tiles, no external tile call |
 
-## 3. Planned content
+## Rules
 
-Write the content for gps map integration with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+- The map reads position history from REST; live updates arrive through WebSocket store events.
+- A command or ACK is not a position. Only a GPS report draws a point.
+- GPS track and farm location are sensitive: view access follows role and device permission (SEC-347).
+- Accuracy circle scales with reported accuracy; no precision claim beyond the receiver.
+- Status: Proposed design. No map code exists; map tiles are not cached yet.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-- `15_Security_and_Privacy/07_API_AND_WEBSOCKET_SECURITY.md`
-- `15_Security_and_Privacy/12_DIGITAL_TWIN_SECURITY.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, FT-DOC-12. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

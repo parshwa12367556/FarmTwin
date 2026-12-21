@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-AI-01 |
 | Title | AI System Architecture |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,37 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 11_AI_and_Machine_Learning structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-11, FT-DOC-15 (DEC-014) |
 
-## 1. Purpose
+## AI system architecture
 
-This file reserves the place for **AI System Architecture** in the `11_AI_and_Machine_Learning` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+Five workstreams: disease classification (M19), pest detection with risk level (M20), nutrient deficiency classification (M21), structured fertilizer recommendation (M21), sourced advisory (M22).
 
-## 2. Current status
-
-| Item | State |
+| Part | Role |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| C-AIREST (backend) | Only path to AI service; validates response; stores result in SQLite with model version, confidence, abstain flag |
+| C-AISERV | Image inference using models loaded by name and version |
+| C-FERT | Deterministic rules; rejects crop-name-only or missing soil/growth-stage input |
+| C-KB | Returns stored advisory entries with source citation and verification status; otherwise "not available" |
+| C-MODELS | Model registry with name, version, checksum; only registered versions load |
+| C-COLAB | Offline dataset checks and training; model files copied manually into protected folder |
 
-## 3. Planned content
+## Endpoints (proposed)
 
-Write the content for ai system architecture with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+`/v1/disease/predict`, `/v1/pest/detect`, `/v1/deficiency/predict`, `/v1/fertilizer/recommend`, `/v1/advisory/query`.
 
-## 4. Authoritative related documents
+## Rules
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+- Every result shows confidence, abstain state (with reason) and limitation text.
+- Upload validation pipeline: extension and content check, size and pixel limits, server-generated name, stored outside web root (SEC-AI).
+- No AI output can trigger pump, motor or chemical action.
+- No dataset facts, training metrics or model performance values are claimed before real runs.
+- Training framework (DEC-002) and inference location (DEC-009) are pending.
 
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (M19..M22)
-- `15_Security_and_Privacy/11_AI_AND_ML_SECURITY.md`
-- FT-DOC-14 and FT-DOC-36..43 are planned in Batch 6
+Datasets and models: Batch 6 (FT-DOC-36..43).
 
-## 5. Open items
+## Sources and status
 
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-11, FT-DOC-15. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

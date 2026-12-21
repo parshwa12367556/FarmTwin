@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-API-02 |
 | Title | FastAPI Project Structure |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,32 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 05_Backend_and_API structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-11 (DEC-014) |
 
-## 1. Purpose
+## Proposed repository layout (backend)
 
-This file reserves the place for **FastAPI Project Structure** in the `05_Backend_and_API` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+```
+backend/
+├── app/
+│   ├── main.py
+│   ├── core/            # config, security, logging
+│   ├── db/              # models, session, migrations
+│   ├── integrations/    # mqtt_client, ws_manager, ai_client
+│   ├── services/        # ingest, command, safety, irrigation, alert, state
+│   └── modules/         # m01_auth ... m22_advisory (routers)
+├── tests/
+└── requirements.txt
+```
 
-## 2. Current status
+## Rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Folders map one-to-one to module IDs M01..M22 (NFR-MAINT-02).
+- Configuration and secrets come from `.env` variables (`FT_DB_URL`, `FT_SECRET_KEY`, `FT_MQTT_*`, `FT_AI_*`); the env file is ignored by git.
+- Dependencies are pinned in `requirements.txt` (currently empty; PH-03/PH-04).
+- Structure is a proposal; no code exists yet.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for fastapi project structure with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `04_Software_Design/FT-DOC-18_Sequence_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `15_Security_and_Privacy/07_API_AND_WEBSOCKET_SECURITY.md`
-- FT-DOC-24..25 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-11. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

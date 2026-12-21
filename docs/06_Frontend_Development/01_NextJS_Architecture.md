@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-FE-01 |
 | Title | NextJS Architecture |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 06_Frontend_Development structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from ADR-001, FT-DOC-11 (DEC-014) |
 
-## 1. Purpose
+## Frontend stack and architecture
 
-This file reserves the place for **NextJS Architecture** in the `06_Frontend_Development` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+- Stack: Next.js, React.js, TypeScript, CSS. Chart.js for charts, Three.js for the Twin, Leaflet for maps (ADR-001).
+- The app is a single responsive dashboard covering all module views, role-aware menu and login state.
+- Live state comes from the REST API and the WebSocket `/ws`; the browser never calls MQTT or the AI service directly.
+- Serving method is pending (DEC-008): local Next.js server on port 3000 or static export served by FastAPI.
+- Offline demo: no CDN, no external font or tracker; all packages bundled locally.
 
-## 2. Current status
+## Client parts
 
-| Item | State |
+| Part | Responsibility |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Shell | Routing, role-based menu, login state |
+| API client | Typed REST calls, token attach, error display |
+| WebSocket client | Connect, subscribe to device, reconnect with backoff, update store |
+| Client store | Latest snapshot per device, alert list, command state |
+| Views | Panels bound to the store; show source and stale labels |
+| Twin, map, charts | Three.js, Leaflet, Chart.js components |
 
-## 3. Planned content
+Source: FT-DOC-11 Section 8. Security rules: API and WS security design (SEC-API).
 
-Write the content for nextjs architecture with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-- `15_Security_and_Privacy/07_API_AND_WEBSOCKET_SECURITY.md`
-- `15_Security_and_Privacy/12_DIGITAL_TWIN_SECURITY.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: ADR-001, FT-DOC-11. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

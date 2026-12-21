@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-05 |
 | Title | Motor and Driver Design |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,30 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10, SEC-HW (DEC-014) |
 
-## 1. Purpose
+## Motor drive design (template, no values fixed)
 
-This file reserves the place for **Motor and Driver Design** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Item | Plan |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Motors | 4 x 12V geared DC motors on a 4-wheel chassis |
+| Drivers | 2 x BTS7960 (two motors per driver, to verify current capacity) |
+| Control | PWM speed + direction from ESP32; speed capped in firmware and backend |
+| Power | Motor branch from 12V battery through fuse and E-stop path |
+| Protection | Fuse per driver branch; flyback protection in driver module; ratings to be verified |
 
-## 3. Planned content
+## Safety rules
 
-Write the content for motor and driver design with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+- E-stop and master disconnect cut motor power in hardware.
+- Default at boot: PWM off; no motion from stored state.
+- Commands above the speed cap are rejected; obstacle stops motors locally; low battery stops actuators; deadman timeout stops motors.
+- No auto-resume after any stop.
+- Before first powered test: verify stall and start current (OQ-006), fuse value (HR-04, HR-11), 3.3V logic rule, and lift or restrain the wheels.
 
-## 4. Authoritative related documents
+All numbers are `To be verified`. Wiring and BOM: Batch 5 documents.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+## Sources and status
 
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10, SEC-HW. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-06 |
 | Title | Sensor Integration |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,29 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10 (DEC-014) |
 
-## 1. Purpose
+## Sensor list and planned interface type (provisional)
 
-This file reserves the place for **Sensor Integration** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Sensor | Signal (provisional) | Logic level | Interface type | Note |
+|---|---|---|---|---|
+| Soil moisture (capacitive) | Analog | 3.3V | ADC | Requires ADC calibration; ESP32 ADC is non-linear |
+| Soil pH + interface | Analog or digital | To be verified | ADC or UART/I2C | Must not expose 5V to ESP32 pins |
+| DHT22 | Digital single-wire | 3.3V | GPIO | Pull-up; read interval limit |
+| Rain sensor | Analog or digital | 3.3V | ADC or GPIO | Module output level to verify |
+| NEO-6M GPS | UART | 3.3V | UART | Needs sky view |
+| Ultrasonic | Trigger/echo | 5V modules need level shifting or divider | 2 x GPIO | Echo must not feed 5V into ESP32 |
+| Tank level | Analog or digital | To be verified | ADC or GPIO | Type not selected |
+| Water flow | Pulse | 5V modules need level shifting or divider | GPIO interrupt | Calibrate pulses per litre |
 
-## 2. Current status
+## Rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- No ESP32 pin above 3.3V (HR-01). Use level shifting or a divider.
+- All interface types and pins are `To be verified`; final map goes in `10_GPIO_Pin_Mapping.md`.
+- Modules M04, M05, M07, M09, M10 consume these readings.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for sensor integration with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

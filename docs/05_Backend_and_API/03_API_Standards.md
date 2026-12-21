@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-API-03 |
 | Title | API Standards |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,29 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 05_Backend_and_API structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-API (DEC-014) |
 
-## 1. Purpose
+## API standards
 
-This file reserves the place for **API Standards** in the `05_Backend_and_API` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| ID | Rule |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| API-01 | Authenticate every route except login and health; missing or bad token gives 401 |
+| API-02 | Check role and object permission on the backend for every route; default deny |
+| API-03 | Validate input with backend schemas (type, length, range, enum); bad input gives 422/400 and no state change |
+| API-04 | Bound parameters only via SQLAlchemy; no raw SQL strings |
+| API-05 | Generic error body; no stack trace, path, SQL, secret or internal ID |
+| API-06 | CORS restricted to the dashboard origin; no wildcard with credentials |
+| API-07 | Request size limits; tighter limits on login and upload |
+| API-08 | Rate limits on login, upload, command and AI routes; 429 when exceeded |
+| API-09 | No route writes sensor values or device state from user input |
+| API-10 | Uploads pass the AI upload pipeline checklist |
+| API-11 | Command routes pass role, interlock and replay checks before publish |
+| API-12 | Security events logged: login, lockout, role change, device change, interlock refusal, settings change |
 
-## 3. Planned content
+Numeric limits (size, rate, lockout) are set in configuration and recorded after tests, not guessed here. Detailed endpoint list: `04_API_Endpoint_Documentation.md` (to write in Batch 4).
 
-Write the content for api standards with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `04_Software_Design/FT-DOC-18_Sequence_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `15_Security_and_Privacy/07_API_AND_WEBSOCKET_SECURITY.md`
-- FT-DOC-24..25 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-API. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

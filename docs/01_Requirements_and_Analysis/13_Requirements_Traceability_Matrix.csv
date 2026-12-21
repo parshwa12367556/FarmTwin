@@ -1,1 +1,160 @@
 Requirement_ID,Requirement_Type,Module,Phase,Stakeholder_Requirement_ID,Objective_ID,Design_Reference,Test_ID,Status,Remarks
+FR-M01-01,FR,M01,PH-04,SR-18,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Must
+FR-M01-02,FR,M01,PH-04,SR-18,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Must
+FR-M01-03,FR,M01,PH-04,SR-18,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Must
+FR-M01-04,FR,M01,PH-04,SR-18,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Should
+FR-M01-05,FR,M01,PH-04,SR-22,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Should
+FR-M02-01,FR,M02,PH-04,SR-01,OBJ-01,FT-DOC-11,TC-DEV,Proposed design,Priority Must
+FR-M02-02,FR,M02,PH-04,SR-19,OBJ-13,FT-DOC-11,TC-DEV,Proposed design,Priority Must
+FR-M02-03,FR,M02,PH-04,SR-01,OBJ-01,FT-DOC-11,TC-DEV,Proposed design,Priority Must
+FR-M02-04,FR,M02,PH-04,SR-01,OBJ-01,FT-DOC-11,TC-DEV,Proposed design,Priority Must
+FR-M02-05,FR,M02,PH-04,SR-18,OBJ-14,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M03-01,FR,M03,PH-02/PH-03,"SR-01, SR-19","OBJ-01, OBJ-02",FT-DOC-11,TC-DASH,Proposed design,Priority Must
+FR-M03-02,FR,M03,PH-02/PH-03,"SR-02, SR-06","OBJ-05, OBJ-06",FT-DOC-11,TC-DASH,Proposed design,Priority Must
+FR-M03-03,FR,M03,PH-02/PH-03,SR-17,OBJ-07,FT-DOC-11,TC-UI,Proposed design,Priority Should
+FR-M03-04,FR,M03,PH-02/PH-03,SR-19,OBJ-13,FT-DOC-11,TC-DASH,Proposed design,Priority Must
+FR-M03-05,FR,M03,PH-02/PH-03,"SR-03, SR-19",OBJ-03,FT-DOC-11,TC-CTRL,Proposed design,Priority Must
+FR-M04-01,FR,M04,PH-05,"SR-01, SR-19",OBJ-01,FT-DOC-11,TC-SOIL,Proposed design,Priority Must
+FR-M04-02,FR,M04,PH-05,SR-01,OBJ-01,FT-DOC-11,TC-SOIL,Proposed design,Priority Must
+FR-M04-03,FR,M04,PH-05,SR-01,OBJ-01,FT-DOC-11,TC-SOIL,Proposed design,Priority Should
+FR-M04-04,FR,M04,PH-05,SR-01,OBJ-01,FT-DOC-11,TC-SET,Proposed design,Priority Must
+FR-M04-05,FR,M04,PH-05,SR-01,OBJ-01,FT-DOC-11,TC-SOIL,Proposed design,Priority Should
+FR-M05-01,FR,M05,PH-05,SR-01,OBJ-02,FT-DOC-11,TC-ENV,Proposed design,Priority Must
+FR-M05-02,FR,M05,PH-05,SR-01,OBJ-02,FT-DOC-11,TC-ENV,Proposed design,Priority Must
+FR-M05-03,FR,M05,PH-05,SR-01,OBJ-02,FT-DOC-11,TC-ENV,Proposed design,Priority Should
+FR-M05-04,FR,M05,PH-05,SR-01,OBJ-02,FT-DOC-11,TC-ENV,Proposed design,Priority Must
+FR-M05-05,FR,M05,PH-05,SR-06,OBJ-02,FT-DOC-11,TC-ALERT,Proposed design,Priority Should
+FR-M06-01,FR,M06,PH-06,SR-03,OBJ-03,FT-DOC-11,TC-CTRL,Proposed design,Priority Must
+FR-M06-02,FR,M06,PH-06,SR-03,OBJ-03,FT-DOC-11,TC-CTRL,Proposed design,Priority Must
+FR-M06-03,FR,M06,PH-06,SR-03,OBJ-03,FT-DOC-11,TC-CTRL,Approved baseline,Priority Must
+FR-M06-04,FR,M06,PH-06,SR-04,OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M06-05,FR,M06,PH-06,"SR-05, SR-06","OBJ-03, OBJ-06",FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M06-06,FR,M06,PH-06,"SR-03, SR-19",OBJ-03,FT-DOC-11,TC-CTRL,Proposed design,Priority Must
+FR-M07-01,FR,M07,PH-06,SR-07,OBJ-04,FT-DOC-11,TC-GPS,Proposed design,Priority Must
+FR-M07-02,FR,M07,PH-06,SR-07,OBJ-04,FT-DOC-11,TC-GPS,Proposed design,Priority Should
+FR-M07-03,FR,M07,PH-06,SR-07,OBJ-04,FT-DOC-11,TC-GPS,Proposed design,Priority Should
+FR-M07-04,FR,M07,PH-06,SR-07,OBJ-04,FT-DOC-11,TC-GPS,Proposed design,Priority Must
+FR-M07-05,FR,M07,PH-06,"SR-07, SR-19",OBJ-04,FT-DOC-11,TC-GPS,Proposed design,Priority Must
+FR-M08-01,FR,M08,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-IRR,Proposed design,Priority Must
+FR-M08-02,FR,M08,PH-07,SR-03,OBJ-05,FT-DOC-11,TC-IRR,Proposed design,Priority Must
+FR-M08-03,FR,M08,PH-07,"SR-02, SR-05",OBJ-05,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M08-04,FR,M08,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-IRR,Proposed design,Priority Must
+FR-M08-05,FR,M08,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-IRR,Proposed design,Priority Must
+FR-M08-06,FR,M08,PH-07,SR-05,OBJ-05,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M09-01,FR,M09,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-WATER,Proposed design,Priority Must
+FR-M09-02,FR,M09,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-WATER,Proposed design,Priority Should
+FR-M09-03,FR,M09,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-WATER,Approved baseline,Priority Must
+FR-M09-04,FR,M09,PH-07,SR-22,OBJ-05,FT-DOC-11,TC-WATER,Proposed design,Priority Should
+FR-M09-05,FR,M09,PH-07,SR-02,OBJ-05,FT-DOC-11,TC-WATER,Proposed design,Priority Must
+FR-M10-01,FR,M10,PH-07,SR-06,OBJ-06,FT-DOC-11,TC-PWR,Proposed design,Priority Must
+FR-M10-02,FR,M10,PH-07,SR-06,OBJ-06,FT-DOC-11,TC-PWR,Proposed design,Priority Must
+FR-M10-03,FR,M10,PH-07,SR-06,OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Must
+FR-M10-04,FR,M10,PH-07,SR-06,OBJ-06,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M10-05,FR,M10,PH-07,SR-06,OBJ-06,FT-DOC-11,TC-PWR,Proposed design,Priority Must
+FR-M11-01,FR,M11,PH-09,SR-08,OBJ-07,FT-DOC-11,TC-TWIN,Approved baseline,Priority Must
+FR-M11-02,FR,M11,PH-09,"SR-08, SR-23",OBJ-07,FT-DOC-11,TC-TWIN,Proposed design,Priority Must
+FR-M11-03,FR,M11,PH-09,"SR-08, SR-06","OBJ-06, OBJ-07",FT-DOC-11,TC-TWIN,Proposed design,Priority Must
+FR-M11-04,FR,M11,PH-09,SR-19,OBJ-13,FT-DOC-11,TC-TWIN,Proposed design,Priority Must
+FR-M11-05,FR,M11,PH-09,SR-08,OBJ-07,FT-DOC-11,TC-TWIN,Proposed design,Priority Should
+FR-M11-06,FR,M11,PH-09,SR-08,OBJ-07,FT-DOC-11,TC-TWIN,To be verified,Priority Should
+FR-M12-01,FR,M12,PH-08,SR-19,OBJ-13,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-02,FR,M12,PH-08,SR-21,OBJ-13,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-03,FR,M12,PH-08,SR-18,OBJ-14,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-04,FR,M12,PH-08,SR-19,OBJ-13,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-05,FR,M12,PH-08,SR-19,OBJ-13,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-06,FR,M12,PH-08,"SR-03, SR-19",OBJ-13,FT-DOC-11,TC-MQTT,Proposed design,Priority Must
+FR-M12-07,FR,M12,PH-08,SR-19,OBJ-13,FT-DOC-11,TC-DASH,Proposed design,Priority Must
+FR-M13-01,FR,M13,PH-10,SR-06,OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Must
+FR-M13-02,FR,M13,PH-10,SR-22,"OBJ-03, OBJ-06",FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M13-03,FR,M13,PH-10,SR-22,OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Must
+FR-M13-04,FR,M13,PH-10,SR-22,OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Should
+FR-M13-05,FR,M13,PH-10,SR-22,OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Should
+FR-M13-06,FR,M13,PH-10,"SR-16, SR-22",OBJ-06,FT-DOC-11,TC-ALERT,Proposed design,Priority Must
+FR-M14-01,FR,M14,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-HIST,Proposed design,Priority Must
+FR-M14-02,FR,M14,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-HIST,Proposed design,Priority Should
+FR-M14-03,FR,M14,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-HIST,Proposed design,Priority Should
+FR-M14-04,FR,M14,PH-10,SR-19,OBJ-13,FT-DOC-11,TC-HIST,Proposed design,Priority Must
+FR-M14-05,FR,M14,PH-10,SR-18,OBJ-14,FT-DOC-11,TC-AUTH,Proposed design,Priority Must
+FR-M15-01,FR,M15,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-REP,Proposed design,Priority Must
+FR-M15-02,FR,M15,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-REP,Proposed design,Priority Should
+FR-M15-03,FR,M15,PH-10,SR-16,OBJ-13,FT-DOC-11,TC-REP,Proposed design,Priority Could
+FR-M15-04,FR,M15,PH-10,SR-19,OBJ-13,FT-DOC-11,TC-REP,Proposed design,Priority Must
+FR-M16-01,FR,M16,PH-03,SR-01,OBJ-01,FT-DOC-11,TC-SET,Proposed design,Priority Must
+FR-M16-02,FR,M16,PH-03,"SR-01, SR-12","OBJ-01, OBJ-11",FT-DOC-11,TC-SET,Proposed design,Priority Must
+FR-M16-03,FR,M16,PH-03,SR-02,OBJ-05,FT-DOC-11,TC-SET,Proposed design,Priority Must
+FR-M16-04,FR,M16,PH-03,SR-18,OBJ-14,FT-DOC-11,TC-SET,Proposed design,Priority Should
+FR-M16-05,FR,M16,PH-03,SR-18,OBJ-14,FT-DOC-11,TC-SET,Proposed design,Priority Must
+FR-M17-01,FR,M17,PH-06/PH-07,SR-05,OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M17-02,FR,M17,PH-06/PH-07,"SR-04, SR-05",OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M17-03,FR,M17,PH-06/PH-07,SR-22,OBJ-03,FT-DOC-11,TC-SAFE,Proposed design,Priority Must
+FR-M17-04,FR,M17,PH-06/PH-07,SR-04,OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M17-05,FR,M17,PH-06/PH-07,SR-05,OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M17-06,FR,M17,PH-06/PH-07,SR-22,OBJ-03,FT-DOC-11,TC-SAFE,Approved baseline,Priority Must
+FR-M18-01,FR,M18,PH-08/PH-14,"SR-19, SR-21",OBJ-13,FT-DOC-11,TC-INT,Proposed design,Priority Must
+FR-M18-02,FR,M18,PH-08/PH-14,SR-23,"OBJ-07, OBJ-13",FT-DOC-11,TC-DEMO,Proposed design,Priority Must
+FR-M18-03,FR,M18,PH-08/PH-14,SR-20,OBJ-14,FT-DOC-11,TC-API,Proposed design,Priority Should
+FR-M18-04,FR,M18,PH-08/PH-14,"SR-04, SR-06, SR-22","OBJ-03, OBJ-06",FT-DOC-11,TC-INT,Proposed design,Priority Should
+FR-M19-01,FR,M19,PH-13,SR-09,OBJ-08,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M19-02,FR,M19,PH-13,SR-09,OBJ-08,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M19-03,FR,M19,PH-13,"SR-09, SR-14",OBJ-08,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M19-04,FR,M19,PH-13,SR-09,OBJ-08,FT-DOC-11,TC-AI,Proposed design,Priority Must
+FR-M19-05,FR,M19,PH-13,SR-14,OBJ-08,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M19-06,FR,M19,PH-13,SR-09,OBJ-08,FT-DOC-11,TC-AI,Proposed design,Priority Could
+FR-M20-01,FR,M20,PH-13,SR-10,OBJ-09,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M20-02,FR,M20,PH-13,SR-10,OBJ-09,FT-DOC-11,TC-AI,Approved baseline,Priority Should
+FR-M20-03,FR,M20,PH-13,SR-10,OBJ-09,FT-DOC-11,TC-AI,Proposed design,Priority Should
+FR-M20-04,FR,M20,PH-13,"SR-10, SR-14",OBJ-09,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M20-05,FR,M20,PH-13,SR-10,OBJ-09,FT-DOC-11,TC-AI,Proposed design,Priority Must
+FR-M20-06,FR,M20,PH-13,SR-14,OBJ-09,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M21-01,FR,M21,PH-13,SR-11,OBJ-10,FT-DOC-11,TC-AI,Approved baseline,Priority Should
+FR-M21-02,FR,M21,PH-13,SR-12,OBJ-11,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M21-03,FR,M21,PH-13,SR-12,OBJ-11,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M21-04,FR,M21,PH-13,SR-12,OBJ-11,FT-DOC-11,TC-AI,Proposed design,Priority Must
+FR-M21-05,FR,M21,PH-13,SR-14,OBJ-11,FT-DOC-11,TC-AI,Approved baseline,Priority Must
+FR-M21-06,FR,M21,PH-13,SR-12,OBJ-11,FT-DOC-11,TC-AI,Proposed design,Priority Must
+FR-M22-01,FR,M22,PH-13,SR-13,OBJ-12,FT-DOC-11,TC-ADV,Approved baseline,Priority Must
+FR-M22-02,FR,M22,PH-13,SR-13,OBJ-12,FT-DOC-11,TC-ADV,Approved baseline,Priority Must
+FR-M22-03,FR,M22,PH-13,SR-13,OBJ-12,FT-DOC-11,TC-ADV,Approved baseline,Priority Must
+FR-M22-04,FR,M22,PH-13,"SR-13, SR-15",OBJ-12,FT-DOC-11,TC-ADV,Approved baseline,Priority Must
+FR-M22-05,FR,M22,PH-13,SR-15,OBJ-12,FT-DOC-11,TC-ADV,Approved baseline,Priority Must
+FR-M22-06,FR,M22,PH-13,SR-13,OBJ-12,FT-DOC-11,TC-ADV,Proposed design,Priority Should
+NFR-PERF-01,NFR,ALL,All,,,FT-DOC-11,Load test on dev laptop,To be verified,Target ≤ 2 s with one device and one browser; record measured delay
+NFR-PERF-02,NFR,ALL,All,,,FT-DOC-11,API timing test,To be verified,Target p95 ≤ 500 ms for one device and 24 h of data on the dev laptop
+NFR-PERF-03,NFR,ALL,All,,,FT-DOC-11,Database timing test,To be verified,Target ≤ 3 s for 30 days of data with indexed timestamps
+NFR-PERF-04,NFR,ALL,All,,,FT-DOC-11,Manual measurement in PH-09,To be verified,Target ≥ 30 fps in the demo browser with one rover model
+NFR-PERF-05,NFR,ALL,All,,,FT-DOC-11,PH-13 measurement,To be verified,Target ≤ 5 s per image on laptop CPU; measure and record
+NFR-PERF-06,NFR,ALL,All,,,FT-DOC-11,Measure during PH-14,To be verified,"Backend, broker, database and browser fit within the 8 GB laptop"
+NFR-SEC-01,NFR,ALL,All,,,FT-DOC-11,Code review and DB check,Proposed design,Only salted hashes are stored; no plain-text password anywhere
+NFR-SEC-02,NFR,ALL,All,,,FT-DOC-11,Auth test,Proposed design,Access token has a short expiry; logout ends the session
+NFR-SEC-03,NFR,ALL,All,,,FT-DOC-11,API test per role,Proposed design,"Role check on every protected API route, server side"
+NFR-SEC-04,NFR,ALL,All,,,FT-DOC-11,MQTT test,Proposed design,MQTT broker requires per-device credentials; devices can use only their own topics
+NFR-SEC-05,NFR,ALL,All,,,FT-DOC-11,API test and code review,Proposed design,"All API input is validated for type, range and format; invalid input returns 4xx; no raw SQL string building"
+NFR-SEC-06,NFR,ALL,All,,,FT-DOC-11,Repository check,Proposed design,"Device secrets, passwords and keys live in an ignored env file, never in the repository"
+NFR-SEC-07,NFR,ALL,All,,,FT-DOC-11,AI upload test,Proposed design,Only image types are accepted; size limit is enforced; file names are sanitized
+NFR-REL-01,NFR,ALL,All,,,FT-DOC-11,Restart test,Proposed design,Committed telemetry survives backend and broker restart
+NFR-REL-02,NFR,ALL,All,,,FT-DOC-11,MQTT test,Proposed design,Device marked offline after a configurable missed heartbeat; timeout recorded in FT-DOC-25
+NFR-REL-03,NFR,ALL,All,,,FT-DOC-11,Control test,Approved baseline,An unacknowledged command is marked failed after the timeout and a stop command is published
+NFR-REL-04,NFR,ALL,All,,,FT-DOC-11,Safety test with simulator,Approved baseline,Backend interlocks refuse unsafe commands even if the device does not enforce them
+NFR-REL-05,NFR,ALL,All,,,FT-DOC-11,Database check,Proposed design,All stored timestamps are UTC in ISO-8601 with device ID
+NFR-REL-06,NFR,ALL,All,,,FT-DOC-11,Offline demo test,Proposed design,"Dashboard, local AI and map work without internet at demo time; map uses cached tiles"
+NFR-USE-01,NFR,ALL,All,,,FT-DOC-11,UI check at both widths,Proposed design,Usable at 360 px phone width and 1366 px laptop width
+NFR-USE-02,NFR,ALL,All,,,FT-DOC-11,Dashboard check,Proposed design,Every live value shows time and a measured or simulated label
+NFR-USE-03,NFR,ALL,All,,,FT-DOC-11,Control test,Proposed design,"Command state (sent, acknowledged, failed) is always visible after an action"
+NFR-USE-04,NFR,ALL,All,,,FT-DOC-11,AI UI test,Approved baseline,"Confidence, abstain state and limitation text are visible on every AI result"
+NFR-USE-05,NFR,ALL,All,,,FT-DOC-11,UI review,Proposed design,Errors state the cause and the next action in plain English
+NFR-USE-06,NFR,ALL,All,,,FT-DOC-11,Dashboard check,Proposed design,Every sensor value shows its unit
+NFR-MAINT-01,NFR,ALL,All,,,FT-DOC-11,Document review,Approved baseline,"Every requirement carries an ID and traces to module, phase and test per FT-PM-02"
+NFR-MAINT-02,NFR,ALL,All,,,FT-DOC-11,Code review,Proposed design,Code folders and files map one-to-one to module IDs M01–M22
+NFR-MAINT-03,NFR,ALL,All,,,FT-DOC-11,Review per batch,Approved baseline,"FT-PM-02 naming applies to code, documents, MQTT topics and database tables"
+NFR-MAINT-04,NFR,ALL,All,,,FT-DOC-11,Settings test,Proposed design,"Thresholds and settings are editable at runtime and kept in the database, not hard-coded"
+NFR-MAINT-05,NFR,ALL,All,,,FT-DOC-11,Review per batch,Approved baseline,Every diagram has a source file in `diagrams/` and matches the text
+NFR-COMP-01,NFR,ALL,All,,,FT-DOC-11,Deployment test (TC-DEPLOY),Approved baseline,Runs on Windows with the approved stack only; no paid service required
+NFR-COMP-02,NFR,ALL,All,,,FT-DOC-11,Browser check,Proposed design,Works in current Chrome or Edge with WebGL enabled; Firefox where practical
+NFR-COMP-03,NFR,ALL,All,,,FT-DOC-11,MQTT integration test,Proposed design,Simulator and firmware use the same message schema version
+NFR-COMP-04,NFR,ALL,All,,,FT-DOC-11,Migration check,Proposed design,"Database schema changes use tracked migrations, not manual edits"
+NFR-COMP-05,NFR,ALL,All,,,FT-DOC-11,Clean install test,Proposed design,Python dependencies are pinned in `requirements.txt`
+NFR-DATA-01,NFR,ALL,All,,,FT-DOC-11,Database check,Proposed design,"Each record stores device ID, UTC time, values, source (measured or simulated) and schema version"
+NFR-DATA-02,NFR,ALL,All,,,FT-DOC-11,Database test,Proposed design,Out-of-range or malformed readings are rejected or flagged and never stored as valid
+NFR-DATA-03,NFR,ALL,All,,,FT-DOC-11,Review,Proposed design,No automatic deletion of history records without a configurable policy and an export path
+NFR-DATA-04,NFR,ALL,All,,,FT-DOC-11,Database check,Proposed design,"Stored with image reference, model name and version, confidence, abstain flag and timestamp"
+NFR-DATA-05,NFR,ALL,All,,,FT-DOC-11,Database check,Proposed design,"Raw and calibrated values are kept, with calibration ID and date"

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-QA-01 |
 | Title | Testing Strategy |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 12_Testing_and_Quality_Assurance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, SEC-TEST (DEC-014) |
 
-## 1. Purpose
+## Testing strategy
 
-This file reserves the place for **Testing Strategy** in the `12_Testing_and_Quality_Assurance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Test family | ID form | Source | Status |
+|---|---|---|---|
+| Functional test groups | `TC-<AREA>-nn` | FT-DOC-07 tables (23 groups) | Groups defined; case IDs in Batch 7 |
+| Security tests | `ST-<AREA>-nn` | `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` (63 tests) | Defined; NOT STARTED |
+| Database tests | ST-DB-01..07, ST-BACKUP-01 | security test plan | NOT STARTED |
 
-## 2. Current status
+## Principles
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+1. Simulator first: full flow is tested before hardware arrives; same schema and topics as firmware.
+2. Every test has a defined expected result and a named environment (localhost, simulator, hardware).
+3. A passing test needs recorded evidence: test ID, date (UTC), environment, build, result, evidence path.
+4. Regression after each fix; failed tests stay visible until fixed and retested.
+5. Security tests run at gates G-02..G-08 (see `15_Security_and_Privacy/00_SECURITY_FRAMEWORK_BASELINE.md`).
+6. Never invent evidence or mark a test passed without a real run.
 
-## 3. Planned content
+## Test groups (from FT-DOC-07)
 
-Write the content for testing strategy with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+TC-ADV, TC-AI, TC-ALERT, TC-API, TC-AUTH, TC-CTRL, TC-DASH, TC-DEMO, TC-DEV, TC-ENV, TC-GPS, TC-HIST, TC-INT, TC-IRR, TC-MQTT, TC-PWR, TC-REP, TC-SAFE, TC-SET, TC-SOIL, TC-TWIN, TC-UI, TC-WATER.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (TC test groups)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` (ST tests)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` evidence format
-- FT-DOC-49..56 are planned in Batch 7; FT-DOC-64 in Batch 8
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, SEC-TEST. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

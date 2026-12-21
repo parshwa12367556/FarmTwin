@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-TW-09 |
 | Title | Fault and Status Visualization |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 10_Digital_Twin structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, SEC-TWIN (DEC-014) |
 
-## 1. Purpose
+## Fault, safety and status indicators
 
-This file reserves the place for **Fault and Status Visualization** in the `10_Digital_Twin` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Indicator | Source | State shown | Rule |
+|---|---|---|---|
+| Device online/offline | Device status and heartbeat timeout | Online, offline, last seen | Offline disables controls; values marked stale |
+| Emergency stop | `estop_active` / `estop_reset` events | Active, cleared | Active shows red banner; no auto-resume |
+| Fault active | Device fault events | Fault code with plain explanation | Stored in fault list and safety log |
+| Movement state | Command state and device report | idle, moving, stopped, stopped_safety | `sent` is not shown as moving |
+| Pump state | Device report and command state | on, off, blocked | Blocked shows reason (tank low, E-stop, offline) |
+| Battery low | Low-battery event/level | warning, critical | Critical blocks actuators |
+| Tank low | Tank level | normal, low | Low raises alert and blocks pump |
 
-## 2. Current status
+## Rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Fault codes come with a short plain-English explanation (FR-M17-03).
+- Fault and safety events are stored with UTC time (FR-M17-06, SEC-354).
+- Alert and safety text is escaped in the UI (SEC-336).
+- Distinct visual signal per state; colour is not the only signal.
 
-## 3. Planned content
+Status: Proposed design. No UI exists.
 
-Write the content for fault and status visualization with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `15_Security_and_Privacy/12_DIGITAL_TWIN_SECURITY.md`
-- FT-DOC-13 is planned in Batch 6
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, SEC-TWIN. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

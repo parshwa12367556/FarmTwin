@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-09 |
 | Title | Power Budget and Calculations |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,32 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10, SEC-HW (DEC-014) |
 
-## 1. Purpose
+## Power budget method (no values yet)
 
-This file reserves the place for **Power Budget and Calculations** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+**No electrical value in this project is measured or approved yet.** This file defines the calculation method and required evidence.
 
-## 2. Current status
+| Step | Input needed | Source | Status |
+|---|---|---|---|
+| 1 | Motor start and stall current per motor | Datasheet and measurement (OQ-006) | To be verified |
+| 2 | Pump current at load | Datasheet and measurement | To be verified |
+| 3 | ESP32, sensors, drivers, converter quiescent current | Datasheets | To be verified |
+| 4 | Battery capacity, chemistry, depth of discharge | OQ-005 | To be verified |
+| 5 | Solar panel rating and charge controller limit | OQ-005 | To be verified |
+| 6 | Worst-case simultaneous load | Steps 1–3 | To calculate |
+| 7 | Fuse rating and wire gauge per branch | Step 6 with margin | To calculate |
+| 8 | Run-time estimate per charge | Step 4 and 6 | To calculate |
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Rules
 
-## 3. Planned content
+1. Never write a guessed number as a result. Mark it `To be verified` with the test or datasheet that will confirm it.
+2. Validate actual current, voltage and thermal ratings before hardware operation (SEC-HW §5).
+3. If motors and pump together exceed the battery capability, split the budget or add a supply (ASM-009).
+4. Results, when measured, go into `FT-DOC-31` and are copied here with date and instrument.
 
-Write the content for power budget and calculations with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10, SEC-HW. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

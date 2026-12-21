@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-QA-09 |
 | Title | Hardware Testing |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,34 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 12_Testing_and_Quality_Assurance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-HW, FT-DOC-10 (DEC-014) |
 
-## 1. Purpose
+## Hardware testing (planned)
 
-This file reserves the place for **Hardware Testing** in the `12_Testing_and_Quality_Assurance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+## Prerequisites before any powered test
 
-## 2. Current status
+Hardware inspected and assembled; FT-DOC-29 and FT-DOC-31 complete with real values; continuity and polarity checks pass; E-stop test with meter before energising motors or pump; fuse values match branch current; wheels lifted or rover restrained for the first motor test; clean water and safe drain for pump test.
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Safety tests
 
-## 3. Planned content
+| Test | Purpose | Expected result | Status |
+|---|---|---|---|
+| ST-ESTOP-01 | E-stop cuts power | Motor and pump rails dead; state reported; backend blocks commands | NOT STARTED |
+| ST-ESTOP-02 | No auto-resume | After release/reset the rover and pump stay stopped until a new command | NOT STARTED |
+| ST-FW-01 | Command validation | Bad, expired or unknown command rejected; no action | NOT STARTED |
+| ST-FW-02 | Safe limits | Speed cap, pump max run time, obstacle stop work on device | NOT STARTED |
+| ST-FW-03 | Link loss | Device stops within deadman timeout | NOT STARTED |
+| ST-FW-04 | Secure boot assessment | Written finding; not claimed until checked | NOT STARTED |
+| ST-FW-05 | Enclosure and flashing | Protected electronics; actuators isolated during flashing | NOT STARTED |
 
-Write the content for hardware testing with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Rules
 
-## 4. Authoritative related documents
+- Hardware is not purchased. No hardware test can run now.
+- Never mark a safety test passed without a recorded hardware test and evidence.
+- First tests use low speed, restrained wheels and clean water only.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+## Sources and status
 
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (TC test groups)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` (ST tests)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` evidence format
-- FT-DOC-49..56 are planned in Batch 7; FT-DOC-64 in Batch 8
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-HW, FT-DOC-10. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

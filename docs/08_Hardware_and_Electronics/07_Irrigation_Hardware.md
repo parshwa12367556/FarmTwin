@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-07 |
 | Title | Irrigation Hardware |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,33 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10, SEC-HW (DEC-014) |
 
-## 1. Purpose
+## Irrigation hardware (proposed)
 
-This file reserves the place for **Irrigation Hardware** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Part | Role | Status |
+|---|---|---|
+| 12V water pump | Moves clean water | To be verified |
+| Relay or MOSFET driver | Switches pump from ESP32 GPIO (3.3V control, 12V load) | To be verified |
+| Water tank | Holds clean water | To be verified |
+| 2–4 nozzles | Apply water | To be verified |
+| Tank level sensor | Blocks pump when low | To be verified |
+| Flow sensor | Measures flow; supports volume and flow faults | To be verified |
 
-## 2. Current status
+## Safety and interlock rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+1. Pump blocked when tank is below minimum level.
+2. Maximum continuous run time enforced in firmware and backend.
+3. Pump stops on command timeout or link loss.
+4. Flow expected when pump is on; no flow with pump on (or flow with pump off) raises a fault.
+5. E-stop cuts pump power; no auto-resume after any stop.
+6. Clean water only. No fertilizer or chemical injection. No automatic chemical spraying.
+7. Flyback protection on the pump driver; separate pump wiring from electronics.
 
-## 3. Planned content
+All electrical values are `To be verified`. Fuse, wire and driver rating: Batch 5.
 
-Write the content for irrigation hardware with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10, SEC-HW. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

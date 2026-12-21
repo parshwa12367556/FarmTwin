@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-FW-01 |
 | Title | Firmware Architecture |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,29 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 09_Firmware_Development structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10, FT-DOC-12, SEC-IOT (DEC-014) |
 
-## 1. Purpose
+## Firmware architecture (planned, ESP32 Arduino framework)
 
-This file reserves the place for **Firmware Architecture** in the `09_Firmware_Development` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Part | Responsibility |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Sensor task | Read soil moisture, pH, DHT22, rain, GPS, ultrasonic, tank level, flow; validate ranges |
+| Telemetry task | Build schema v1 telemetry (source = `measured`) and publish on MQTT; heartbeat |
+| Command handler | Subscribe own `cmd` topic; validate type, parameters, device ID, expiry, single-use ID; check interlocks; ACK accepted/executed/rejected |
+| Actuator control | Motors through 2 x BTS7960 with speed cap; pump through relay/MOSFET with max run time |
+| Safety monitor | Obstacle stop, low-battery stop, tank-empty block, deadman timeout, default outputs off, no auto-resume |
+| Local E-stop | Hardware cuts actuator power; firmware reports state if sense input exists |
 
-## 3. Planned content
+## Rules
 
-Write the content for firmware architecture with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+- Firmware safety works without the backend or Wi-Fi.
+- No shared hardcoded production secret; per-device credential provisioning method recorded before hardware use (SEC-317).
+- Secure boot, flash encryption and signing: assessment only, not claimed (SEC-323, ST-FW-04).
+- No OTA in scope (EXC-13); firmware update by USB with actuators isolated.
+- Detailed tasks, libraries and GPIO: Batch 5 (FT-DOC-30, FT-DOC-33). No firmware exists yet.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `15_Security_and_Privacy/08_MQTT_AND_ESP32_SECURITY.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-33..34 are planned in Batch 5
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10, FT-DOC-12, SEC-IOT. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-QA-10 |
 | Title | AI Model Testing |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,28 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 12_Testing_and_Quality_Assurance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-AI, SEC-TEST (DEC-014) |
 
-## 1. Purpose
+## AI model and upload testing (planned)
 
-This file reserves the place for **AI Model Testing** in the `12_Testing_and_Quality_Assurance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Test | Purpose | Expected result | Status |
+|---|---|---|---|
+| ST-AI-01 | Model integrity | Changed or unregistered model file not loaded; error shown; event logged | NOT STARTED |
+| ST-AI-02 | Dataset leakage check | No test image in train set; licence and provenance recorded | NOT STARTED |
+| ST-AI-03 | Prediction validation and abstain | Bad input 4xx; low confidence or unsupported crop returns abstain; model version stored | NOT STARTED |
+| ST-AI-04 | No action from AI | No MQTT command or actuator change; advisory shows sources; chemical content shows warning | NOT STARTED |
+| ST-UPLOAD-01 | Upload validation | Renamed text file, over-large image, path traversal name, empty file rejected; stored outside public path | NOT STARTED |
+| ST-UPLOAD-02 | Untrusted output | Script-like filename and HTML label text escaped; no script runs | NOT STARTED |
+| ST-UPLOAD-03 | Image access control | Foreign image or prediction refused; no public URL works | NOT STARTED |
 
-## 2. Current status
+## Model evaluation (Batch 6)
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+Evaluation metrics, thresholds and results are defined and recorded only from real training and test runs (FT-DOC-40, FT-DOC-54). No dataset facts or accuracy numbers are claimed here.
 
-## 3. Planned content
+Status: NOT STARTED. AI tests need trained models and run at G-06/G-07.
 
-Write the content for ai model testing with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (TC test groups)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` (ST tests)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` evidence format
-- FT-DOC-49..56 are planned in Batch 7; FT-DOC-64 in Batch 8
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-AI, SEC-TEST. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

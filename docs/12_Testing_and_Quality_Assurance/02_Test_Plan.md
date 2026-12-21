@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-QA-02 |
 | Title | Test Plan |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,24 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 12_Testing_and_Quality_Assurance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, SEC-BASE (DEC-014) |
 
-## 1. Purpose
+## Verification gates and tests
 
-This file reserves the place for **Test Plan** in the `12_Testing_and_Quality_Assurance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Gate | Phase | Security tests | Functional focus | Status |
+|---|---|---|---|---|
+| G-02 | PH-04 | ST-AUTH-01..07, ST-API-01, ST-SECRET-01, ST-SAST-01, ST-DEP-01 | M01, M02 | NOT STARTED |
+| G-03 | PH-05, PH-06 | ST-API-02..04, ST-REPLAY-01..02, ST-RATE-01, ST-MQTT-04, ST-MQTT-06, ST-FW-01..03 (simulator) | M04..M07, M12 | NOT STARTED |
+| G-04 | PH-07, PH-08 | ST-MQTT-01..03, ST-MQTT-05, ST-MQTT-07..09, ST-API-05, ST-API-07 | M08..M10, M12 | NOT STARTED |
+| G-05 | PH-09, PH-10 | ST-API-06, ST-API-08, ST-DB-01..07, ST-PRIV-01/02/04/05 | M11, M13..M16 | NOT STARTED |
+| G-06 | PH-11, PH-12 | ST-AI-01..02, ST-SECRET-02 | Datasets, training | NOT STARTED |
+| G-07 | PH-13 | ST-FW-04..05, ST-ESTOP-01..02, ST-AI-03..04, ST-UPLOAD-01..03, ST-PRIV-03 | AI integration, hardware | NOT STARTED |
+| G-08 | PH-14 | Remaining tests, backup, regression, acceptance | Full system | NOT STARTED |
 
-## 2. Current status
+Functional test cases (`TC-...`) are defined in Batch 7. Evidence record format: `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md`, Section 3. No test has run.
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Sources and status
 
-## 3. Planned content
-
-Write the content for test plan with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (TC test groups)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` (ST tests)
-- `15_Security_and_Privacy/15_SECURITY_TEST_PLAN.md` evidence format
-- FT-DOC-49..56 are planned in Batch 7; FT-DOC-64 in Batch 8
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, SEC-BASE. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

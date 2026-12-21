@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-IOT-09 |
 | Title | Command and Acknowledgement Flow |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,36 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 07_IoT_and_Communication structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-12 (DEC-014) |
 
-## 1. Purpose
+## Command lifecycle
 
-This file reserves the place for **Command and Acknowledgement Flow** in the `07_IoT_and_Communication` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| State | Meaning |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| `pending` | Command created, not yet published |
+| `sent` | Published to `cmd`; not proof of action |
+| `acknowledged` | Device confirmed with ACK `accepted` or `executed` |
+| `rejected` | Device or backend refused (reason recorded) |
+| `failed` | Timeout or error; stop command published |
+| `stopped_safety` | Stopped by interlock or E-stop |
 
-## 3. Planned content
+## Flow
 
-Write the content for command and acknowledgement flow with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Dashboard -> API -> command service -> safety checks -> publish -> device validates -> ACK -> command state update -> WebSocket -> UI.
 
-## 4. Authoritative related documents
+## Rules
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+1. Only `acknowledged` proves the device replied. `sent` is never shown as done.
+2. One active movement command per device; a new one is rejected while one is unacknowledged.
+3. No ACK before timeout: mark failed, publish stop command.
+4. Commands carry `expires_at`; expired or unknown command IDs are rejected and logged.
+5. Only the target device topic is used; ACLs stop routing to others.
+6. After any safety stop, a new explicit command is needed.
 
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `04_Software_Design/FT-DOC-18_Sequence_Diagrams.md`
-- `15_Security_and_Privacy/08_MQTT_AND_ESP32_SECURITY.md`
-- FT-DOC-25 and FT-DOC-27 are planned in Batch 4
+Sequences: FT-DOC-18 SEQ-03 and SEQ-04.
 
-## 5. Open items
+## Sources and status
 
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-12. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

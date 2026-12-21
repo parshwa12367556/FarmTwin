@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DEP-10 |
 | Title | Update and Maintenance |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,28 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 13_Deployment_and_Maintenance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-20, ADR-001 (DEC-014) |
 
-## 1. Purpose
+## Update and rollback plan
 
-This file reserves the place for **Update and Maintenance** in the `13_Deployment_and_Maintenance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Item | Update method | Rollback |
+|---|---|---|
+| Backend or AI code | Replace files from a known commit and restart | Keep previous version or commit; restore if needed |
+| Frontend | Rebuild Next.js app from a known commit and restart or redeploy export | Re-serve the previous build |
+| Database schema | Tracked migrations (DBR-06); take a copy before migration | Restore the pre-migration copy; verify with integrity check |
+| Model version | Copy file, register name/version/checksum, switch active version | Switch back to previous registered version |
+| Knowledge base | Versioned folder; activate after check | Keep previous folder |
+| Firmware | USB re-flash with actuators isolated (no OTA in scope, EXC-13) | Re-flash previous build |
+| Secrets | Rotate per `15_Security_and_Privacy/10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md` | Old secret removed after verification |
 
-## 2. Current status
+## Rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Dependency security updates are applied with tests, not blind mass upgrades before demo (SEC-356, SEC-357).
+- Stage E checks after deployment: monitoring, dependency updates, credential rotation, restore tests, regression.
+- No production deployment without owner authorization (SAC-12).
 
-## 3. Planned content
+## Sources and status
 
-Write the content for update and maintenance with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `15_Security_and_Privacy/10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md`
-- `15_Security_and_Privacy/19_BACKUP_AND_RECOVERY_SECURITY.md`
-- FT-DOC-66..68 are planned in Batch 8
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-20, ADR-001. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DEP-09 |
 | Title | Backup and Recovery |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,29 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 13_Deployment_and_Maintenance structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-BKP (DEC-014) |
 
-## 1. Purpose
+## Backup and recovery (short guide)
 
-This file reserves the place for **Backup and Recovery** in the `13_Deployment_and_Maintenance` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+## What to back up
 
-## 2. Current status
+`FarmTwin.db`; database backup copies; env files (secret storage); broker config and password file; model files and registry; uploaded images; knowledge base; firmware source; docs.
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Rules
 
-## 3. Planned content
+1. Copy the database before every migration, before the demo and at each phase exit.
+2. Use the SQLite backup function or a copy made while no writes occur; checkpoint WAL first.
+3. Backups use UTC names, live outside web-served folders and git, with restricted permissions.
+4. A backup is trusted only after a restore test passed.
 
-Write the content for backup and recovery with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Restore
 
-## 4. Authoritative related documents
+Stop backend -> keep broken copy -> copy backup to `FarmTwin.db` -> remove old `-wal`/`-shm` -> start backend -> `PRAGMA integrity_check` = `ok` -> `PRAGMA foreign_key_check` empty -> login and check data -> record evidence.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+Test ST-BACKUP-01. Current status: NOT STARTED. Full plan: `15_Security_and_Privacy/19_BACKUP_AND_RECOVERY_SECURITY.md`.
 
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `15_Security_and_Privacy/10_SECRETS_AND_DEPENDENCY_MANAGEMENT.md`
-- `15_Security_and_Privacy/19_BACKUP_AND_RECOVERY_SECURITY.md`
-- FT-DOC-66..68 are planned in Batch 8
+## Sources and status
 
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-BKP. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

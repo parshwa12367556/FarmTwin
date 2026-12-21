@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-HW-14 |
 | Title | Emergency Stop and Safety |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 08_Hardware_and_Electronics structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-HW, FT-DOC-10 (DEC-014) |
 
-## 1. Purpose
+## Safety chain
 
-This file reserves the place for **Emergency Stop and Safety** in the `08_Hardware_and_Electronics` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Layer | Controls | Works without network? |
+|---|---|---|
+| L1 Physical | Latching E-stop cuts actuator power; master disconnect; fuses; wire and connector ratings | Yes |
+| L2 Firmware | Command validation, speed cap, pump max run time, obstacle stop, low-battery stop, tank-empty block, deadman timeout, default-off outputs, no auto-resume | Yes |
+| L3 Backend | Role check, interlock checks before publish, timeout stop, offline block, alert and safety log | No (second check) |
+| L4 Presentation | E-stop and fault state visible; controls disabled while unsafe | No |
 
-## 2. Current status
+## Safety requirements (HR-01..HR-12)
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+No voltage above 3.3V on ESP32 pins; latching E-stop cuts actuator power; master disconnect; branch fuses; low-battery stop; obstacle stop; timeout/link-loss stop; no auto-resume; clean water only; no chemical spray; ratings cover load with margin (To be verified); E-stop and disconnect always reachable.
 
-## 3. Planned content
+## Safe test prerequisites
 
-Write the content for emergency stop and safety with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Hardware inspected and assembled; FT-DOC-29 and FT-DOC-31 complete with real values; polarity and continuity checks; E-stop test with meter before energising motors or pump; fuse values match branch current; wheels lifted or rover restrained for first motor test; clean water and safe drain path for pump test.
 
-## 4. Authoritative related documents
+## Verification
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+ST-ESTOP-01 (E-stop cuts power), ST-ESTOP-02 (no auto-resume), ST-FW-01..05. All statuses: NOT STARTED. E-stop wiring method: OQ-007 (pending).
 
-- `05_Hardware_Design/FT-DOC-10_Hardware_Architecture_Document.md`
-- `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`
-- FT-DOC-28..32 and FT-DOC-35 are planned in Batch 5
+## Sources and status
 
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-HW, FT-DOC-10. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

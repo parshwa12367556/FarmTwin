@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-IOT-05 |
 | Title | Mosquitto Configuration |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,26 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 07_IoT_and_Communication structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-IOT (DEC-014) |
 
-## 1. Purpose
+## Broker configuration rules (proposed)
 
-This file reserves the place for **Mosquitto Configuration** in the `07_IoT_and_Communication` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Item | Rule |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Anonymous access | Disabled; every client needs a username and password |
+| Accounts | One backend account; one account per device (separate IDs for rover and each simulator) |
+| Password file | Local protected file; readable only by broker; not in git or docs |
+| Bind address | localhost in development; LAN only with authentication for hardware tests; never the public internet |
+| ACL | Each device account: only its own `farmtwin/v1/{device_id}/` subtree; backend account: read telemetry/status/ack/event, write all `cmd` topics |
+| TLS | Use for any network deployment that supports it; loopback development is a recorded exception |
+| Limits | Broker message size and per-device rate limits; backend repeats checks |
+| Device disable | Remove or block broker account; backend rejects messages |
+| Logs | Connection and disconnection logged; no passwords in logs |
 
-## 3. Planned content
+ACL table and command validation detail: `15_Security_and_Privacy/08_MQTT_AND_ESP32_SECURITY.md`, Sections 2–3. Status: Proposed design. No broker configuration file exists yet.
 
-Write the content for mosquitto configuration with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `04_Software_Design/FT-DOC-18_Sequence_Diagrams.md`
-- `15_Security_and_Privacy/08_MQTT_AND_ESP32_SECURITY.md`
-- FT-DOC-25 and FT-DOC-27 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-IOT. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.
