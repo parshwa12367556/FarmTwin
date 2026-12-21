@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-UX-07 |
 | Title | Responsive Design |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,26 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 03_UI_UX_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07 (DEC-014) |
 
-## 1. Purpose
+## Responsive rules
 
-This file reserves the place for **Responsive Design** in the `03_UI_UX_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Item | Rule | Source |
+|---|---|---|
+| Widths | Usable at 360 px phone width and 1366 px laptop width | NFR-USE-01 |
+| Layout | Mobile: stacked panels with a menu; desktop: side navigation with multi-column panels | FR-M03-03 |
+| Charts | Charts resize with the container; touch-friendly tooltips where practical | FR-M04-02, FR-M14-01 |
+| Map | Leaflet map usable by touch; accuracy circle visible on small screens | FR-M07-02 |
+| Twin | Three.js canvas fills its panel; low-poly model for phone frame rate; measure on target laptop first | NFR-PERF-04 |
+| Controls | Movement and pump controls large enough for touch; unsafe states disabled with a visible reason | NFR-USE-03 |
 
-## 2. Current status
+## Notes
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- No screen has been viewed or tested yet. Width checks need manual review at both widths.
+- Browser target: current Chrome or Edge with WebGL (NFR-COMP-02).
 
-## 3. Planned content
+## Sources and status
 
-Write the content for responsive design with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (FR-M03-03, NFR-USE-01..06)
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md` (C-WEB, C-DT, C-MAP, C-CH)
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (Next.js, React, TypeScript, CSS)
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

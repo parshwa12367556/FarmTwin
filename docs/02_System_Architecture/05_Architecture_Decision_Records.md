@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-ARCH-05 |
 | Title | Architecture Decision Records |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,39 +14,38 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 02_System_Architecture structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-PM-03, ADR-001 (DEC-014) |
 
-## 1. Purpose
+## Architecture decision records
 
-This file reserves the place for **Architecture Decision Records** in the `02_System_Architecture` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| ID | Title | Status | Summary |
+|---|---|---|---|
+| ADR-001 | Technology Stack | Approved (2026-12-21) | Final stack; SQLite only; DBR-01..DBR-10; closes DEC-004. Detail: `03_System_Architecture/ADR-001-Technology-Stack.md`. |
+| DEC-014 | Documentation structure | Approved (2026-12-21) | Numbered tree is the working structure for Batch 4 and later. |
 
-## 2. Current status
+## Open decisions that change architecture
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| ID | Topic | Current proposal |
+|---|---|---|
+| DEC-001 | Batch placement of FT-DOC-13/14 | Batch 6 |
+| DEC-002 | Training framework | PyTorch |
+| DEC-003 | Broker host | Local Mosquitto |
+| DEC-005 | Simulator approach | MQTT simulator, same schema |
+| DEC-006 | WebSocket transport | FastAPI native WebSocket |
+| DEC-007 | Roles and tokens | Multi-user with roles, JWT |
+| DEC-008 | Next.js delivery | Static export served by FastAPI (proposed) |
+| DEC-009 | AI inference location | Local inference service |
+| DEC-010 | Hardware purchase trigger | After PH-09 |
+| DEC-011 | Security folder link | New folder maps to FT-DOC-44..49 |
+| DEC-012 | Password hash | Argon2id |
+| DEC-013 | Security tools | Gitleaks, Bandit, pip-audit, npm audit, ZAP baseline |
 
-## 3. Planned content
+## Rule
 
-Write the content for architecture decision records with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+A decision stays `Pending decision` until the owner approves one option in writing (FT-PM-03).
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `03_System_Architecture/FT-DOC-15_Data_Flow_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-PM-03, ADR-001. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

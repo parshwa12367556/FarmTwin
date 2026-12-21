@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-06 |
 | Title | Hardware Requirements |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,32 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-10 (DEC-014) |
 
-## 1. Purpose
+## Hardware safety and performance requirements (HR-01..HR-12)
 
-This file reserves the place for **Hardware Requirements** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| ID | Requirement | Status |
+|---|---|---|
+| HR-01 | No ESP32 pin receives more than 3.3V; level shifting on 5V signals | Approved baseline |
+| HR-02 | Latching E-stop removes actuator power | Approved baseline |
+| HR-03 | Master battery disconnect removes all battery power | Approved baseline |
+| HR-04 | Fuses protect main, motor and pump branches | Approved baseline |
+| HR-05 | Low-battery condition stops actuators before battery damage | Approved baseline |
+| HR-06 | Movement stops on obstacle detection | Approved baseline |
+| HR-07 | Movement and pump stop on command timeout or link loss | Approved baseline |
+| HR-08 | No automatic resume after E-stop | Approved baseline |
+| HR-09 | Irrigation tests use clean water only | Approved baseline |
+| HR-10 | No pesticide or chemical spray hardware or logic | Approved baseline |
+| HR-11 | Wire, fuse and connector ratings cover measured load with margin | To be verified |
+| HR-12 | E-stop and disconnect always reachable | Approved baseline |
 
-## 2. Current status
+## Notes
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Hardware is not purchased; all electrical ratings are `To be verified`.
+- Architecture: FT-DOC-10. Safety analysis: `15_Security_and_Privacy/13_HARDWARE_AND_PHYSICAL_SAFETY.md`.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for hardware requirements with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-10. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

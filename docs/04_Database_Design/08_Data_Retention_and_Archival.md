@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DB-08 |
 | Title | Data Retention and Archival |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,25 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 04_Database_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-DB, SEC-363 (DEC-014) |
 
-## 1. Purpose
+## Retention and archival rules (ADR-001 DBR-08)
 
-This file reserves the place for **Data Retention and Archival** in the `04_Database_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Data | Proposed rule | Notes |
+|---|---|---|
+| Raw telemetry | Kept for demo and evaluation; hourly or daily aggregates for long ranges | Policy configurable; durations set in PH-10 |
+| Commands and ACKs | Kept as long as telemetry history | Needed for safety review |
+| Alerts and safety log | Kept; not deleted by retention | Safety evidence |
+| AI results and images | Kept with record; admin deletion on request or policy | Metadata in SQLite; files in protected folder |
+| User data | Deleted on administrator request; logs keep anonymised event | Privacy design |
+| Deletion rule | No automatic deletion without an export path or explicit confirmation | NFR-DATA-03 |
 
-## 2. Current status
+## Status
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+Durations and aggregate intervals are **not set or measured** here. They are chosen in PH-10 with the export path and tested by ST-DB-07. Control: SEC-363.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for data retention and archival with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (DBR-01..DBR-10)
-- `15_Security_and_Privacy/09_DATABASE_AND_DATA_SECURITY.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- FT-DOC-21..23 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-DB, SEC-363. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

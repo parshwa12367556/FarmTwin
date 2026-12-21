@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-02 |
 | Title | User Requirements |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,27 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-06 (DEC-014) |
 
-## 1. Purpose
+## User and stakeholder requirements index
 
-This file reserves the place for **User Requirements** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+The full definitions are SR-01..SR-24 in FT-DOC-06. All 24 items are defined and all 24 are covered by at least one FR or NFR in FT-DOC-07, Section 5.
 
-## 2. Current status
+| Group | Main SR items | Covered by |
+|---|---|---|
+| Sensing and display | SR-01 soil and air values; SR-02 tank and pump state; SR-06 battery and solar; SR-17 mobile layout | M03, M04, M05, M09, M10 |
+| Control and safety | SR-03 commands and ACK; SR-04 obstacle and link-loss stop; SR-05 E-stop and no auto-resume | M06, M08, M17 |
+| Location and Twin | SR-07 GPS map with accuracy; SR-08 Digital Twin; SR-23 demo flow | M07, M11, M18 |
+| AI and advisory | SR-09 disease; SR-10 pest; SR-11 deficiency; SR-12 soil data required for fertilizer; SR-13 sourced advice; SR-14 no diagnosis claim; SR-15 no pesticide dose from image | M19..M22 |
+| Data and platform | SR-16 history and export; SR-18 traceability; SR-19 measured vs simulated and command state; SR-20 8 GB local; SR-21 shared schema; SR-22 safety log; SR-24 naming rules | All |
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Notes
 
-## 3. Planned content
+- Each SR is `Approved baseline` as recorded in FT-DOC-06.
+- Use case catalogue: `10_Use_Case_Specification.md` in this folder.
 
-Write the content for user requirements with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-06. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

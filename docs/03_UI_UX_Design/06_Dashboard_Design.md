@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-UX-06 |
 | Title | Dashboard Design |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,32 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 03_UI_UX_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, FT-DOC-16 (DEC-014) |
 
-## 1. Purpose
+## Main dashboard requirements (M03)
 
-This file reserves the place for **Dashboard Design** in the `03_UI_UX_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| ID | Requirement |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| FR-M03-01 | Latest soil moisture, soil pH, air temperature, humidity and rain status for the selected device, each with timestamp and source label |
+| FR-M03-02 | Device online state, pump state, tank level, battery level and count of open alerts |
+| FR-M03-03 | Layout works on desktop and mobile widths, with navigation to every module view |
+| FR-M03-04 | Live updates over WebSocket without reload; shows reconnecting state on disconnect |
+| FR-M03-05 | State of the most recent command to each device: sent, acknowledged or failed |
 
-## 3. Planned content
+## Planned sections
 
-Write the content for dashboard design with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Live sensor panel; device and connection status; pump and tank panel; battery and solar panel; active alerts banner; quick control panel (movement, pump) visible by role; links to Twin, map, history and AI views.
 
-## 4. Authoritative related documents
+## Rules
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+- No control can set sensor values or device state.
+- Commands pass role, interlock and replay checks on the backend.
+- Source labels come from server events. The UI shows stale values as stale.
 
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (FR-M03-03, NFR-USE-01..06)
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md` (C-WEB, C-DT, C-MAP, C-CH)
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (Next.js, React, TypeScript, CSS)
+Status: Proposed design. No UI exists.
 
-## 5. Open items
+## Sources and status
 
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, FT-DOC-16. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

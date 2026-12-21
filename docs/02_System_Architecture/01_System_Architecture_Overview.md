@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-ARCH-01 |
 | Title | System Architecture Overview |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,39 +14,33 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 02_System_Architecture structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-09 (DEC-014) |
 
-## 1. Purpose
+## Principles
 
-This file reserves the place for **System Architecture Overview** in the `02_System_Architecture` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| ID | Principle |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| AP-01 | One data path for simulated and real devices (same MQTT schema) |
+| AP-02 | Safety is local first; backend repeats interlocks; stop is the safe state |
+| AP-03 | Honest labels: measured or simulated; sent, acknowledged or failed |
+| AP-04 | Modular monolith backend (FastAPI); separate local AI service |
+| AP-05 | Offline-first demo |
+| AP-06 | Traceability by ID |
+| AP-07 | No unverified claims |
+| AP-08 | Local tools on 8 GB |
 
-## 3. Planned content
+## Layers
 
-Write the content for system architecture overview with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Field hardware -> ESP32 firmware -> MQTT broker -> backend services (ingest, command, safety, irrigation, alert, state, WebSocket) -> SQLite `FarmTwin.db` -> Next.js dashboard; AI service called on localhost.
 
-## 4. Authoritative related documents
+## Source-of-truth rules
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+Only the device or simulator produces telemetry. The backend never edits measured values. Command state changes only on publish, ACK, timeout or safety stop. Position comes only from GPS. AI results are stored with model version, confidence and abstain flag. Advisory text comes only from stored verified entries.
 
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `03_System_Architecture/FT-DOC-15_Data_Flow_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
+Details: FT-DOC-09, Sections 3–8.
 
-## 5. Open items
+## Sources and status
 
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-09. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

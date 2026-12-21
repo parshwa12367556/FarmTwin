@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-PM-05 |
 | Title | Project Feasibility Study |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,27 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 00_Project_Management structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-05 (DEC-014) |
 
-## 1. Purpose
+## Feasibility summary
 
-This file reserves the place for **Project Feasibility Study** in the `00_Project_Management` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Area | Verdict | Basis |
+|---|---|---|
+| Technical | Feasible | Approved stack: Next.js/React/TypeScript, FastAPI, SQLite only, MQTT/Mosquitto, ESP32, Colab training. Simulator covers the full flow before hardware. |
+| Economic | Feasible | Local tools and free Colab; no paid service required. Hardware cost is estimated in FT-DOC-62 (Batch 8), not yet priced. |
+| Operational | Feasible | One responsive dashboard; one developer. Offline demo planned. |
+| Schedule | Feasible with order | 14 phases in fixed order (PH-01..PH-14). Dates cannot be set until OQ-001 (academic deadlines). |
+| Legal and ethical | Conditional | Advisory needs verified sources and licence records; no pesticide dose from image; human review; dataset licences per FT-DOC-37. |
 
-## 2. Current status
+## Limits and risks
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- One developer, 8 GB laptop. Next.js development server plus backend memory use is `To be verified`.
+- Hardware is not purchased (ASM-003); every rating is `To be verified`.
+- AI accuracy is not claimed. Results appear only after real training and evaluation.
+- Full risk list is in FT-DOC-05 and the risk register (Batch 8).
 
-## 3. Planned content
+## Sources and status
 
-Write the content for project feasibility study with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `00_Project_Management/FT-PM-01_Documentation_Master_Index.md`
-- `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`
-- `00_Project_Management/FT-PM-03_Decision_Register.md`
-- `00_Project_Management/FT-PM-04_Assumptions_Register.md`
-- `00_Project_Management/FT-PM-05_Glossary_and_Terminology.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-05. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

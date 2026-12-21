@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-PM-01 |
 | Title | Documentation Master Index |
-| Version | 0.5.0 |
+| Version | 0.6.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -19,6 +19,7 @@
 | 0.3.0 | 2026-12-21 | Developer | Added ADR-001 document; recorded ADR-001 stack change (Next.js frontend, SQLite only) |
 | 0.4.0 | 2026-12-21 | Developer | Security folder: design files 06–14 and templates 16–22 created (21 of 23 files) |
 | 0.5.0 | 2026-12-21 | Developer | Added Section 4B: numbered documentation tree (177 files + 12 diagram subfolders); security placeholders 01/03 |
+| 0.6.0 | 2026-12-21 | Developer | DEC-014 approved: numbered tree is the working structure; content consolidated into related skeletons |
 
 ## 1. Purpose
 
@@ -182,7 +183,7 @@ Added by the owner security addendum (2026-12-21). This set is in addition to th
 
 ## 4B. Numbered documentation tree (added 2026-12-21)
 
-A second documentation tree was requested by the owner on 2026-12-21. All paths exist. The files are **skeletons** (`PLAN-<AREA>-<nn>` provisional IDs) with a standard header, a notice that they hold no design content, and links to the authoritative FT documents. They are not approved designs and contain no results.
+A second documentation tree was requested by the owner on 2026-12-21. All paths exist. **DEC-014 is approved (2026-12-21): this numbered tree is the working structure for Batch 4 and later batches.** Related skeletons are filled from the existing FT-DOC / FT-PM content. Skeletons without existing content stay as skeletons until their batch is written. The FT-DOC / FT-PM documents stay in the repository as reference; no topic may have conflicting content in the two sets. Files keep provisional IDs `PLAN-<AREA>-<nn>` until a final ID rule is approved.
 
 | Folder | Files | State |
 |---|---|---|
@@ -204,12 +205,12 @@ A second documentation tree was requested by the owner on 2026-12-21. All paths 
 | `15_Security_and_Privacy/` | 23 | Already created in the security work; 01 and 03 are placeholders (BLK-01) |
 | `diagrams/` subfolders | 12 folders with `.gitkeep` | Created: `system_architecture`, `use_case`, `data_flow`, `database_erd`, `api_sequence`, `mqtt_communication`, `hardware_circuit`, `firmware_flow`, `digital_twin`, `ai_ml_pipeline`, `security_threat_model`, `deployment` |
 
-Totals: 177 files in the numbered tree (174 Markdown skeletons + 3 header-only CSV) plus 23 security files and 12 diagram subfolders. Rules:
+Totals: 177 files in the numbered tree (174 Markdown skeletons + 3 header-only CSV) plus 23 security files and 12 diagram subfolders. Rules (after DEC-014):
 
-1. The FT-DOC / FT-PM set stays the source of truth until the owner decides DEC-014.
-2. Skeleton files are not duplicated copies of FT-DOC content. They point to the related FT document.
-3. No skeleton file carries `Implemented`, `Tested` or a result claim.
-4. When DEC-014 is answered, the two trees are merged or the skeletons are filled in later batches.
+1. New Batch 4+ documents are written in this numbered tree (for example `04_Database_Design/`, `05_Backend_and_API/`, `07_IoT_and_Communication/`).
+2. Filled documents cite the source FT document and use the same IDs (FR, NFR, SEC, ST, DEC, ASM, OQ).
+3. No file carries `Implemented`, `Tested` or a result claim without evidence.
+4. `PLAN-xx-nn` IDs stay provisional until the owner approves a final ID rule.
 
 ## 5. Documentation batches
 
@@ -246,6 +247,6 @@ Note: FT-DOC-13 (Digital Twin Architecture) and FT-DOC-14 (AI/ML Architecture) a
 - Approve DEC-001 (batch placement of FT-DOC-13 and FT-DOC-14).
 - **BLK-01:** place the original 300-item checklist text in the project (as `01_UNIVERSAL_SECURITY_CHECKLIST.md` or a source file). The applicability mapping and the CSV register wait for it.
 - DEC-004 is closed by ADR-001 (SQLite only). Batch 4 documents must follow ADR-001 (database rules DBR-01..DBR-10). DEC-008 (Next.js delivery) is pending with revised options.
-- **DEC-014:** choose how the numbered tree (00..14, PLAN-xx-nn skeletons) relates to the FT-DOC / FT-PM set before Batch 4 starts.
+- DEC-014 is closed: the numbered tree is the working structure. Batch 4 writes into `04_Database_Design/`, `05_Backend_and_API/` and `07_IoT_and_Communication/`.
 - Approve DEC-011 (link of `10_Security/` to `15_Security_and_Privacy/`), DEC-012 (password hash) and DEC-013 (security tools).
 - All other open items are in FT-PM-03 and FT-PM-04.

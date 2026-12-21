@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-03 |
 | Title | Functional Requirements |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,45 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07 (DEC-014) |
 
-## 1. Purpose
+## Functional requirements index (119 items, FR-Mxx-nn)
 
-This file reserves the place for **Functional Requirements** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Module | Topic | FR count |
+|---|---|---|
+| M01 | Auth and users | 5 |
+| M02 | Devices | 5 |
+| M03 | Main dashboard | 5 |
+| M04 | Soil | 5 |
+| M05 | Environment | 5 |
+| M06 | Movement | 6 |
+| M07 | GPS and map | 5 |
+| M08 | Irrigation | 6 |
+| M09 | Tank and flow | 5 |
+| M10 | Battery and solar | 5 |
+| M11 | Digital Twin | 6 |
+| M12 | IoT and communication | 7 |
+| M13 | Alerts | 6 |
+| M14 | History and analytics | 5 |
+| M15 | Reports and export | 4 |
+| M16 | Settings | 5 |
+| M17 | Safety and faults | 6 |
+| M18 | Testing and integration | 4 |
+| M19 | Crop and disease AI | 6 |
+| M20 | Pest AI | 6 |
+| M21 | Nutrient and fertilizer AI | 6 |
+| M22 | Advisory | 6 |
+| **Total** | | **119** |
 
-## 2. Current status
+## Rules carried from FT-DOC-07
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Priority: MoSCoW. Every FR links to SR, OBJ, phase and a test group (`TC-...`).
+- Approved-baseline rules: command timeout stop, obstacle stop, E-stop no auto-resume, pump interlocks, AI abstain and no-diagnosis label, no pesticide dose from image, soil data required for fertilizer.
+- No FR is `Implemented` or `Tested`.
+- Full table with wording, priority, SR, OBJ, phase, test group and label: FT-DOC-07, Section 3. It stays there until the merge is complete.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for functional requirements with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

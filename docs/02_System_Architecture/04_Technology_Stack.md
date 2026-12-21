@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-ARCH-04 |
 | Title | Technology Stack |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,39 +14,40 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 02_System_Architecture structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from ADR-001 (DEC-014) |
 
-## 1. Purpose
+## Approved stack
 
-This file reserves the place for **Technology Stack** in the `02_System_Architecture` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Layer | Technology |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Frontend framework | Next.js |
+| UI library | React.js |
+| Frontend language | TypeScript |
+| Styling | CSS |
+| Backend language | Python |
+| Backend framework | FastAPI |
+| Database | SQLite only, single file `FarmTwin.db` |
+| ORM | SQLAlchemy |
+| IoT communication | MQTT + Mosquitto |
+| MQTT client | Paho-MQTT |
+| Digital Twin | Three.js |
+| Charts | Chart.js |
+| GPS mapping | Leaflet |
+| Hardware firmware | ESP32 Arduino framework |
+| AI/ML training | Python + Google Colab |
 
-## 3. Planned content
+## Database rules (ADR-001, DBR-01..DBR-10)
 
-Write the content for technology stack with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+SQLite only; SQLAlchemy; foreign keys, indexes, constraints, transactions; enable SQLite foreign keys; WAL mode and busy timeout where suitable; controlled migrations; protect files and backups; retention and archival policy; no plain-text passwords; test backup restore and integrity.
 
-## 4. Authoritative related documents
+## Excluded
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+MongoDB, PostgreSQL, MySQL and all other databases; GraphQL; native mobile apps. MQTT is not a database. Large files (AI images, model artifacts) may be on protected filesystem storage with metadata in SQLite.
 
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `03_System_Architecture/FT-DOC-15_Data_Flow_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
+Detail: `03_System_Architecture/ADR-001-Technology-Stack.md` (Version 1.0.0, Approved).
 
-## 5. Open items
+## Sources and status
 
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: ADR-001. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

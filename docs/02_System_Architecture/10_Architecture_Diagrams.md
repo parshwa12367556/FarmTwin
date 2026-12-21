@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-ARCH-10 |
 | Title | Architecture Diagrams |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,39 +14,36 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 02_System_Architecture structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-09..20, diagrams/README.md (DEC-014) |
 
-## 1. Purpose
+## Diagram sources
 
-This file reserves the place for **Architecture Diagrams** in the `02_System_Architecture` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+Diagrams use Mermaid. Sources are in `diagrams/` and each document carries the same diagram inline. **Diagrams are not rendered by a Mermaid tool yet**; preview them in a Mermaid viewer or on GitHub.
 
-## 2. Current status
+| Group | Sources | Files |
+|---|---|---|
+| System context | FT-DOC-09 Fig-1 | 1 |
+| Hardware blocks | FT-DOC-10 Fig-1..2 | 2 |
+| Backend components | FT-DOC-11 Fig-1 | 1 |
+| IoT communication | FT-DOC-12 Fig-1..3 | 3 |
+| Data flows | FT-DOC-15 Fig-1..6 | 6 |
+| Use cases | FT-DOC-16 Fig-1 | 1 |
+| Activities | FT-DOC-17 Fig-1..7 | 7 |
+| Sequences | FT-DOC-18 Fig-1..9 | 9 |
+| Component diagram | FT-DOC-19 Fig-1 | 1 |
+| Deployment | FT-DOC-20 Fig-1 | 1 |
+| Security | SEC-BASE, SEC-TM, SEC-ARCH, SEC-AUTH, SEC-IOT, SEC-IR | 6 |
+| Stakeholder context | FT-DOC-06_Stakeholder_Context.mmd | 1 |
+| **Total** | | **39** |
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Target diagram subfolders (created, empty except .gitkeep)
 
-## 3. Planned content
+`system_architecture`, `use_case`, `data_flow`, `database_erd`, `api_sequence`, `mqtt_communication`, `hardware_circuit`, `firmware_flow`, `digital_twin`, `ai_ml_pipeline`, `security_threat_model`, `deployment`.
 
-Write the content for architecture diagrams with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Moving the existing `.mmd` files into these subfolders needs path updates in the documents; it is pending as part of the tree consolidation. The index of every source file is `diagrams/README.md`.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `03_System_Architecture/FT-DOC-15_Data_Flow_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-09..20, diagrams/README.md. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

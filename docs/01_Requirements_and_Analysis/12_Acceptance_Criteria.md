@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-12 |
 | Title | Acceptance Criteria |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,32 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-03, FT-DOC-07, SEC-ARCH (DEC-014) |
 
-## 1. Purpose
+## Project success criteria (FT-DOC-03, Section 8)
 
-This file reserves the place for **Acceptance Criteria** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| # | Criterion | Status |
+|---|---|---|
+| 1 | A registered device (simulator or rover) sends telemetry through MQTT and the dashboard shows it live | Not tested |
+| 2 | Commands reach the device and are marked only on ACK | Not tested |
+| 3 | Safety rules pass: obstacle stop, timeout stop, low-battery stop, E-stop no auto-resume | Not tested |
+| 4 | Digital Twin shows state changes correctly | Not tested |
+| 5 | AI results show confidence and abstain, with measured evaluation results from real training runs | Not tested |
+| 6 | Documentation set is complete and consistent | In progress |
+| 7 | Security: applicable controls verified with evidence; no open critical or high finding; no production deployment without owner approval | Not started |
 
-## 2. Current status
+## Security acceptance criteria (SAC-01..SAC-12)
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+All 12 are `NOT STARTED`. Summary: every Must control verified or approved not-applicable or accepted with risk; no open critical or high finding; clean secret scan; auth, role and IDOR tests pass; replay tests pass; MQTT ACL tests pass; firmware and E-stop hardware tests pass; upload and AI security tests pass; backup restore tested; regression passed; acceptance report signed; no deployment without explicit authorization.
 
-## 3. Planned content
+Full list: `15_Security_and_Privacy/05_SECURITY_ARCHITECTURE.md`, Section 7.
 
-Write the content for acceptance criteria with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Rule
 
-## 4. Authoritative related documents
+A criterion is met only with a named test and recorded evidence. No evidence is invented.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+## Sources and status
 
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-03, FT-DOC-07, SEC-ARCH. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-09 |
 | Title | Digital Twin Requirements |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,28 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07 (DEC-014) |
 
-## 1. Purpose
+## Digital Twin functional requirements (FR-M11)
 
-This file reserves the place for **Digital Twin Requirements** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| ID | Requirement |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| FR-M11-01 | Three.js model with chassis, four wheels, solar panel, sensor positions, water tank, pump indicator, battery indicator and GPS marker where supported |
+| FR-M11-02 | Twin updates movement (idle, moving, stopped) and pump state from live events; wheel rotation is visual only, not odometry |
+| FR-M11-03 | Twin shows battery, solar, alert and fault state with distinct indicators |
+| FR-M11-04 | Twin labels measured or simulated data, and whether movement state comes from a command, a confirmation or a GPS fix |
+| FR-M11-05 | Twin shows sensor telemetry for the selected device; keeps the last value marked stale when offline |
+| FR-M11-06 | Twin updates within the target delay; measured delay recorded in FT-DOC-55 |
 
-## 3. Planned content
+## Rules
 
-Write the content for digital twin requirements with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+- The Twin is a state mirror with labels. It never computes a position.
+- No dashboard control can set a sensor value or device state.
+- Security design: `15_Security_and_Privacy/12_DIGITAL_TWIN_SECURITY.md`.
+- All items are `Approved baseline` or `Proposed design`; none is implemented or tested.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

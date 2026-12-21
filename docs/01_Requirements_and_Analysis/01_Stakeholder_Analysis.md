@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-01 |
 | Title | Stakeholder Analysis |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,29 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-06, FT-DOC-16 (DEC-014) |
 
-## 1. Purpose
+## Actors and roles
 
-This file reserves the place for **Stakeholder Analysis** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Actor | Type | Main needs | Access level |
+|---|---|---|---|
+| Viewer (farmer) | Human | See live soil, weather, water, power, Twin, map, history, reports | Read-only |
+| Operator | Human | Move rover, switch pump, upload images, get fertilizer advice, handle alerts | Viewer rights plus control |
+| Administrator | Human | Manage users, devices, thresholds, irrigation settings, simulator tests | All rights |
+| Agronomy Advisor | Human | Review AI results and sourced advisory | View AI and advisory (proposed, DEC-007) |
+| Device | System | Send telemetry, status, ACK, events; receive commands | Own MQTT subtree only |
+| Simulator | System | Same as device, source `simulated` | Own MQTT subtree only |
+| AI Service | System | Answer inference, fertilizer, advisory requests | Localhost HTTP only |
 
-## 2. Current status
+## Conflicts and rules
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Operator wants quick control; safety requires interlocks, ACK and timeout. Safety wins; the UI shows why a command was refused.
+- AI output can be wrong; the advisor and farmer need confidence, abstain and limitation text. Never call a result a confirmed diagnosis.
+- Administrator changes must be logged. A user cannot change their own role.
+- Full stakeholder table (STK-01..STK-06) and context diagram: FT-DOC-06.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for stakeholder analysis with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-06, FT-DOC-16. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

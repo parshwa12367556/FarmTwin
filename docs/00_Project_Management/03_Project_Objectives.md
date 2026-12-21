@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-PM-03 |
 | Title | Project Objectives |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,35 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 00_Project_Management structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-03 (DEC-014) |
 
-## 1. Purpose
+## Objectives
 
-This file reserves the place for **Project Objectives** in the `00_Project_Management` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| ID | Objective | Success measure | Module(s) |
+|---|---|---|---|
+| OBJ-01 | Monitor soil moisture and pH | Values and history appear for a registered device | M04 |
+| OBJ-02 | Monitor air temperature, humidity and rain | Live values and threshold alerts | M05 |
+| OBJ-03 | Control rover movement safely | Commands acknowledged; obstacle and timeout stop | M06, M17 |
+| OBJ-04 | Show GPS position and track on a map | Marker with accuracy and track on Leaflet | M07 |
+| OBJ-05 | Threshold and manual irrigation with limits | Pump starts and stops on rule; never runs dry; stops on timeout | M08, M09 |
+| OBJ-06 | Monitor battery and solar; protect battery | Low-battery event stops actuators and raises alert | M10 |
+| OBJ-07 | Real-time 3D Digital Twin | Twin follows telemetry, commands, ACK and alerts | M11 |
+| OBJ-08 | Identify crop disease from a leaf image | Class, confidence, abstain or limitation text | M19 |
+| OBJ-09 | Identify pests from an image with risk level | Detections with confidence or abstain | M20 |
+| OBJ-10 | Identify nutrient deficiency from an image | Class with confidence or abstain | M21 |
+| OBJ-11 | Recommend fertilizer from soil test data, crop and growth stage | Rejects requests without soil data | M21 |
+| OBJ-12 | Provide sourced pest and disease advice | Source and verification shown; no pesticide dose from image | M22 |
+| OBJ-13 | One data path for simulated and real telemetry | Same schema for simulator and firmware | M12, M18 |
+| OBJ-14 | Complete, traceable documentation | Documents exist, IDs consistent, diagrams match text | — |
+| OBJ-15 | Build security into every module | Applicable controls verified with evidence; no open critical or high finding | All |
 
-## 2. Current status
+## Notes
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- All objectives are `Approved baseline`. No objective has been verified by test yet.
+- OBJ-15 comes from the owner security addendum (BAS-09).
 
-## 3. Planned content
+## Sources and status
 
-Write the content for project objectives with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `00_Project_Management/FT-PM-01_Documentation_Master_Index.md`
-- `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`
-- `00_Project_Management/FT-PM-03_Decision_Register.md`
-- `00_Project_Management/FT-PM-04_Assumptions_Register.md`
-- `00_Project_Management/FT-PM-05_Glossary_and_Terminology.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-03. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

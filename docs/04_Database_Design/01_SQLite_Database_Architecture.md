@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DB-01 |
 | Title | SQLite Database Architecture |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,39 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 04_Database_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from ADR-001, SEC-DB (DEC-014) |
 
-## 1. Purpose
+## Database architecture
 
-This file reserves the place for **SQLite Database Architecture** in the `04_Database_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+- Engine: SQLite only. Single project database: `FarmTwin.db`. MongoDB, PostgreSQL, MySQL and others are excluded (ADR-001).
+- ORM: SQLAlchemy. No raw SQL built from strings.
+- SQLite pragmas: `PRAGMA foreign_keys=ON` on every connection; WAL journal mode and busy timeout where suitable (value to be set and tested).
+- One backend process owns the database. The browser, AI service and firmware never open it.
+- Large files (AI images, model artifacts) live in protected folders; their metadata and references are in SQLite. MQTT is not a database.
 
-## 2. Current status
+## Data groups stored in `FarmTwin.db`
 
-| Item | State |
+Users and authentication; robot and device records; sensor telemetry; GPS history; irrigation records; battery and power records; AI predictions and results; alerts and notifications; Digital Twin state; audit and security logs; settings and configurations; reports and activity history.
+
+## Rules (ADR-001 DBR-01..DBR-10)
+
+| Rule | Requirement |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| DBR-01 | SQLite only |
+| DBR-02 | SQLAlchemy for all operations |
+| DBR-03 | Foreign keys, indexes, constraints, transactions |
+| DBR-04 | Enable SQLite foreign-key enforcement |
+| DBR-05 | WAL mode and busy timeout where suitable |
+| DBR-06 | Controlled migrations |
+| DBR-07 | Protect database files and backups |
+| DBR-08 | Retention and archival policy for telemetry |
+| DBR-09 | No plain-text passwords |
+| DBR-10 | Tested backup restore and database integrity |
 
-## 3. Planned content
+Details: `03_System_Architecture/ADR-001-Technology-Stack.md`; security design `15_Security_and_Privacy/09_DATABASE_AND_DATA_SECURITY.md`. Status: design only; database does not exist yet.
 
-Write the content for sqlite database architecture with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (DBR-01..DBR-10)
-- `15_Security_and_Privacy/09_DATABASE_AND_DATA_SECURITY.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- FT-DOC-21..23 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: ADR-001, SEC-DB. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

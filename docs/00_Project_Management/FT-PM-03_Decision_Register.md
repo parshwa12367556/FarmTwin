@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FT-PM-03 |
 | Title | Decision Register |
-| Version | 0.5.0 |
+| Version | 0.6.0 |
 | Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
@@ -19,6 +19,7 @@
 | 0.3.0 | 2026-12-21 | Developer | Recorded ADR-001 (SQLite only); DEC-004 closed as approved |
 | 0.4.0 | 2026-12-21 | Developer | Updated ADR-001 with final stack (Next.js, React, TypeScript, CSS); updated BAS-01, BAS-10, DEC-008, DEC-013 |
 | 0.5.0 | 2026-12-21 | Developer | Added DEC-014: relation between the FT-DOC set and the new numbered documentation tree |
+| 0.6.0 | 2026-12-21 | Developer | DEC-014 approved: numbered tree is the working structure; consolidation of existing content into skeletons started |
 
 ## 1. Purpose
 
@@ -49,13 +50,14 @@ This register lists technical choices that are open or that need the project own
 | DEC-010 | Hardware purchase trigger | (a) After PH-09 (Digital Twin with simulated data); (b) earlier | (a) Buy after simulated end-to-end flow passes, so the design is tested before money is spent. | PH-13, FT-DOC-28..35 | Pending decision |
 | DEC-011 | Link between the planned `10_Security/` set (FT-DOC-44..49) and the new `15_Security_and_Privacy/` set of 23 security files | (a) `15_Security_and_Privacy/` is the working security set; FT-DOC-44..48 become pointer documents that map to files 04, 06, 07, 08, 14 and keep their IDs; (b) keep both sets fully separate | (a) One source of truth per topic; no duplicate documents. FT-DOC-49 (test strategy) links to file `15_SECURITY_TEST_PLAN.md`. | Batch 7 plan, FT-PM-01, FT-PM-02 | Pending decision |
 | DEC-012 | Password hash function | (a) Argon2id (via argon2-cffi); (b) bcrypt with an appropriate cost factor | (a) Argon2id is the current OWASP first choice and is simple in Python. Choose bcrypt only if the library cannot be pinned. | M01, SEC-301, FT-DOC-45 | Pending decision |
-| DEC-014 | Relation between two documentation structures: (1) the FT-DOC-01..69 / FT-PM-01..05 set, and (2) the numbered tree `00_Project_Management` .. `14_Final_Report_and_Delivery` with `PLAN-xx-nn` skeleton files (175 files created 2026-12-21) | (a) The numbered tree becomes the working structure for all later batches; existing FT-DOC/FT-PM content is cited from it and consolidated when approved; (b) the FT-DOC/FT-PM set stays the only source of truth and the numbered tree stays a skeleton/index layer | (a) if the numbered tree is the wanted structure: it has one place per topic and is easier for a reviewer to navigate. Decide before Batch 4; no duplication of detailed content until decided. | FT-PM-01, FT-PM-02, all later batches | Pending decision |
+| DEC-014 | Relation between two documentation structures: (1) the FT-DOC-01..69 / FT-PM-01..05 set, and (2) the numbered tree `00_Project_Management` .. `14_Final_Report_and_Delivery` with `PLAN-xx-nn` skeleton files (175 files created 2026-12-21) | (a) The numbered tree becomes the working structure for all later batches; existing FT-DOC/FT-PM content is cited from it and consolidated when approved; (b) the FT-DOC/FT-PM set stays the only source of truth and the numbered tree stays a skeleton/index layer | (a) if the numbered tree is the wanted structure: it has one place per topic and is easier for a reviewer to navigate. Decide before Batch 4; no duplication of detailed content until decided. | FT-PM-01, FT-PM-02, all later batches | Approved – option (a) (2026-12-21) |
 | DEC-013 | Security tool set and scan timing | (a) Gitleaks, Bandit, pip-audit and npm audit per phase exit + OWASP ZAP baseline on localhost at PH-06, PH-09, PH-14; (b) add Semgrep, OSV-Scanner and container scanners now | (a) Fits the Python + Next.js stack with no containers. npm audit is now included because ADR-001 adds a Node toolchain. See `05_SECURITY_ARCHITECTURE.md`, Section 6. | SEC-355..357, PH-04 onward | Pending decision |
 
 ## 4. Resolved decisions
 
 | ID | Decision | Date | Approved by |
 |---|---|---|---|
+| DEC-014 (owner decision) | The numbered documentation tree (`00_Project_Management` .. `14_Final_Report_and_Delivery`) is the working structure for Batch 4 and later batches. Related skeletons are filled from existing FT-DOC / FT-PM content. The FT-DOC / FT-PM documents remain in the repository as reference until each topic is consolidated; both sets must not hold conflicting content. | 2026-12-21 | Project Owner |
 | ADR-001 (closes DEC-004) | Final technology stack: Next.js, React.js, TypeScript and CSS frontend; Python, FastAPI backend; SQLite only (single file `FarmTwin.db`) with SQLAlchemy; MQTT + Mosquitto, Paho-MQTT; Three.js, Chart.js, Leaflet; ESP32 Arduino framework; Python + Google Colab for AI training. MongoDB and all other database systems are excluded. Large files (AI images, model artifacts) may be stored as protected files with metadata and references in SQLite. MQTT is not a database. Database rules DBR-01..DBR-10: SQLite only; SQLAlchemy; foreign keys, indexes, constraints, transactions; enable SQLite foreign keys; WAL mode and busy timeout where suitable; controlled migrations; protect database files and backups; retention and archival policy for telemetry; no plain-text passwords; test backup restore and integrity. Detail: `03_System_Architecture/ADR-001-Technology-Stack.md`. | 2026-12-21 | Project Owner |
 
 ## 5. Approved baseline constraints (not open)

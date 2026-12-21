@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DB-09 |
 | Title | Database Backup and Restore |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,28 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 04_Database_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-BKP, ADR-001 (DEC-014) |
 
-## 1. Purpose
+## Backup rules (summary)
 
-This file reserves the place for **Database Backup and Restore** in the `04_Database_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+- Take a copy of `FarmTwin.db` before every migration, before the demo and at each phase exit (DBR-07, DBR-10).
+- Use the SQLite backup function or a copy made while no writes occur (checkpoint WAL first).
+- Backup names include UTC date and time; copies go outside web-served folders and outside git.
+- Permissions allow only the developer account. Secrets are not stored in an open folder with a database copy.
+- A backup is trusted only after a restore test passed.
 
-## 2. Current status
+## Restore procedure (proposed)
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+1. Stop backend. 2. Keep the broken copy for analysis. 3. Copy the chosen backup to the data folder as `FarmTwin.db`. 4. Remove old `-wal` and `-shm` files. 5. Start backend. 6. Run `PRAGMA integrity_check` (must return `ok`) and `PRAGMA foreign_key_check` (no rows). 7. Log in, check devices, history, alerts, settings. 8. Record test result and evidence path.
 
-## 3. Planned content
+## Verification
 
-Write the content for database backup and restore with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Test ST-BACKUP-01. Current status: NOT STARTED. No backup or restore has been performed.
 
-## 4. Authoritative related documents
+Full procedure: `15_Security_and_Privacy/19_BACKUP_AND_RECOVERY_SECURITY.md`.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+## Sources and status
 
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (DBR-01..DBR-10)
-- `15_Security_and_Privacy/09_DATABASE_AND_DATA_SECURITY.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- FT-DOC-21..23 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-BKP, ADR-001. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

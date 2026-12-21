@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-ARCH-09 |
 | Title | Deployment Architecture |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,39 +14,39 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 02_System_Architecture structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-20 (DEC-014) |
 
-## 1. Purpose
+## Environments
 
-This file reserves the place for **Deployment Architecture** in the `02_System_Architecture` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| ID | Environment | Use |
+|---|---|---|
+| ENV-01 | Windows laptop, 8 GB | Development and simulator tests |
+| ENV-02 | Google Colab | Dataset checks and training (offline step) |
+| ENV-03 | Laptop offline | Demo |
+| ENV-04 | Laptop + rover over Wi-Fi/hotspot | Hardware tests (PH-13, PH-14) |
+| ENV-05 | Cloud (optional) | Only if local needs exceed the laptop |
 
-## 2. Current status
+ADR-001 applies to every environment: SQLite only (`FarmTwin.db`).
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+## Processes and ports
 
-## 3. Planned content
+| Process | Port | Purpose |
+|---|---|---|
+| Mosquitto | 1883 (localhost; LAN only with auth) | MQTT broker |
+| Backend `farmtwin-api` | 8000 | REST API, WebSocket, MQTT client |
+| AI service `farmtwin-ai` | 8001 (localhost only) | Inference, fertilizer rules, advisory |
+| Next.js frontend | 3000 proposed, or static export on 8000 | Dashboard (DEC-008 pending) |
+| Simulator | outbound only | Simulated device |
+| Browser | — | Dashboard, Twin, map, charts |
 
-Write the content for deployment architecture with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Start order
 
-## 4. Authoritative related documents
+1. Mosquitto. 2. Backend (runs migrations). 3. AI service. 4. Frontend (per DEC-008). 5. Browser. 6. Simulator or rover. 7. Check `/health`.
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+No port is open to the internet. Details: FT-DOC-20.
 
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-11_Software_Architecture_Document.md`
-- `03_System_Architecture/FT-DOC-12_IoT_Communication_Architecture.md`
-- `03_System_Architecture/FT-DOC-15_Data_Flow_Diagrams.md`
-- `04_Software_Design/FT-DOC-19_Component_Diagram.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
+## Sources and status
 
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-20. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

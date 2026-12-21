@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-UX-01 |
 | Title | UI UX Guidelines |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,35 +14,31 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 03_UI_UX_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-07, FT-DOC-11 (DEC-014) |
 
-## 1. Purpose
+## UI/UX rules
 
-This file reserves the place for **UI UX Guidelines** in the `03_UI_UX_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+1. Show the timestamp and source label (measured or simulated) on every live value.
+2. Show units on every sensor value.
+3. Show command state from the server event: sent, acknowledged, failed, stopped by safety rule.
+4. Disable or warn on controls when the device is offline, E-stop is active, or the role is viewer.
+5. AI results always show confidence, abstain state and limitation text. Never say confirmed diagnosis.
+6. Errors state the cause and the next action in plain English.
+7. One shared frontend store feeds the dashboard, Twin and map, so values agree.
+8. No third-party tracker, external font or CDN call. Assets are local.
+9. Use the approved frontend stack (Next.js, React, TypeScript, CSS) per ADR-001.
+10. Use case and role access: see `06_Frontend_Development/07_Authentication_and_Route_Guards.md`.
 
-## 2. Current status
+## Accessibility basics (proposed)
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+Colour is not the only signal (pair colour with text or icon); controls reachable by keyboard where practical; readable contrast. Full accessibility requirements stay for a later review in `08_Accessibility_Requirements.md`.
 
-## 3. Planned content
+## Status
 
-Write the content for ui ux guidelines with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+Proposed design. No UI exists. Screens have not been viewed or tested.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md` (FR-M03-03, NFR-USE-01..06)
-- `03_System_Architecture/FT-DOC-09_System_Architecture_Document.md` (C-WEB, C-DT, C-MAP, C-CH)
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (Next.js, React, TypeScript, CSS)
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-07, FT-DOC-11. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

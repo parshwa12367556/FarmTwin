@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-DB-05 |
 | Title | Relationships and Constraints |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,36 +14,33 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 04_Database_Design structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from SEC-DB (DEC-014) |
 
-## 1. Purpose
+## Integrity constraints (design)
 
-This file reserves the place for **Relationships and Constraints** in the `04_Database_Design` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| Data | Constraint | Purpose |
+|---|---|---|
+| Device | Unique `device_id`; not-null name and type | No duplicate device identity |
+| User | Unique username; role in allowed list; password hash not empty | Login integrity |
+| Telemetry | Unique (`device_id`, `msg_id`); UTC time not null; `source` in measured or simulated | Duplicate stored once |
+| Command | Unique `command_id`; state in allowed list; expiry time | Single-use command ID |
+| ACK | Matched to a command ID; a second ACK does not change a closed command | Duplicate or late ACK ignored |
+| Alert | State in open, acknowledged, cleared | Clear alert states |
+| Safety log | UTC time not null; append only from services | Audit trail |
+| AI result | Model name, version, confidence, abstain flag not null | Honest AI record |
+| Foreign keys | Telemetry, command, alert, AI result reference device; AI result references user | No orphan rows |
+| Indexes | Timestamp on telemetry; device and time on commands and alerts | Query time targets |
 
-## 2. Current status
+## Enforcement
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- `PRAGMA foreign_keys=ON` on every connection.
+- Multi-step changes (command state, irrigation event, alert state) are one transaction.
+- Constraints are created by tracked migrations, not by hand edits.
 
-## 3. Planned content
+Full ER diagram and table list are written in `02_Entity_Relationship_Diagram.md`, `03_Database_Schema.md` and `04_Table_and_Field_Dictionary.md` in Batch 4. Status: design only; not implemented or tested.
 
-Write the content for relationships and constraints with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+## Sources and status
 
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `03_System_Architecture/ADR-001-Technology-Stack.md` (DBR-01..DBR-10)
-- `15_Security_and_Privacy/09_DATABASE_AND_DATA_SECURITY.md`
-- `03_System_Architecture/FT-DOC-20_Deployment_Architecture.md`
-- FT-DOC-21..23 are planned in Batch 4
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: SEC-DB. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

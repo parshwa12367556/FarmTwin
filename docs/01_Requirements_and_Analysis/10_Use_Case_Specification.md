@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-REQ-10 |
 | Title | Use Case Specification |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,37 +14,43 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 01_Requirements_and_Analysis structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-16 (DEC-014) |
 
-## 1. Purpose
+## Use case catalogue (UC-01..UC-23)
 
-This file reserves the place for **Use Case Specification** in the `01_Requirements_and_Analysis` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| UC | Name | Main actor | Module |
+|---|---|---|---|
+| UC-01 | Log in | All human actors | M01 |
+| UC-02 | Manage users | Administrator | M01 |
+| UC-03 | Manage devices | Administrator | M02 |
+| UC-04 | View main dashboard | Viewer | M03 |
+| UC-05 | View soil monitoring | Viewer | M04 |
+| UC-06 | View environment monitoring | Viewer | M05 |
+| UC-07 | Control rover movement | Operator | M06 |
+| UC-08 | View GPS map and track | Viewer | M07 |
+| UC-09 | Configure irrigation | Administrator | M08, M16 |
+| UC-10 | Switch pump on or off | Operator | M08 |
+| UC-11 | View tank and flow | Viewer | M09 |
+| UC-12 | View battery and solar | Viewer | M10 |
+| UC-13 | View Digital Twin | Viewer | M11 |
+| UC-14 | Screen crop disease from image | Operator | M19 |
+| UC-15 | Screen pest from image | Operator | M20 |
+| UC-16 | Screen nutrient deficiency | Operator | M21 |
+| UC-17 | Get fertilizer recommendation | Operator | M21 |
+| UC-18 | View pest and disease advisory | Viewer | M22 |
+| UC-19 | Manage alerts | Operator | M13 |
+| UC-20 | View history and export data | Viewer | M14, M15 |
+| UC-21 | Configure settings | Administrator | M16 |
+| UC-22 | View safety state and faults | Viewer, Device | M17 |
+| UC-23 | Run simulator test flow | Administrator | M18 |
 
-## 2. Current status
+## Notes
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+- Relations: UC-07 and UC-10 include UC-22; UC-14/15/16 include UC-18; UC-16 includes UC-17; UC-19 extends UC-22.
+- Detailed flows for UC-07, UC-14, UC-17 and UC-22 are in FT-DOC-16, Section 6.
 
-## 3. Planned content
+## Sources and status
 
-Write the content for use case specification with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
-
-## 4. Authoritative related documents
-
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `01_Project_Foundation/FT-DOC-03_Objectives_and_Scope.md`
-- `01_Project_Foundation/FT-DOC-06_Stakeholder_and_User_Requirements.md`
-- `02_Requirements/FT-DOC-07_Requirements_Specification.md`
-- `01_Project_Foundation/FT-DOC-08_Scope_Exclusions_and_Assumptions.md`
-- `15_Security_and_Privacy/02_FARMTWIN_SECURITY_REQUIREMENTS.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-16. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

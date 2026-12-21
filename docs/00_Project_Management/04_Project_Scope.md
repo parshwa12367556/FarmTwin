@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-PM-04 |
 | Title | Project Scope |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,37 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 00_Project_Management structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-DOC-03, FT-DOC-08 (DEC-014) |
 
-## 1. Purpose
+## In scope
 
-This file reserves the place for **Project Scope** in the `00_Project_Management` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
-
-## 2. Current status
-
-| Item | State |
+| Area | Content |
 |---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| Frontend | Next.js, React, TypeScript, CSS; Chart.js, Three.js, Leaflet |
+| Backend and data | Python, FastAPI, SQLAlchemy, SQLite only (`FarmTwin.db`, ADR-001) |
+| IoT | MQTT + Mosquitto, Paho-MQTT, WebSocket live updates |
+| Firmware | ESP32 Arduino framework (design and planned build in PH-13) |
+| Sensors and actuators | Soil moisture, pH, DHT22, rain, GPS, ultrasonic, tank level, flow; motors; pump and nozzles |
+| Power | 12V battery, solar panel, charge controller, converters, fuses and protection |
+| AI | Disease, pest, deficiency, fertilizer, sourced advisory |
+| Digital Twin | 3D rover view synchronized to state |
+| Security | Security-by-design baseline SEC-001..SEC-363 with tests and evidence |
 
-## 3. Planned content
+## Exclusions (summary of EXC-01..EXC-17 in FT-DOC-08)
 
-Write the content for project scope with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+No automatic chemical mixing or spraying. No autonomous navigation or path planning. No wheel odometry. No multi-rover fleet. No native mobile or desktop app. No yield or market prediction. No cloud hosting requirement. No live video streaming. No AI training on the laptop. No confirmed agronomic diagnosis. No RTK precision. No voice or regional-language UI. No OTA firmware update. No water treatment or fertilizer injection. No weather forecast integration. No auto-resume after E-stop. No crops beyond the seven.
 
-## 4. Authoritative related documents
+## Key clarifications
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
+- Fertilizer advice from soil test data, crop and growth stage: in scope. Crop name alone is rejected.
+- Pesticide dose from image: out of scope. Advisory text from verified sources is in scope, with warnings.
+- Crop identification from image: in scope, limited to the seven crops with confidence or abstain.
+- Obstacle handling: stop only; the rover does not steer around obstacles.
+- Irrigation fluid: clean water only.
+- Digital Twin: state mirror with source labels; it does not measure the field.
 
-- `00_Project_Management/FT-PM-01_Documentation_Master_Index.md`
-- `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`
-- `00_Project_Management/FT-PM-03_Decision_Register.md`
-- `00_Project_Management/FT-PM-04_Assumptions_Register.md`
-- `00_Project_Management/FT-PM-05_Glossary_and_Terminology.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
+## Sources and status
 
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-DOC-03, FT-DOC-08. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.

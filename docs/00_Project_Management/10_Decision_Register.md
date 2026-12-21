@@ -4,8 +4,8 @@
 |---|---|
 | Document ID | PLAN-PM-10 |
 | Title | Decision Register |
-| Version | 0.1.0 |
-| Status | Draft – skeleton for review |
+| Version | 0.2.0 |
+| Status | Draft – for review |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -14,38 +14,41 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Skeleton created from the 00_Project_Management structure request |
+| 0.1.0 | 2026-12-21 | Developer | Skeleton created |
+| 0.2.0 | 2026-12-21 | Developer | Consolidated from FT-PM-03 (DEC-014) |
 
-## 1. Purpose
+## Resolved decisions
 
-This file reserves the place for **Decision Register** in the `00_Project_Management` structure. It is a skeleton. It holds no design content, no test result and no implementation claim.
+| ID | Decision | Date |
+|---|---|---|
+| ADR-001 (closed DEC-004) | Final stack; SQLite only in all modules (`FarmTwin.db`); SQLAlchemy; controlled migrations; database rules DBR-01..DBR-10; MongoDB and others excluded; large files on protected filesystem with metadata in SQLite | 2026-12-21 |
+| DEC-014 | Numbered documentation tree is the working structure for Batch 4 and later; existing content is consolidated into it | 2026-12-21 |
+| BAS-09 | Security-by-design baseline (SEC-001..SEC-363) is mandatory acceptance | 2026-12-21 |
+| BAS-10 | Database rules (ADR-001) | 2026-12-21 |
 
-## 2. Current status
+## Open decisions
 
-| Item | State |
-|---|---|
-| Content | Skeleton only – needs writing or consolidation |
-| Design approved | No |
-| Implemented | No |
-| Tested | No |
+| ID | Topic | Status |
+|---|---|---|
+| DEC-001 | Batch placement of FT-DOC-13 and FT-DOC-14 | Pending |
+| DEC-002 | Training framework: PyTorch or TensorFlow | Pending |
+| DEC-003 | Broker host: local vs cloud | Pending |
+| DEC-005 | Simulator vs fixture replay | Pending |
+| DEC-006 | WebSocket transport | Pending |
+| DEC-007 | User role and token model | Pending |
+| DEC-008 | Next.js delivery: local Next.js server (port 3000) or static export served by FastAPI | Pending |
+| DEC-009 | AI inference location: local service or cloud | Pending |
+| DEC-010 | Hardware purchase trigger | Pending |
+| DEC-011 | Link between `10_Security/` and `15_Security_and_Privacy/` | Pending |
+| DEC-012 | Password hash: Argon2id or bcrypt | Pending |
+| DEC-013 | Security tool set and timing | Pending |
 
-## 3. Planned content
+## Notes
 
-Write the content for decision register with real facts only. Use the ID rules in `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`. Do not invent ratings, metrics, dataset facts or test results. Mark open points as `Pending decision`, `To be verified` or link to DEC, ASM, OQ IDs.
+- Full text, options and recommendations: FT-PM-03, Sections 3–4.
+- Approved baselines: BAS-01..BAS-10. Work follows a resolved decision unless a formal architecture decision changes it.
 
-## 4. Authoritative related documents
+## Sources and status
 
-The existing FT documentation set remains the source of truth until the owner approves a merge (DEC-014):
-
-- `00_Project_Management/FT-PM-01_Documentation_Master_Index.md`
-- `00_Project_Management/FT-PM-02_Document_Control_and_Naming_Standard.md`
-- `00_Project_Management/FT-PM-03_Decision_Register.md`
-- `00_Project_Management/FT-PM-04_Assumptions_Register.md`
-- `00_Project_Management/FT-PM-05_Glossary_and_Terminology.md`
-- `03_System_Architecture/ADR-001-Technology-Stack.md`
-
-## 5. Open items
-
-| Ref | Item |
-|---|---|
-| DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+- Source: FT-PM-03. Full ID tables stay in the source until the merge is complete.
+- This document is `Draft – for review`. Nothing is `Implemented` or `Tested`.
