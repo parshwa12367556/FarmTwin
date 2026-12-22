@@ -1,0 +1,20 @@
+flowchart LR
+    S["C-SENSE sensors"] -->|"raw measurements"| FW["C-FW ESP32 firmware"]
+    FW -->|"validated actuator control"| A["C-ACT actuators"]
+    EST["C-ACT emergency stop (hardware power cut)"] -.->|"reported state / event"| FW
+    FW <-->|"MQTT: telemetry, status, ACK, events / commands"| BR["C-BROKER Mosquitto"]
+    BR <-->|"MQTT"| MQ["C-MQTT Paho client"]
+    MQ -->|"validated payloads"| SVC["C-SVC services + C-DOM rules"]
+    SVC <-->|"ORM reads/writes"| DB["C-DB SQLAlchemy"]
+    DB <-->|"SQLite transactions"| SQL[("C-SQLITE FarmTwin.db")]
+    SVC -->|"state, alerts, command events"| WS["C-WS WebSocket"]
+    WS -->|"live events"| WEB["C-WEB + C-RC panels"]
+    WS -->|"live events"| DT["C-DT Three.js Digital Twin"]
+    WEB -->|"REST: user command, upload, settings, history request"| API["C-API FastAPI routers"]
+    API --> SVC
+    API -->|"AI request"| AR["C-AIREST bridge"]
+    AR -->|"HTTP localhost:8001"| AI["C-AISERV, C-FERT, C-KB, C-MODELS"]
+    AI -->|"confidence, abstain, advice"| AR
+    AR --> SVC
+    API -->|"history, reports, AI results"| WEB
+    WEB --> MAP["C-MAP / C-CH views"]

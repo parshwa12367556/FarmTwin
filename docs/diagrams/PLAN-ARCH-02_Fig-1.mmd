@@ -1,0 +1,57 @@
+flowchart TB
+    subgraph PRES["Presentation zone (browser)"]
+        WEB["C-WEB Next.js shell"]
+        RC["C-RC React components"]
+        DT["C-DT Three.js Digital Twin"]
+        MAP["C-MAP Leaflet map"]
+        CH["C-CH Chart.js charts"]
+    end
+    subgraph EDGE["Edge zone (rover, provisional hardware)"]
+        FW["C-FW ESP32 firmware"]
+        SENSE["C-SENSE sensors"]
+        ACT["C-ACT actuators + E-stop"]
+    end
+    subgraph COMM["Communication zone (local)"]
+        BROKER["C-BROKER Mosquitto"]
+        MQTT["C-MQTT Paho client (backend)"]
+        WS["C-WS WebSocket (backend)"]
+    end
+    subgraph BACK["Backend zone: farmtwin-api (FastAPI)"]
+        API["C-API REST routers M01-M22"]
+        AUTH["C-AUTH"]
+        SVC["C-SVC application services"]
+        DOM["C-DOM domain rules"]
+        DAL["C-DB SQLAlchemy data access"]
+        DB[("C-SQLITE FarmTwin.db")]
+        FILES[("C-FILES protected files")]
+        OBS["C-OBS logging, audit, monitoring"]
+    end
+    subgraph AIZ["AI zone: farmtwin-ai (localhost:8001)"]
+        AIREST["C-AIREST AI bridge (in backend)"]
+        AIS["C-AISERV, C-FERT, C-KB, C-MODELS"]
+    end
+    SIM["C-SIM simulator (same MQTT schema)"]
+    COLAB["C-COLAB training (offline step)"]
+    WEB --> RC
+    RC --> DT
+    RC --> MAP
+    RC --> CH
+    WEB -->|"REST"| API
+    API --> AUTH
+    API --> SVC
+    SVC --> DOM
+    SVC --> DAL
+    DAL --> DB
+    SVC --> FILES
+    SVC --> MQTT
+    SVC --> WS
+    WS -->|"WebSocket"| WEB
+    API --> AIREST
+    AIREST -->|"HTTP localhost"| AIS
+    MQTT -->|"MQTT"| BROKER
+    BROKER -->|"MQTT"| FW
+    BROKER -->|"MQTT"| SIM
+    FW --> SENSE
+    FW --> ACT
+    API --> OBS
+    COLAB -. "manual model export" .-> AIS

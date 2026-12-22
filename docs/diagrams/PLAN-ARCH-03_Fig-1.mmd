@@ -1,0 +1,57 @@
+flowchart TB
+    subgraph API_LAYER["API layer (routers m01..m22)"]
+        R["C-API routers and Pydantic schemas"]
+        AUTH["C-AUTH token and role guard"]
+    end
+    subgraph SVC_LAYER["Application service layer (C-SVC)"]
+        ING["C-INGEST"]
+        CMD["C-CMD"]
+        IRR["C-IRR"]
+        ALR["C-ALERT"]
+        ST["C-STATE"]
+        AIR["C-AIREST"]
+        WS["C-WS"]
+        MQ["C-MQTT adapter"]
+    end
+    subgraph DOM_LAYER["Domain and business logic layer (C-DOM)"]
+        SAFE["C-SAFE interlocks"]
+        CRULE["Command state rules"]
+        IRULE["Irrigation thresholds and limits"]
+        ARULE["Alert rules and cooldown"]
+        RRULE["Role and validation rules"]
+    end
+    subgraph DAL_LAYER["Data access layer (C-DB)"]
+        REPO["Repositories per table group"]
+        ORM["SQLAlchemy models and sessions"]
+        MIG["Controlled migrations"]
+    end
+    DB[("C-SQLITE FarmTwin.db")]
+    FS[("C-FILES protected files")]
+    OBS["C-OBS logs, audit, health"]
+    R --> AUTH
+    AUTH --> ING
+    AUTH --> CMD
+    AUTH --> IRR
+    AUTH --> ALR
+    AUTH --> AIR
+    ING --> SAFE
+    ING --> IRULE
+    ING --> ARULE
+    ING --> ST
+    CMD --> SAFE
+    CMD --> CRULE
+    IRR --> IRULE
+    IRR --> SAFE
+    ALR --> ARULE
+    AUTH --> RRULE
+    ST --> WS
+    CMD --> MQ
+    AIR --> FS
+    ING --> REPO
+    CMD --> REPO
+    ALR --> REPO
+    REPO --> ORM
+    ORM --> DB
+    ORM --> MIG
+    R --> OBS
+    ING --> OBS
