@@ -1,0 +1,15 @@
+# FarmTwin backend dependencies – pinned (SEC-356 / NFR-COMP-05)
+# M01 authentication and user management baseline. Python 3.12.
+fastapi==0.115.6
+uvicorn==0.34.0
+SQLAlchemy==2.0.36
+alembic==1.14.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+argon2-cffi==23.1.0
+PyJWT==2.10.1
+pyotp==2.9.0
+cryptography==44.0.0
+email-validator==2.2.0
+httpx==0.28.1
+pytest==8.3.5

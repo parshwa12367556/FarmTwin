@@ -1,0 +1,49 @@
+"""In-process sliding-window rate limiter for login attempts (SEC-331).
+
+Single backend process owns the database and runs alone (ADR-001 / ARCH-03),
+so an in-process window counter is sufficient for M01. Account-level
+lockout is persisted on the user row and is the primary control.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections import defaultdict, deque
+
+from app.core.config import get_settings
+from app.core.exceptions import AppError
+
+
+class SlidingWindowRateLimiter:
+    def __init__(self) -> None:
+        self._events: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def check(self, key: str, limit: int, window_seconds: int = 60) -> None:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._events[key]
+            while bucket and now - bucket[0] > window_seconds:
+                bucket.popleft()
+            if len(bucket) >= limit:
+                retry_after = max(1, int(window_seconds - (now - bucket[0])))
+                raise AppError(
+                    429,
+                    "rate_limited",
+                    headers={"Retry-After": str(retry_after)},
+                )
+            bucket.append(now)
+
+    def reset(self) -> None:
+        with self._lock:
+            self._events.clear()
+
+
+login_rate_limiter = SlidingWindowRateLimiter()
+
+
+def enforce_login_rate_limit(client_ip: str | None) -> None:
+    settings = get_settings()
+    key = f"login:{client_ip or 'unknown'}"
+    login_rate_limiter.check(key, settings.login_rate_limit_per_minute, 60)

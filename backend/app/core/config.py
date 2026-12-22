@@ -1,0 +1,77 @@
+"""Application configuration for FarmTwin backend (M01).
+
+All secrets and tunable limits come from environment variables (FT_*).
+No secret value or password is hard-coded in this file.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="FT_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    environment: str = Field(default="development")
+    database_url: str = Field(default="sqlite:///./FarmTwin.db")
+    secret_key: str = Field(default="")
+
+    access_token_minutes: int = Field(default=30, ge=1, le=1440)
+    refresh_token_days: int = Field(default=7, ge=1, le=365)
+    max_sessions_per_user: int = Field(default=5, ge=1, le=100)
+
+    password_min_length: int = Field(default=12, ge=12, le=128)
+    password_max_length: int = Field(default=128, ge=12, le=1024)
+    password_history_count: int = Field(default=3, ge=1, le=20)
+
+    max_failed_logins: int = Field(default=5, ge=2, le=50)
+    failure_window_minutes: int = Field(default=15, ge=1, le=1440)
+    lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    login_rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
+
+    reset_token_minutes: int = Field(default=15, ge=1, le=1440)
+    expose_reset_token: bool = Field(default=False)
+
+    mfa_issuer: str = Field(default="FarmTwin")
+    mfa_required_roles: str = Field(default="")
+
+    allow_custom_roles: bool = Field(default=False)
+
+    cors_origins: str = Field(
+        default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
+    )
+    trusted_hosts: str = Field(default="localhost,127.0.0.1,testserver")
+    max_request_body_bytes: int = Field(default=1_048_576, ge=1024, le=10_485_760)
+    login_max_request_body_bytes: int = Field(default=16_384, ge=256, le=1_048_576)
+
+    @field_validator("secret_key")
+    @classmethod
+    def _check_secret_key(cls, value: str) -> str:
+        if not value or len(value) < 32:
+            raise ValueError("FT_SECRET_KEY must be set to at least 32 characters")
+        return value
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
+
+    @property
+    def trusted_host_list(self) -> list[str]:
+        return [item.strip() for item in self.trusted_hosts.split(",") if item.strip()]
+
+    @property
+    def mfa_required_role_list(self) -> list[str]:
+        return [item.strip() for item in self.mfa_required_roles.split(",") if item.strip()]
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,72 @@
+"""Audit event recording for M01 (SEC-351 / SEC-352 / SEC-354).
+
+Metadata must contain identifiers and state changes only. Passwords, hashes,
+tokens, MFA secrets and recovery codes must never be passed here.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+
+from sqlalchemy.orm import Session
+
+from app.models.audit import AuthAuditEvent
+from app.repositories import audit_repo
+
+logger = logging.getLogger("farmtwin.audit")
+
+SECURITY_EVENT_TYPES = {
+    "account_created",
+    "account_updated",
+    "account_status_changed",
+    "account_deleted",
+    "login_success",
+    "login_failed",
+    "login_locked",
+    "logout",
+    "token_refreshed",
+    "session_revoked",
+    "password_changed",
+    "password_reset_requested",
+    "password_reset_completed",
+    "mfa_enrollment_started",
+    "mfa_enabled",
+    "mfa_disabled",
+    "mfa_disable_failed",
+    "role_assigned",
+    "role_created",
+    "role_updated",
+    "role_permissions_updated",
+}
+
+
+def record_event(
+    db: Session,
+    event_type: str,
+    *,
+    actor_user_id: int | None = None,
+    target_user_id: int | None = None,
+    username: str | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+    metadata: dict | None = None,
+) -> AuthAuditEvent:
+    if event_type not in SECURITY_EVENT_TYPES:
+        raise ValueError(f"Unknown audit event type: {event_type}")
+    event = AuthAuditEvent(
+        event_type=event_type,
+        actor_user_id=actor_user_id,
+        target_user_id=target_user_id,
+        username=(username[:50] if username else None),
+        ip_address=(ip_address[:64] if ip_address else None),
+        user_agent=(user_agent[:255] if user_agent else None),
+        metadata_json=json.dumps(metadata, separators=(",", ":"), default=str)
+        if metadata
+        else None,
+    )
+    audit_repo.add_event(db, event)
+    logger.info(
+        "security_event=%s actor=%s target=%s", event_type, actor_user_id, target_user_id
+    )
+    return event

@@ -1,0 +1,30 @@
+# FarmTwin – local secrets, database files and build artefacts
+.env
+*.env
+!.env.example
+
+# SQLite database and journals (SEC-330)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/FarmTwin.db
+database/*.db
+backups/
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Logs and test artefacts
+*.log
+pip_install.log
+htmlcov/
+.coverage
