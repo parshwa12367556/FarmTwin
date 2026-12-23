@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import timedelta
 
+from sqlalchemy import case, or_, update
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -112,6 +113,42 @@ def _fail_login(
     raise AppError(error_status, error_code, headers=headers)
 
 
+def _register_failed_attempt(db: Session, user: User, cfg: Settings, now) -> bool:
+    """Atomically increment the failed-login counter for concurrent attempts.
+
+    A plain read-modify-write loses increments when two failed logins run at
+    the same time, which can bypass lockout. The SQL UPDATE reads and writes
+    the counter in one statement; SQLite serializes writers.
+    """
+    cutoff = now - timedelta(minutes=cfg.failure_window_minutes)
+    new_window = or_(
+        User.failed_login_first_at.is_(None),
+        User.failed_login_first_at < cutoff,
+    )
+    db.execute(
+        update(User)
+        .where(User.id == user.id)
+        .values(
+            failed_login_attempts=case(
+                (new_window, 1),
+                else_=User.failed_login_attempts + 1,
+            ),
+            failed_login_first_at=case(
+                (new_window, now),
+                else_=User.failed_login_first_at,
+            ),
+        )
+    )
+    db.flush()
+    db.refresh(user)
+    lock_triggered = False
+    if user.failed_login_attempts >= cfg.max_failed_logins:
+        user.locked_until = now + timedelta(minutes=cfg.lockout_minutes)
+        db.flush()
+        lock_triggered = True
+    return lock_triggered
+
+
 def login(
     db: Session,
     *,
@@ -136,7 +173,8 @@ def login(
             reason="unknown_user" if user is None else "account_not_active",
         )
 
-    assert user is not None
+    if user is None:
+        raise AppError(401, "invalid_credentials")
     now = utcnow()
     locked_until = ensure_utc(user.locked_until)
     if locked_until and locked_until > now:
@@ -152,17 +190,7 @@ def login(
         )
 
     if not verify_password(password, user.password_hash):
-        window_start = ensure_utc(user.failed_login_first_at)
-        if window_start is None or (now - window_start) > timedelta(
-            minutes=cfg.failure_window_minutes
-        ):
-            user.failed_login_attempts = 0
-            user.failed_login_first_at = now
-        user.failed_login_attempts += 1
-        lock_triggered = False
-        if user.failed_login_attempts >= cfg.max_failed_logins:
-            user.locked_until = now + timedelta(minutes=cfg.lockout_minutes)
-            lock_triggered = True
+        lock_triggered = _register_failed_attempt(db, user, cfg, now)
         _fail_login(
             db,
             username=username,
@@ -201,6 +229,7 @@ def login(
                 error_code="mfa_required",
             )
         if not mfa_service.verify_code(db, user, mfa_code):
+            lock_triggered = _register_failed_attempt(db, user, cfg, now)
             _fail_login(
                 db,
                 username=username,
@@ -208,6 +237,9 @@ def login(
                 user_agent=user_agent,
                 user=user,
                 reason="mfa_failed",
+                error_status=429 if lock_triggered else 401,
+                error_code="too_many_attempts" if lock_triggered else "invalid_credentials",
+                lock_triggered=lock_triggered,
             )
 
     if role_name in cfg.mfa_required_role_list and not mfa_enabled:
@@ -286,13 +318,21 @@ def refresh(
         raise AppError(401, "unauthorized")
 
     new_refresh_token = generate_refresh_token()
-    auth_session.refresh_token_hash = hash_token(new_refresh_token)
-    auth_session.refresh_expires_at = now + timedelta(days=cfg.refresh_token_days)
-    auth_session.last_used_at = now
-    if ip_address:
-        auth_session.ip_address = ip_address
-    if user_agent:
-        auth_session.user_agent = user_agent
+    new_expires_at = now + timedelta(days=cfg.refresh_token_days)
+    rotated = session_repo.rotate_refresh_token(
+        db,
+        session_id=auth_session.id,
+        old_hash=token_hash,
+        new_hash=hash_token(new_refresh_token),
+        new_expires_at=new_expires_at,
+        last_used_at=now,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    if not rotated:
+        db.rollback()
+        raise AppError(401, "unauthorized")
+    db.refresh(auth_session)
     audit_service.record_event(
         db,
         "token_refreshed",

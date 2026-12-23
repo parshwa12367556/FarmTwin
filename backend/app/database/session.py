@@ -7,6 +7,7 @@ firmware never open this database (SEC-330).
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Generator
 from functools import lru_cache
 
@@ -15,6 +16,8 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
+
+logger = logging.getLogger("farmtwin.database")
 
 
 def make_engine(database_url: str) -> Engine:
@@ -31,8 +34,8 @@ def make_engine(database_url: str) -> Engine:
         if database_url != "sqlite://":
             try:
                 cursor.execute("PRAGMA journal_mode=WAL")
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("WAL journal mode was not enabled: %s", exc)
         cursor.close()
 
     return engine

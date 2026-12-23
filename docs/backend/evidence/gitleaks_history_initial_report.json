@@ -1,0 +1,23 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 11,
+  "EndLine": 11,
+  "StartColumn": 235,
+  "EndColumn": 288,
+  "Match": "08_Sensor_and_Telemetry_API.md\",\"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "build_plan_tree.py",
+  "SymlinkFile": "",
+  "Commit": "1d61f20d74909f2f7a57b0d398170d31f1531819",
+  "Link": "https://github.com/parshwa12367556/FarmTwin/blob/1d61f20d74909f2f7a57b0d398170d31f1531819/build_plan_tree.py#L11",
+  "Entropy": 3.9219282,
+  "Author": "Parshvanath",
+  "Email": "patilparshwa675@email.com",
+  "Date": "2026-12-21T17:04:32Z",
+  "Message": "Documentation level2",
+  "Tags": [],
+  "Fingerprint": "1d61f20d74909f2f7a57b0d398170d31f1531819:build_plan_tree.py:generic-api-key:11"
+ }
+]

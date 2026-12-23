@@ -80,6 +80,7 @@ def change_password(
     validate_password_strength(new_password, user.username, settings)
     _check_reuse(db, user, new_password)
     _set_new_password(db, user, new_password)
+    reset_repo.invalidate_unused_for_user(db, user.id)
     revoked = session_repo.revoke_all_for_user(db, user.id, "password_changed")
     audit_service.record_event(
         db,

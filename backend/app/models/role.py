@@ -31,9 +31,7 @@ class Role(TimestampMixin, Base):
     permission_links: Mapped[list["RolePermission"]] = relationship(
         back_populates="role", cascade="all, delete-orphan", lazy="selectin"
     )
-    user_links: Mapped[list["UserRole"]] = relationship(
-        back_populates="role", cascade="all, delete-orphan"
-    )
+    user_links: Mapped[list["UserRole"]] = relationship(back_populates="role")
 
     @property
     def permission_names(self) -> list[str]:

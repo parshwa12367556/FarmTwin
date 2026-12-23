@@ -79,5 +79,39 @@ def revoke_all_for_user(
     return changed
 
 
+def rotate_refresh_token(
+    db: Session,
+    *,
+    session_id: int,
+    old_hash: str,
+    new_hash: str,
+    new_expires_at: datetime,
+    last_used_at: datetime,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+) -> bool:
+    """Atomically rotate a refresh token. Only one concurrent caller can win."""
+    values: dict = {
+        "refresh_token_hash": new_hash,
+        "refresh_expires_at": new_expires_at,
+        "last_used_at": last_used_at,
+    }
+    if ip_address:
+        values["ip_address"] = ip_address
+    if user_agent:
+        values["user_agent"] = user_agent
+    result = db.execute(
+        update(AuthSession)
+        .where(
+            AuthSession.id == session_id,
+            AuthSession.refresh_token_hash == old_hash,
+            AuthSession.revoked_at.is_(None),
+        )
+        .values(**values)
+    )
+    db.flush()
+    return result.rowcount == 1
+
+
 def count_sessions(db: Session) -> int:
     return db.scalar(select(func.count(AuthSession.id))) or 0

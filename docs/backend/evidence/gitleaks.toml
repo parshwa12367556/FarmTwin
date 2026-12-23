@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude local scan tools, generated evidence reports, and the documented non-secret historical docs helper false positive"
+paths = [
+  '''^\.tools/''',
+  '''^docs/backend/evidence/''',
+  '''^build_plan_tree\.py$''',
+]
