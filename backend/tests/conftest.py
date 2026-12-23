@@ -20,12 +20,21 @@ os.environ["FT_REFRESH_TOKEN_DAYS"] = "7"
 os.environ["FT_MFA_REQUIRED_ROLES"] = ""
 os.environ["FT_CORS_ORIGINS"] = "http://localhost:3000"
 os.environ["FT_TRUSTED_HOSTS"] = "localhost,127.0.0.1,testserver"
+os.environ["FT_HEARTBEAT_TIMEOUT_SECONDS"] = "15"
+os.environ["FT_HEARTBEAT_MAX_CLOCK_SKEW_SECONDS"] = "300"
+os.environ["FT_HEARTBEAT_RATE_LIMIT_PER_MINUTE"] = "60"
+os.environ["FT_DEVICE_AUTH_RATE_LIMIT_PER_MINUTE"] = "60"
+os.environ["FT_DEVICE_CONFIG_MAX_BYTES"] = "4096"
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from app.core.rate_limit import login_rate_limiter
+from app.core.rate_limit import (
+    device_auth_rate_limiter,
+    device_heartbeat_rate_limiter,
+    login_rate_limiter,
+)
 from app.core.security import hash_password
 from app.database.base import Base
 from app.database.session import get_db, make_engine
@@ -98,10 +107,14 @@ def client(db_factory):
 
     app.dependency_overrides[get_db] = override_get_db
     login_rate_limiter.reset()
+    device_heartbeat_rate_limiter.reset()
+    device_auth_rate_limiter.reset()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
     login_rate_limiter.reset()
+    device_heartbeat_rate_limiter.reset()
+    device_auth_rate_limiter.reset()
 
 
 def login(client: TestClient, username: str, password: str = PASSWORD, mfa_code: str | None = None):

@@ -54,6 +54,7 @@ SECURITY_EVENT_TYPES = {
     "device_credential_rotated",
     "device_credential_revoked",
     "device_auth_failed",
+    "device_heartbeat_replayed",
 }
 
 
