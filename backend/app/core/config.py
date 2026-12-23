@@ -45,6 +45,14 @@ class Settings(BaseSettings):
 
     allow_custom_roles: bool = Field(default=False)
 
+    # M02 Robot and Device Management
+    heartbeat_timeout_seconds: int = Field(default=15, ge=1, le=3600)
+    heartbeat_max_clock_skew_seconds: int = Field(default=300, ge=0, le=3600)
+    heartbeat_rate_limit_per_minute: int = Field(default=60, ge=1, le=10000)
+    device_auth_rate_limit_per_minute: int = Field(default=60, ge=1, le=10000)
+    heartbeat_max_request_body_bytes: int = Field(default=4096, ge=256, le=65536)
+    device_config_max_bytes: int = Field(default=4096, ge=16, le=65536)
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

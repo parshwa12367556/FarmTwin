@@ -38,6 +38,22 @@ SECURITY_EVENT_TYPES = {
     "role_created",
     "role_updated",
     "role_permissions_updated",
+    # M02 Robot and Device Management
+    "robot_registered",
+    "robot_updated",
+    "robot_status_changed",
+    "robot_operational_status_changed",
+    "robot_user_assigned",
+    "robot_user_removed",
+    "device_registered",
+    "device_updated",
+    "device_status_changed",
+    "device_associated",
+    "device_replaced",
+    "device_association_released",
+    "device_credential_rotated",
+    "device_credential_revoked",
+    "device_auth_failed",
 }
 
 
