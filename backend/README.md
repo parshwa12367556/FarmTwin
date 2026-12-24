@@ -4,8 +4,9 @@ FastAPI backend for FarmTwin. Implemented modules:
 
 - M01 Authentication and User Management under `app/modules/m01_auth/`.
 - M02 Robot and Device Management under `app/modules/m02_devices/`.
+- M03 Main Dashboard under `app/modules/m03_dashboard/`.
 
-Other modules (M03..M22) are not implemented.
+Other modules (M04..M22) are not implemented.
 
 ## Setup
 
@@ -29,6 +30,7 @@ python -m uvicorn app.main:app --port 8000
   `FT_HEARTBEAT_RATE_LIMIT_PER_MINUTE`,
   `FT_DEVICE_AUTH_RATE_LIMIT_PER_MINUTE`,
   `FT_HEARTBEAT_MAX_REQUEST_BODY_BYTES` and `FT_DEVICE_CONFIG_MAX_BYTES`.
+- M03 adds `FT_DASHBOARD_RATE_LIMIT_PER_MINUTE` (default 120, per user).
 
 ## M02 overview
 
@@ -44,6 +46,22 @@ python -m uvicorn app.main:app --port 8000
 - Before migrating an existing database, follow the M01 backup procedure in
   `../docs/backend/M01_Backup_Restore_Procedure.md`.
 
+## M03 overview
+
+- Read-only dashboard APIs are under `/api/v1/dashboard`:
+  `summary`, `farm-overview`, `robot-overview`, `device-overview`,
+  `soil-overview`, `environment-overview`, `irrigation-overview`,
+  `water-overview`, `power-overview`, `location-overview`,
+  `alerts-overview` and `recent-activities`.
+- Every route needs the M01 permission `dashboard:view` and a valid bearer
+  token. Non-admin users see only assigned robots and their active devices.
+- M03 adds no tables and no migration. Current Alembic head is `b8e4f1c2a9d7`.
+- Farm registry and modules M04/M05/M07/M08/M09/M10/M13/M17 are not
+  implemented yet; their overview endpoints return status `not_integrated`
+  with null or empty data, never fabricated readings.
+- Activity feed uses whitelisted M01/M02 audit events, pagination and safe
+  summaries without secrets or raw metadata.
+
 Documentation is in `../docs/backend/`:
 
 - M01: `M01_*.md`
@@ -52,6 +70,9 @@ Documentation is in `../docs/backend/`:
   `M02_Device_Authentication_Workflow.md`, `M02_Association_Workflow.md`,
   `M02_Security_Controls.md`, `M02_Test_Results.md`,
   `M02_Implementation_Record.md`
+- M03: `M03_Module_Specification.md`, `M03_Technical_Architecture.md`,
+  `M03_API.md`, `M03_Database_Design.md`, `M03_Security_Controls.md`,
+  `M03_Test_Results.md`, `M03_Implementation_Record.md`
 - Scan evidence: `evidence/`
 
 Note: the existing empty `backend/routes/` and `backend/services/` folders

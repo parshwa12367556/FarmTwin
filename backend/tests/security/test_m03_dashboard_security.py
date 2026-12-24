@@ -230,7 +230,7 @@ def test_activity_feed_is_scoped_and_does_not_leak_secrets(client, seed_users):
         headers=admin,
         json={
             "username": "farmer2",
-            "email": "farmer2@example.test",
+            "email": "farmer2@example.com",
             "full_name": "Second Farmer",
             "password": PASSWORD,
             "role": "viewer",
@@ -258,8 +258,22 @@ def test_activity_feed_is_scoped_and_does_not_leak_secrets(client, seed_users):
     after_removal = client.get(
         "/api/v1/dashboard/recent-activities?limit=100", headers=viewer
     ).json()
-    assert all(item["robot_uid"] != robot_a["robot_uid"] for item in after_removal["items"])
-    assert all(item["device_id"] != device_a["device_id"] for item in after_removal["items"])
+    # Only the removal event about the viewer remains; earlier robot/device
+    # events for the unassigned robot and its device are no longer visible.
+    for item in after_removal["items"]:
+        if item["robot_uid"] == robot_a["robot_uid"]:
+            assert item["event_type"] in ("robot_user_removed", "robot_user_assigned")
+            assert item["target_user_id"] == seed_users["viewer"]["id"]
+        assert item["device_id"] != device_a["device_id"]
+    assert not any(
+        item["event_type"] in (
+            "robot_registered",
+            "device_registered",
+            "device_associated",
+            "device_credential_rotated",
+        )
+        for item in after_removal["items"]
+    )
 
 
 def test_dashboard_responses_do_not_expose_secrets(client, seed_users):

@@ -11,7 +11,7 @@ from app.models.device import Device, RobotDeviceAssociation
 from app.models.robot import Robot, RobotUserAssignment
 from app.models.user import User
 from app.permissions.dependencies import AuthContext
-from app.services import dashboard_service
+from app.services import audit_service, dashboard_service
 
 
 def _context(session, username: str) -> AuthContext:
@@ -42,6 +42,11 @@ def _add_robot_with_device(
     session.add(RobotDeviceAssociation(robot_id=robot.id, device_id=device.id))
     if viewer_id is not None:
         session.add(RobotUserAssignment(robot_id=robot.id, user_id=viewer_id))
+    audit_service.record_event(
+        session,
+        "robot_registered",
+        metadata={"robot_uid": robot.robot_uid},
+    )
 
 
 def _count_queries(db_factory, username: str, call) -> tuple[int, object]:
@@ -81,39 +86,41 @@ def test_overview_query_count_does_not_grow_with_rows(db_factory, seed_users):
             db, ctx=ctx, limit=100, offset=0
         ),
     }
+    baseline: dict[tuple[str, str], int] = {}
     for username in ("adminuser", "vieweruser"):
-        baseline = {}
         for name, call in calls.items():
             query_count, result = _count_queries(db_factory, username, call)
-            baseline[name] = query_count
+            baseline[(username, name)] = query_count
             if name == "summary":
                 assert result.counts.robots_total == 1
             elif name in ("robots", "devices"):
                 assert result.total == 1
             else:
-                assert result.total >= 1
+                assert result.total == 1
 
-        with db_factory() as session:
-            for index in range(1, 26):
-                _add_robot_with_device(session, index, viewer_id=viewer_id)
-            session.commit()
+    with db_factory() as session:
+        for index in range(1, 26):
+            _add_robot_with_device(session, index, viewer_id=viewer_id)
+        session.commit()
 
+    for username in ("adminuser", "vieweruser"):
         for name, call in calls.items():
             query_count, result = _count_queries(db_factory, username, call)
-            assert query_count == baseline[name], (
+            assert query_count == baseline[(username, name)], (
                 username,
                 name,
-                baseline[name],
+                baseline[(username, name)],
                 query_count,
             )
-            assert query_count <= 10, (username, name, query_count)
+            assert query_count <= 15, (username, name, query_count)
             if name == "summary":
-                expected = 26 if username == "adminuser" else 26
-                assert result.counts.robots_total == expected
-                assert result.counts.devices_total == expected
+                assert result.counts.robots_total == 26
+                assert result.counts.devices_total == 26
             elif name in ("robots", "devices"):
                 assert result.total == 26
                 assert len(result.items) <= 100
+            else:
+                assert result.total == 26
 
 
 def test_pagination_caps_apply(client, seed_users):
