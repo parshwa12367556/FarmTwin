@@ -25,12 +25,14 @@ os.environ["FT_HEARTBEAT_MAX_CLOCK_SKEW_SECONDS"] = "300"
 os.environ["FT_HEARTBEAT_RATE_LIMIT_PER_MINUTE"] = "60"
 os.environ["FT_DEVICE_AUTH_RATE_LIMIT_PER_MINUTE"] = "60"
 os.environ["FT_DEVICE_CONFIG_MAX_BYTES"] = "4096"
+os.environ["FT_DASHBOARD_RATE_LIMIT_PER_MINUTE"] = "120"
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
 from app.core.rate_limit import (
+    dashboard_rate_limiter,
     device_auth_rate_limiter,
     device_heartbeat_rate_limiter,
     login_rate_limiter,
@@ -109,12 +111,14 @@ def client(db_factory):
     login_rate_limiter.reset()
     device_heartbeat_rate_limiter.reset()
     device_auth_rate_limiter.reset()
+    dashboard_rate_limiter.reset()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
     login_rate_limiter.reset()
     device_heartbeat_rate_limiter.reset()
     device_auth_rate_limiter.reset()
+    dashboard_rate_limiter.reset()
 
 
 def login(client: TestClient, username: str, password: str = PASSWORD, mfa_code: str | None = None):

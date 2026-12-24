@@ -6,10 +6,11 @@ in the migration also block UPDATE and DELETE on the table.
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.audit import AuthAuditEvent
+from app.models.user import User
 
 
 def add_event(db: Session, event: AuthAuditEvent) -> AuthAuditEvent:
@@ -27,3 +28,57 @@ def list_events(db: Session, limit: int = 100, offset: int = 0) -> list[AuthAudi
             .offset(offset)
         ).all()
     )
+
+
+def list_activity_events(
+    db: Session,
+    *,
+    limit: int,
+    offset: int,
+    event_types: list[str],
+    event_type: str | None = None,
+    user_id: int | None = None,
+    robot_uids: list[str] | None = None,
+    device_ids: list[str] | None = None,
+) -> tuple[list[tuple[AuthAuditEvent, str | None]], int]:
+    """List audit events for the dashboard activity feed (M03).
+
+    When ``user_id`` is set, the row must involve that user or reference an
+    accessible robot/device identifier stored in the safe metadata keys.
+    Raw metadata is never returned to the caller.
+    """
+    conditions = []
+    if event_type:
+        conditions.append(AuthAuditEvent.event_type == event_type)
+    else:
+        conditions.append(AuthAuditEvent.event_type.in_(event_types))
+    if user_id is not None:
+        scope = [
+            AuthAuditEvent.actor_user_id == user_id,
+            AuthAuditEvent.target_user_id == user_id,
+        ]
+        if robot_uids:
+            scope.append(
+                func.json_extract(AuthAuditEvent.metadata_json, "$.robot_uid").in_(
+                    robot_uids
+                )
+            )
+        if device_ids:
+            scope.append(
+                func.json_extract(AuthAuditEvent.metadata_json, "$.device_id").in_(
+                    device_ids
+                )
+            )
+        conditions.append(or_(*scope))
+    total = int(
+        db.scalar(select(func.count(AuthAuditEvent.id)).where(*conditions)) or 0
+    )
+    rows = db.execute(
+        select(AuthAuditEvent, User.username)
+        .outerjoin(User, User.id == AuthAuditEvent.actor_user_id)
+        .where(*conditions)
+        .order_by(AuthAuditEvent.created_at.desc(), AuthAuditEvent.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    return [(row[0], row[1] or row[0].username) for row in rows], total

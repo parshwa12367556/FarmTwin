@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     heartbeat_max_request_body_bytes: int = Field(default=4096, ge=256, le=65536)
     device_config_max_bytes: int = Field(default=4096, ge=16, le=65536)
 
+    # M03 Main Dashboard
+    dashboard_rate_limit_per_minute: int = Field(default=120, ge=1, le=10000)
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

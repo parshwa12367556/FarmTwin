@@ -43,6 +43,7 @@ class SlidingWindowRateLimiter:
 login_rate_limiter = SlidingWindowRateLimiter()
 device_heartbeat_rate_limiter = SlidingWindowRateLimiter()
 device_auth_rate_limiter = SlidingWindowRateLimiter()
+dashboard_rate_limiter = SlidingWindowRateLimiter()
 
 
 def enforce_login_rate_limit(client_ip: str | None) -> None:
@@ -66,4 +67,12 @@ def enforce_heartbeat_rate_limit(
     key = f"heartbeat:{device_id}:{client_ip or 'unknown'}"
     device_heartbeat_rate_limiter.check(
         key, settings.heartbeat_rate_limit_per_minute, 60
+    )
+
+
+def enforce_dashboard_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"dashboard:{user_id}"
+    dashboard_rate_limiter.check(
+        key, settings.dashboard_rate_limit_per_minute, 60
     )
