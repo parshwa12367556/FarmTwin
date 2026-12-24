@@ -13,11 +13,18 @@ from app.models.permission import Permission
 from app.models.robot import Robot, RobotUserAssignment
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
+from app.models.soil import (
+    CropSoilProfile,
+    SoilCalibration,
+    SoilReading,
+    SoilThreshold,
+)
 from app.models.user import PasswordHistory, User
 
 __all__ = [
     "AuthAuditEvent",
     "AuthSession",
+    "CropSoilProfile",
     "Device",
     "DeviceCredential",
     "DeviceHeartbeatHistory",
@@ -30,6 +37,9 @@ __all__ = [
     "RobotUserAssignment",
     "Role",
     "RolePermission",
+    "SoilCalibration",
+    "SoilReading",
+    "SoilThreshold",
     "User",
     "UserRole",
 ]

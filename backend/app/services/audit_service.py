@@ -55,6 +55,11 @@ SECURITY_EVENT_TYPES = {
     "device_credential_revoked",
     "device_auth_failed",
     "device_heartbeat_replayed",
+    # M04 Soil Monitoring
+    "soil_telemetry_replayed",
+    "soil_calibration_configured",
+    "soil_device_thresholds_updated",
+    "soil_crop_profile_updated",
 }
 
 

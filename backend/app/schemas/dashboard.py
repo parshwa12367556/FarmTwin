@@ -172,13 +172,30 @@ class DeviceOverviewResponse(BaseModel):
     offset: int
 
 
+SoilFreshness = Literal["fresh", "stale", "no_data", "disabled"]
+
+
 class SoilLatestReading(BaseModel):
+    """Latest M04 soil reading for one accessible device.
+
+    ``soil_moisture_percent`` and ``soil_ph`` show the calibrated value when a
+    calibration exists, otherwise the raw value. Raw and calibrated values are
+    also given separately. Devices without data are included with null values.
+    """
+
     device_id: str
     soil_moisture_percent: float | None
     soil_ph: float | None
-    recorded_at: datetime
+    soil_moisture_raw: float | None = None
+    soil_ph_raw: float | None = None
+    soil_moisture_calibrated: float | None = None
+    soil_ph_calibrated: float | None = None
+    calibration_date: datetime | None = None
+    recorded_at: datetime | None
     source: ReadingSource | None
     sensor_available: bool | None
+    stale: bool = False
+    freshness_status: SoilFreshness = "no_data"
 
 
 class SoilOverviewResponse(BaseModel):

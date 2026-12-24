@@ -25,7 +25,7 @@ from app.models.robot import (
 )
 from app.models.user import User
 from app.permissions.dependencies import AuthContext
-from app.repositories import audit_repo, dashboard_repo, robot_repo
+from app.repositories import audit_repo, dashboard_repo, robot_repo, soil_repo
 from app.schemas.dashboard import (
     ActivityItem,
     AlertsOverviewResponse,
@@ -45,11 +45,12 @@ from app.schemas.dashboard import (
     RecentActivitiesResponse,
     RobotOverviewItem,
     RobotOverviewResponse,
+    SoilLatestReading,
     SoilOverviewResponse,
     SummaryCounts,
     WaterOverviewResponse,
 )
-from app.services import robot_service
+from app.services import robot_service, soil_service
 
 # ---------------------------------------------------------------------------
 # Module availability descriptors
@@ -61,12 +62,7 @@ FARM_REGISTRY = ModuleAvailability(
     status="not_integrated",
     reason="No farm or farmer registry exists in the implemented M01/M02 baseline.",
 )
-SOIL_MODULE = ModuleAvailability(
-    module="M04",
-    name="Soil monitoring",
-    status="not_integrated",
-    reason="M04 soil monitoring is not implemented yet.",
-)
+
 ENVIRONMENT_MODULE = ModuleAvailability(
     module="M05",
     name="Environmental monitoring",
@@ -230,6 +226,15 @@ def _source_m02(last_updated: datetime | None) -> ModuleAvailability:
     )
 
 
+def _source_m04(last_updated: datetime | None) -> ModuleAvailability:
+    return ModuleAvailability(
+        module="M04",
+        name="Soil monitoring",
+        status="available",
+        last_updated=_utc(last_updated),
+    )
+
+
 def _safe_metadata(event: AuthAuditEvent) -> dict:
     if not event.metadata_json:
         return {}
@@ -307,11 +312,12 @@ def get_summary(db: Session, *, ctx: AuthContext) -> DashboardSummaryResponse:
         ],
         default=None,
     )
+    soil_last = soil_repo.latest_received_at(db, allowed_robot_ids=allowed)
     data_sources = [
         _source_m01(actor),
         _source_m02(m02_last),
         FARM_REGISTRY,
-        SOIL_MODULE,
+        _source_m04(soil_last),
         ENVIRONMENT_MODULE,
         LOCATION_MODULE,
         IRRIGATION_MODULE,
@@ -510,11 +516,58 @@ def list_device_overview(
 
 
 def get_soil_overview(db: Session, *, ctx: AuthContext) -> SoilOverviewResponse:
+    now = utcnow()
+    allowed, _scope_label = _scope(db, ctx.user)
+    rows = soil_service.latest_soil_rows_for_scope(
+        db, allowed_robot_ids=allowed, now=now
+    )
+    items = []
+    last_updated = None
+    for device, reading, freshness, _age in rows:
+        if reading is not None:
+            received = _utc(reading.received_at)
+            if received is not None and (
+                last_updated is None or received > last_updated
+            ):
+                last_updated = received
+        calibration = reading.calibration if reading is not None else None
+        moisture_raw = reading.soil_moisture_raw if reading is not None else None
+        ph_raw = reading.soil_ph_raw if reading is not None else None
+        moisture_calibrated = (
+            reading.soil_moisture_calibrated if reading is not None else None
+        )
+        ph_calibrated = reading.soil_ph_calibrated if reading is not None else None
+        items.append(
+            SoilLatestReading(
+                device_id=device.device_id,
+                soil_moisture_percent=(
+                    moisture_calibrated
+                    if moisture_calibrated is not None
+                    else moisture_raw
+                ),
+                soil_ph=ph_calibrated if ph_calibrated is not None else ph_raw,
+                soil_moisture_raw=moisture_raw,
+                soil_ph_raw=ph_raw,
+                soil_moisture_calibrated=moisture_calibrated,
+                soil_ph_calibrated=ph_calibrated,
+                calibration_date=(
+                    calibration.calibrated_at if calibration is not None else None
+                ),
+                recorded_at=reading.recorded_at if reading is not None else None,
+                source=reading.source if reading is not None else None,
+                sensor_available=(
+                    reading is not None
+                    and (moisture_raw is not None or ph_raw is not None)
+                ),
+                stale=freshness == "stale",
+                freshness_status=freshness,
+            )
+        )
     return SoilOverviewResponse(
-        generated_at=utcnow(),
-        integration=SOIL_MODULE,
-        latest_readings=[],
-        total=None,
+        generated_at=now,
+        integration=_source_m04(last_updated),
+        latest_readings=items,
+        total=len(items),
     )
 
 

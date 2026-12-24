@@ -26,6 +26,10 @@ os.environ["FT_HEARTBEAT_RATE_LIMIT_PER_MINUTE"] = "60"
 os.environ["FT_DEVICE_AUTH_RATE_LIMIT_PER_MINUTE"] = "60"
 os.environ["FT_DEVICE_CONFIG_MAX_BYTES"] = "4096"
 os.environ["FT_DASHBOARD_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_SOIL_STALE_TIMEOUT_SECONDS"] = "30"
+os.environ["FT_SOIL_INGEST_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_SOIL_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_SOIL_TELEMETRY_MAX_REQUEST_BODY_BYTES"] = "4096"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -36,6 +40,8 @@ from app.core.rate_limit import (
     device_auth_rate_limiter,
     device_heartbeat_rate_limiter,
     login_rate_limiter,
+    soil_ingest_rate_limiter,
+    soil_read_rate_limiter,
 )
 from app.core.security import hash_password
 from app.database.base import Base
@@ -112,6 +118,8 @@ def client(db_factory):
     device_heartbeat_rate_limiter.reset()
     device_auth_rate_limiter.reset()
     dashboard_rate_limiter.reset()
+    soil_ingest_rate_limiter.reset()
+    soil_read_rate_limiter.reset()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -119,6 +127,8 @@ def client(db_factory):
     device_heartbeat_rate_limiter.reset()
     device_auth_rate_limiter.reset()
     dashboard_rate_limiter.reset()
+    soil_ingest_rate_limiter.reset()
+    soil_read_rate_limiter.reset()
 
 
 def login(client: TestClient, username: str, password: str = PASSWORD, mfa_code: str | None = None):
