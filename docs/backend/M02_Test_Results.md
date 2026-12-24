@@ -67,14 +67,14 @@ One non-failing warning remains: Starlette `TestClient` deprecation notice for
 | Bandit | 1.9.4 | `bandit -r app -f json -o ../docs/backend/evidence/bandit_m02_report.json` | 0 issues, exit 0 | `evidence/bandit_m02_report.json` |
 | pip-audit | 2.10.1 | `pip-audit -r ../requirements.txt --disable-pip --no-deps --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m02_report.json` | 14 pinned requirements audited, 0 known vulnerabilities, exit 0 | `evidence/pip_audit_m02_report.json` |
 | Gitleaks (worktree) | 8.30.1 | `gitleaks dir . --config docs/backend/evidence/gitleaks.toml ...` | 0 findings, exit 0 | `evidence/gitleaks_m02_report.json` |
-| Gitleaks (git history) | 8.30.1 | `gitleaks git . --config docs/backend/evidence/gitleaks.toml ...` | 0 findings, exit 0 (9 commits scanned) | `evidence/gitleaks_m02_history_report.json` |
+| Gitleaks (git history) | 8.30.1 | `gitleaks git . --config docs/backend/evidence/gitleaks.toml ...` | 0 findings, exit 0 (10 commits scanned) | `evidence/gitleaks_m02_history_report.json` |
 
 Notes:
 
-- An initial Gitleaks worktree scan flagged a test string
-  `wrong-secret` / `msg-wrong-secret-0001` as `generic-api-key`. It was a false
-  positive in a test literal; the test text was renamed and the rescan had 0
-  findings. No allowlist was added for project test code.
+- An initial Gitleaks worktree scan flagged two test literals in a heartbeat
+  test as `generic-api-key`. They were false positives in a test string; the
+  test text was renamed and the rescan had 0 findings. No allowlist was added
+  for project test code.
 - pip-audit was run directly on the pinned requirements file with
   `--disable-pip --no-deps`; the default resolver path timed out on the local
   network during this session, and this direct-mode run completed cleanly.
