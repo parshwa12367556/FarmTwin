@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmTwin – Farm Digital Twin</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🌱</span>
+      <span class="brand-text">FarmTwin – Farm Digital Twin</span>
+    </div>
+    <nav class="menu">
+      <a class="menu-item active" href="#">Dashboard</a>
+      <a class="menu-item" href="#">Farm Twin</a>
+      <a class="menu-item" href="#">Analytics</a>
+      <a class="menu-item" href="#">AI Insights</a>
+      <a class="menu-item" href="#">Irrigation</a>
+      <a class="menu-item" href="#">Reports</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" aria-label="Notifications">🔔</button>
+      <button class="profile-btn">👤 Farmer</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left column -->
+    <section class="col col-left">
+      <div class="card">
+        <h2 class="card-title">Farm Overview</h2>
+        <ul class="info-list">
+          <li><span class="dot green"></span> Farm Twin (Live)</li>
+          <li><span class="ico">📐</span> Area : 1 Acre (4 Zones)</li>
+          <li><span class="ico">🌾</span> Crops : Corn, Sugarcane, Chilli</li>
+          <li><span class="ico">📡</span> Sensors : 6 (Fixed)</li>
+          <li><span class="ico">🤖</span> Robot : Online</li>
+          <li><span class="ico">💧</span> Irrigation : Auto / Drip</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Quick Actions</h2>
+        <div class="action-list">
+          <button class="action-btn"><span>💧</span> Irrigate Now</button>
+          <button class="action-btn"><span>🤖</span> Send Robot</button>
+          <button class="action-btn"><span>🧪</span> Soil Test</button>
+          <button class="action-btn"><span>✨</span> AI Crop Advice</button>
+        </div>
+      </div>
+      <div class="card alert-card">
+        <h2 class="card-title"><span class="warn">⚠️</span> Alerts (1)</h2>
+        <div class="alert-row"><span class="dot orange"></span> Zone 1: Soil moisture low (23%). Irrigation suggested.</div>
+      </div>
+    </section>
+
+    <!-- Center column -->
+    <section class="col col-center">
+      <div class="card twin-card">
+        <div class="twin-header">
+          <span class="dot green"></span>
+          <span>Digital Twin – Live View</span>
+        </div>
+        <div class="twin-image-wrap">
+          <img src="assets/farm-twin.jpg" alt="Digital twin live view" />
+          <div class="zone-labels">
+            <span class="zone-label z1">Zone 1 (Soil Only)</span>
+            <span class="zone-label z2">Zone 2 (Corn)</span>
+            <span class="zone-label z3">Zone 3 (Sugarcane)</span>
+            <span class="zone-label z4">Zone 4 (Chilli)</span>
+          </div>
+        </div>
+        <div class="soil-layers">
+          <div class="layer">Top Soil (0 – 30 cm)</div>
+          <div class="layer">Sub Soil (30 – 60 cm)</div>
+          <div class="layer">Hard Pan (60 – 100 cm)</div>
+          <div class="layer">Moisture Zone (&gt; 100 cm)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right column -->
+    <section class="col col-right">
+      <div class="card">
+        <h2 class="card-title">Live Sensor Data (Avg.)</h2>
+        <ul class="sensor-list">
+          <li><span class="ico">🌡️</span> Temperature <span class="val" id="temp">28.4 °C</span></li>
+          <li><span class="ico">💧</span> Humidity <span class="val" id="hum">67 %</span></li>
+          <li><span class="ico">🌱</span> Soil Moisture <span class="val" id="sm">34 %</span></li>
+          <li><span class="ico">🧪</span> Soil pH <span class="val" id="ph">6.5</span></li>
+          <li><span class="ico">🍃</span> Soil EC <span class="val" id="ec">1.2 dS/m</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Zone Status</h2>
+        <ul class="zone-status-list">
+          <li class="zone-row low"><span class="dot green"></span> Zone 1 – Soil Only <span class="val">Moisture: <span id="z1m">23</span>% (Low)</span></li>
+          <li class="zone-row"><span class="dot green"></span> Zone 2 – Corn <span class="val">Moisture: <span id="z2m">36</span>% (OK)</span></li>
+          <li class="zone-row"><span class="dot green"></span> Zone 3 – Sugarcane <span class="val">Moisture: <span id="z3m">41</span>% (OK)</span></li>
+          <li class="zone-row"><span class="dot green"></span> Zone 4 – Chilli <span class="val">Moisture: <span id="z4m">38</span>% (OK)</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom panels -->
+  <section class="bottom-row">
+    <div class="card bottom-card">
+      <div class="bottom-header">
+        <span>💧 Irrigation Status</span>
+        <span class="badge green">Running</span>
+      </div>
+      <div class="subtext">Automatic (Drip)</div>
+      <div class="progress-track"><div class="progress-fill green" id="irrProgress" style="width:70%"></div></div>
+      <div class="zone-toggles">
+        <div class="toggle"><span>Zone 1</span><span class="pill green">ON</span></div>
+        <div class="toggle"><span>Zone 2</span><span class="pill grey">OFF</span></div>
+        <div class="toggle"><span>Zone 3</span><span class="pill green">ON</span></div>
+        <div class="toggle"><span>Zone 4</span><span class="pill grey">OFF</span></div>
+      </div>
+    </div>
+    <div class="card bottom-card">
+      <div class="bottom-header">
+        <span>🤖 Robot Status</span>
+        <span class="badge green">Online</span>
+      </div>
+      <div class="subtext">Collecting Data</div>
+      <div class="battery-row">Battery: <span id="battery">78</span>% <div class="progress-track"><div class="progress-fill green" id="batProgress" style="width:78%"></div></div></div>
+      <div class="subtext">Next Round: 04:30 PM</div>
+    </div>
+    <div class="card bottom-card">
+      <div class="bottom-header">
+        <span>✨ AI Insights</span>
+      </div>
+      <ul class="ai-list">
+        <li><span class="dot green"></span> Zone 1: Irrigation required (moisture low).</li>
+        <li><span class="dot green"></span> Crop health in all zones is good.</li>
+        <li><span class="dot green"></span> Soil pH (6.5) is suitable for current crops.</li>
+        <li><span class="dot green"></span> Suggested: Add organic matter in Zone 1.</li>
+      </ul>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
+PYEOF
+echo done

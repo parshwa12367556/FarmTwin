@@ -7,8 +7,9 @@ FastAPI backend for FarmTwin. Implemented modules:
 - M03 Main Dashboard under `app/modules/m03_dashboard/`.
 - M04 Soil Monitoring under `app/modules/m04_soil/`.
 - M05 Environmental Monitoring under `app/modules/m05_environment/`.
+- M06 Robot Movement and Control under `app/modules/m06_movement/`.
 
-Other modules (M06..M22) are not implemented.
+Other modules (M07..M22) are not implemented.
 
 ## Setup
 
@@ -43,6 +44,18 @@ python -m uvicorn app.main:app --port 8000
   `FT_ENVIRONMENT_INGEST_RATE_LIMIT_PER_MINUTE` (default 120, per device + IP),
   `FT_ENVIRONMENT_RATE_LIMIT_PER_MINUTE` (default 120, per user) and
   `FT_ENVIRONMENT_TELEMETRY_MAX_REQUEST_BODY_BYTES` (default 4096).
+- M06 adds movement settings in `.env.example`:
+  `FT_MOVEMENT_COMMAND_EXPIRY_SECONDS` (default 30),
+  `FT_MOVEMENT_COMMAND_TIMEOUT_SECONDS` (default 10),
+  `FT_MOVEMENT_MIN_SPEED_PERCENT` (default 1),
+  `FT_MOVEMENT_MAX_SPEED_PERCENT` (default 100),
+  `FT_MOVEMENT_MAX_DURATION_SECONDS` (default 300),
+  `FT_MOVEMENT_RATE_LIMIT_PER_MINUTE` (default 120),
+  `FT_MOVEMENT_INGEST_RATE_LIMIT_PER_MINUTE` (default 120),
+  `FT_MOVEMENT_DEVICE_RATE_LIMIT_PER_MINUTE` (default 120),
+  `FT_MOVEMENT_READ_RATE_LIMIT_PER_MINUTE` (default 120),
+  `FT_MOVEMENT_USER_RATE_LIMIT_PER_MINUTE` (default 120) and
+  `FT_MOVEMENT_ROBOT_RATE_LIMIT_PER_MINUTE` (default 120).
 
 ## Security configuration
 
@@ -127,6 +140,33 @@ python -m uvicorn app.main:app --port 8000
 - Before migrating an existing database, follow the M01 backup procedure in
   `../docs/backend/M01_Backup_Restore_Procedure.md`.
 
+## M06 overview
+
+- Manual movement APIs under `/api/v1`: submit movement command
+  (`POST /devices/{device_id}/movement-commands`), stop
+  (`POST /devices/{device_id}/movement-stop`), emergency stop
+  (`POST /devices/{device_id}/emergency-stop`), reset emergency stop
+  (`POST /devices/{device_id}/emergency-stop/reset`), control state
+  (`GET /devices/{device_id}/control-state`), command status
+  (`GET /devices/{device_id}/movement-commands/{command_id}`), command
+  history (`GET /robots/{robot_uid}/movement-commands`), device ACK
+  (`POST /devices/{device_id}/movement-commands/{command_id}/ack`) and safety
+  events (`POST /devices/{device_id}/movement-events`).
+- Allowed actions: forward, backward, left, right, stop, emergency_stop.
+  Speed and duration are validated server-side against configured limits.
+- Commands use a strict lifecycle (`accepted`, `dispatched`, `acknowledged`,
+  `completed`, `rejected`, `failed`, `timed_out`, `cancelled`,
+  `stopped_safety`). A command is never reported as physically completed
+  unless the device explicitly reports `executed`.
+- M12 transport is not implemented; the default transport reports
+  `not_integrated` and commands stay `accepted` without `dispatched_at`.
+  No fake device acknowledgements are generated.
+- Migration: `e6f2c9a4b7d1` adds `movement_commands`, `robot_control_states`
+  and `movement_safety_events` and is the current Alembic head.
+- M06 appears in M03 `/dashboard/summary` as `M06` `available`.
+- Before migrating an existing database, follow the M01 backup procedure in
+  `../docs/backend/M01_Backup_Restore_Procedure.md`.
+
 Documentation is in `../docs/backend/`:
 
 - M01: `M01_*.md`
@@ -144,6 +184,9 @@ Documentation is in `../docs/backend/`:
 - M05: `M05_Module_Specification.md`, `M05_Technical_Architecture.md`,
   `M05_API.md`, `M05_Database_Design.md`, `M05_Security_Controls.md`,
   `M05_Test_Results.md`, `M05_Implementation_Record.md`
+- M06: `M06_Module_Specification.md`, `M06_Technical_Architecture.md`,
+  `M06_API.md`, `M06_Database_Design.md`, `M06_Security_Controls.md`,
+  `M06_Test_Results.md`, `M06_Implementation_Record.md`
 - Scan evidence: `evidence/`
 
 Note: the existing empty `backend/routes/` and `backend/services/` folders

@@ -136,7 +136,9 @@ FarmTwin backend development is divided into 22 independent functional modules.
 | M02 – Robot and Device Management | VERIFIED PASS |
 | M03 – Main Dashboard | VERIFIED PASS |
 | M04 – Soil Monitoring | Completion verification reported; final integration evidence to be confirmed |
-| M05–M22 | Not yet verified |
+| M05 – Environmental Monitoring | Not yet verified |
+| M06 – Robot Movement and Control | VERIFIED PASS |
+| M07–M22 | Not yet verified |
 
 A module status applies only to its documented and tested scope. It does not represent completion of the entire FarmTwin system.
 

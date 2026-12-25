@@ -141,23 +141,17 @@ def _movement_limit_from_env_or_settings(
 def enforce_movement_user_rate_limit(user_id: int) -> None:
     settings = get_settings()
     key = f"movement-user:{user_id}"
-    limit = _movement_limit_from_env_or_settings(
-        "FT_MOVEMENT_USER_RATE_LIMIT_PER_MINUTE",
-        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
-        settings_attr="movement_user_rate_limit_per_minute",
+    movement_user_rate_limiter.check(
+        key, settings.movement_user_rate_limit_per_minute, 60
     )
-    movement_user_rate_limiter.check(key, limit, 60)
 
 
 def enforce_movement_robot_rate_limit(robot_id: int) -> None:
     settings = get_settings()
     key = f"movement-robot:{robot_id}"
-    limit = _movement_limit_from_env_or_settings(
-        "FT_MOVEMENT_ROBOT_RATE_LIMIT_PER_MINUTE",
-        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
-        settings_attr="movement_robot_rate_limit_per_minute",
+    movement_robot_rate_limiter.check(
+        key, settings.movement_robot_rate_limit_per_minute, 60
     )
-    movement_robot_rate_limiter.check(key, limit, 60)
 
 
 def enforce_movement_device_rate_limit(
@@ -165,21 +159,14 @@ def enforce_movement_device_rate_limit(
 ) -> None:
     settings = get_settings()
     key = f"movement-device:{device_id}:{client_ip or 'unknown'}"
-    limit = _movement_limit_from_env_or_settings(
-        "FT_MOVEMENT_DEVICE_RATE_LIMIT_PER_MINUTE",
-        "FT_MOVEMENT_INGEST_RATE_LIMIT_PER_MINUTE",
-        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
-        settings_attr="movement_device_rate_limit_per_minute",
+    movement_device_rate_limiter.check(
+        key, settings.movement_device_rate_limit_per_minute, 60
     )
-    movement_device_rate_limiter.check(key, limit, 60)
 
 
 def enforce_movement_read_rate_limit(user_id: int) -> None:
     settings = get_settings()
     key = f"movement-read:{user_id}"
-    limit = _movement_limit_from_env_or_settings(
-        "FT_MOVEMENT_READ_RATE_LIMIT_PER_MINUTE",
-        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
-        settings_attr="movement_read_rate_limit_per_minute",
+    movement_read_rate_limiter.check(
+        key, settings.movement_read_rate_limit_per_minute, 60
     )
-    movement_read_rate_limiter.check(key, limit, 60)

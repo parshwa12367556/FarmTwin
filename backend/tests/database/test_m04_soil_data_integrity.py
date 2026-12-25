@@ -94,7 +94,7 @@ def test_m04_migration_upgrade_downgrade_and_reupgrade(tmp_path):
         version = connection.execute(
             "select version_num from alembic_version"
         ).fetchone()[0]
-        assert version == "d5e1b8f3a2c4"
+        assert version == "e6f2c9a4b7d1"
         assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
         assert (
             connection.execute("select count(*) from role_permissions").fetchone()[0]
