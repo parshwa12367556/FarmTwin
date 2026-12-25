@@ -29,6 +29,7 @@ from app.repositories import (
     audit_repo,
     dashboard_repo,
     environment_repo,
+    movement_repo,
     robot_repo,
     soil_repo,
 )
@@ -245,6 +246,15 @@ def _source_m05(last_updated: datetime | None) -> ModuleAvailability:
     )
 
 
+def _source_m06(last_updated: datetime | None) -> ModuleAvailability:
+    return ModuleAvailability(
+        module="M06",
+        name="Robot movement and control",
+        status="available",
+        last_updated=_utc(last_updated),
+    )
+
+
 def _safe_metadata(event: AuthAuditEvent) -> dict:
     if not event.metadata_json:
         return {}
@@ -326,12 +336,16 @@ def get_summary(db: Session, *, ctx: AuthContext) -> DashboardSummaryResponse:
     environment_last = environment_repo.latest_received_at(
         db, allowed_robot_ids=allowed
     )
+    movement_last = movement_repo.latest_command_updated_at(
+        db, allowed_robot_ids=allowed
+    )
     data_sources = [
         _source_m01(actor),
         _source_m02(m02_last),
         FARM_REGISTRY,
         _source_m04(soil_last),
         _source_m05(environment_last),
+        _source_m06(movement_last),
         LOCATION_MODULE,
         IRRIGATION_MODULE,
         WATER_MODULE,

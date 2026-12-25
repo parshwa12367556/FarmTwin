@@ -64,6 +64,26 @@ SECURITY_EVENT_TYPES = {
     "environment_reading_rejected",
     "environment_telemetry_replayed",
     "environment_device_thresholds_updated",
+    # M06 Robot Movement and Control
+    "movement_command_rejected",
+    "movement_command_accepted",
+    "movement_command_dispatched",
+    "movement_command_failed",
+    "movement_stop_queued",
+    "movement_command_timed_out",
+    "movement_command_cancelled",
+    "movement_command_stopped_safety",
+    "movement_emergency_stop_activated",
+    "movement_emergency_stop_reset",
+    "movement_ack_rejected",
+    "movement_command_acknowledged",
+    "movement_command_completed",
+    "movement_command_device_rejected",
+    "movement_ack_replayed",
+    "movement_event_rejected",
+    "movement_event_replayed",
+    "movement_obstacle_stop",
+    "movement_obstacle_cleared",
 }
 
 

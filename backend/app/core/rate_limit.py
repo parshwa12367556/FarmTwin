@@ -7,6 +7,7 @@ lockout is persisted on the user row and is the primary control.
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import defaultdict, deque
@@ -48,6 +49,10 @@ soil_ingest_rate_limiter = SlidingWindowRateLimiter()
 soil_read_rate_limiter = SlidingWindowRateLimiter()
 environment_ingest_rate_limiter = SlidingWindowRateLimiter()
 environment_read_rate_limiter = SlidingWindowRateLimiter()
+movement_user_rate_limiter = SlidingWindowRateLimiter()
+movement_robot_rate_limiter = SlidingWindowRateLimiter()
+movement_device_rate_limiter = SlidingWindowRateLimiter()
+movement_read_rate_limiter = SlidingWindowRateLimiter()
 
 
 def enforce_login_rate_limit(client_ip: str | None) -> None:
@@ -114,3 +119,67 @@ def enforce_environment_read_rate_limit(user_id: int) -> None:
     environment_read_rate_limiter.check(
         key, settings.environment_rate_limit_per_minute, 60
     )
+
+
+def _movement_limit_from_env_or_settings(
+    *env_names: str, settings_attr: str
+) -> int:
+    for env_name in env_names:
+        value = os.environ.get(env_name)
+        if value is not None:
+            try:
+                return int(value)
+            except ValueError:
+                continue
+    settings = get_settings()
+    attr = settings_attr
+    if hasattr(settings, attr):
+        return getattr(settings, attr)
+    return settings.movement_rate_limit_per_minute
+
+
+def enforce_movement_user_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"movement-user:{user_id}"
+    limit = _movement_limit_from_env_or_settings(
+        "FT_MOVEMENT_USER_RATE_LIMIT_PER_MINUTE",
+        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
+        settings_attr="movement_user_rate_limit_per_minute",
+    )
+    movement_user_rate_limiter.check(key, limit, 60)
+
+
+def enforce_movement_robot_rate_limit(robot_id: int) -> None:
+    settings = get_settings()
+    key = f"movement-robot:{robot_id}"
+    limit = _movement_limit_from_env_or_settings(
+        "FT_MOVEMENT_ROBOT_RATE_LIMIT_PER_MINUTE",
+        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
+        settings_attr="movement_robot_rate_limit_per_minute",
+    )
+    movement_robot_rate_limiter.check(key, limit, 60)
+
+
+def enforce_movement_device_rate_limit(
+    device_id: str, client_ip: str | None
+) -> None:
+    settings = get_settings()
+    key = f"movement-device:{device_id}:{client_ip or 'unknown'}"
+    limit = _movement_limit_from_env_or_settings(
+        "FT_MOVEMENT_DEVICE_RATE_LIMIT_PER_MINUTE",
+        "FT_MOVEMENT_INGEST_RATE_LIMIT_PER_MINUTE",
+        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
+        settings_attr="movement_device_rate_limit_per_minute",
+    )
+    movement_device_rate_limiter.check(key, limit, 60)
+
+
+def enforce_movement_read_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"movement-read:{user_id}"
+    limit = _movement_limit_from_env_or_settings(
+        "FT_MOVEMENT_READ_RATE_LIMIT_PER_MINUTE",
+        "FT_MOVEMENT_RATE_LIMIT_PER_MINUTE",
+        settings_attr="movement_read_rate_limit_per_minute",
+    )
+    movement_read_rate_limiter.check(key, limit, 60)

@@ -76,6 +76,35 @@ class Settings(BaseSettings):
         default=4096, ge=256, le=65536
     )
 
+    # M06 Robot Movement and Control
+    movement_command_expiry_seconds: int = Field(
+        default=30, ge=1, le=3600
+    )
+    movement_command_timeout_seconds: int = Field(
+        default=10, ge=1, le=3600
+    )
+    movement_min_speed_percent: int = Field(default=1, ge=1, le=100)
+    movement_max_speed_percent: int = Field(default=100, ge=1, le=100)
+    movement_max_duration_seconds: int = Field(default=300, ge=1, le=300)
+    movement_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    movement_ingest_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    movement_device_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    movement_read_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    movement_user_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    movement_robot_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

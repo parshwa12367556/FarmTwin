@@ -18,6 +18,15 @@ def get_robot_by_uid(db: Session, robot_uid: str) -> Robot | None:
     return db.scalars(select(Robot).where(Robot.robot_uid == robot_uid)).first()
 
 
+def robots_by_ids(db: Session, robot_ids: list[int]) -> dict[int, Robot]:
+    if not robot_ids:
+        return {}
+    rows = list(
+        db.scalars(select(Robot).where(Robot.id.in_(robot_ids))).all()
+    )
+    return {row.id: row for row in rows}
+
+
 def robot_uid_exists(db: Session, robot_uid: str) -> bool:
     return db.scalar(select(func.count(Robot.id)).where(Robot.robot_uid == robot_uid)) > 0
 
