@@ -16,6 +16,8 @@ Alembic migration**. It reuses the existing SQLite schema from M01 and M02.
 Current Alembic head (after M04) is:
 
 - `c4d9a7e1f2b3` – M04 soil monitoring (`down_revision b8e4f1c2a9d7`).
+- `d5e1b8f3a2c4` – M05 environmental monitoring (`down_revision c4d9a7e1f2b3`);
+  current head. M03 itself still adds no table.
 - `b8e4f1c2a9d7` – M02 robot and device management (`down_revision
   ef0620edcd78`).
 
@@ -71,7 +73,7 @@ existing M01/M02 constraints:
 - No destructive migration, table drop or data deletion was run.
 - The fresh-database migration test `test_m03_keeps_dashboard_stateless_and_schema_evolves_through_m04`
   runs `alembic upgrade head`, confirms the head revision is
-  `c4d9a7e1f2b3`, confirms no dashboard table exists, confirms only the four
+  `d5e1b8f3a2c4`, confirms no dashboard table exists, confirms only the four
   M04 soil tables were added and confirms the 19 permissions / 30
   role-permission mappings stay unchanged.
 - Existing backup/restore and migration compatibility tests from M01/M02

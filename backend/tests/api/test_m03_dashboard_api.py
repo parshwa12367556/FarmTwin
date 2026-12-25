@@ -75,7 +75,8 @@ def test_empty_dashboard_reports_zero_and_unavailable_sources(client, seed_users
     assert sources["M01"]["status"] == "available"
     assert sources["M02"]["status"] == "available"
     assert sources["M04"]["status"] == "available"
-    for module in ("M05", "M07", "M08", "M09", "M10", "M13", "M17"):
+    assert sources["M05"]["status"] == "available"
+    for module in ("M07", "M08", "M09", "M10", "M13", "M17"):
         assert sources[module]["status"] == "not_integrated"
         assert sources[module]["reason"]
     assert sources["farm_registry"]["status"] == "not_integrated"
@@ -267,8 +268,17 @@ def test_unimplemented_overviews_are_explicit_and_never_fabricated(
     assert soil_body["latest_readings"] == []
     assert soil_body["total"] == 0
 
+    environment = client.get(
+        "/api/v1/dashboard/environment-overview", headers=viewer
+    )
+    assert environment.status_code == 200, environment.text
+    environment_body = environment.json()
+    assert environment_body["integration"]["module"] == "M05"
+    assert environment_body["integration"]["status"] == "available"
+    assert environment_body["latest_readings"] == []
+    assert environment_body["total"] == 0
+
     expectations = {
-        "environment-overview": ("integration", "M05"),
         "irrigation-overview": ("integration", "M08"),
         "water-overview": ("integration", "M09"),
         "power-overview": ("integration", "M10"),

@@ -60,6 +60,10 @@ SECURITY_EVENT_TYPES = {
     "soil_calibration_configured",
     "soil_device_thresholds_updated",
     "soil_crop_profile_updated",
+    # M05 Environmental Monitoring
+    "environment_reading_rejected",
+    "environment_telemetry_replayed",
+    "environment_device_thresholds_updated",
 }
 
 

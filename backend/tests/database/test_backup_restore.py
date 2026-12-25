@@ -148,8 +148,8 @@ def test_backup_restore_consistency_and_migration_compatibility(tmp_path):
     assert upgrade.returncode == 0, upgrade.stderr
     current = _run_alembic(restored_url, "current")
     assert current.returncode == 0, current.stderr
-    # Head now includes the M02, M03 and M04 migrations after M01.
-    assert "c4d9a7e1f2b3" in current.stdout
+    # Head now includes the M02, M03, M04 and M05 migrations after M01.
+    assert "d5e1b8f3a2c4" in current.stdout
 
     # The restored database still works for login and queries.
     restored_engine = make_engine(restored_url)

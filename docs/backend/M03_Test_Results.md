@@ -35,12 +35,14 @@ warning).
 
 ## 3. Full backend regression
 
-Latest run after M04 integration (2026-12-25): **126 passed, 0 failed, exit
-code 0** (M01 + M02 + M03 + M04). The only warning is the existing
-Starlette/httpx deprecation warning; no existing test was modified or
-weakened. M03 baseline was 79 passed (M01+M02); M03 adds 20 tests, M04 adds 23
-tests and 4 shared security tests were added for proxy-header trust, CSP/HSTS
-and chunked body limits.
+Latest run after M05 integration (2026-12-25): **148 passed, 0 failed, exit
+code 0** (M01 + M02 + M03 + M04 + M05). The only warning is the existing
+Starlette/httpx deprecation warning; no existing test was excluded. M03
+baseline was 79 passed (M01+M02); M03 adds 20 tests, M04 adds 23 tests, M05
+adds 22 tests and 4 shared security tests cover proxy-header trust, CSP/HSTS
+and chunked body limits. M03 environment-overview and summary tests now
+expect `M05` status `available`, and the M03/M04 migration tests expect head
+`d5e1b8f3a2c4`.
 
 M03 soil-overview integration is tested in:
 
@@ -121,7 +123,8 @@ pending items:
   not done.
 - Farm/farmer registry is not part of the completed baseline, so farm data
   returns `not_integrated` and `null`/empty values.
-- M05, M07, M08, M09, M10, M13, M17 data sources return
-  `not_integrated`. Soil data is available from M04 (`available`).
+- M07, M08, M09, M10, M13, M17 data sources return
+  `not_integrated`. Soil data is available from M04 and environmental data
+  from M05 (`available`).
 - WebSocket live updates (FR-M03-04, SEC-333) belong to M12/DEC-006.
 - Frontend dashboard pages (FR-M03-03) are not part of this backend task.

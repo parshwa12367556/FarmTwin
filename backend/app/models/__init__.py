@@ -12,6 +12,7 @@ from app.models.password_reset import PasswordResetToken
 from app.models.permission import Permission
 from app.models.robot import Robot, RobotUserAssignment
 from app.models.role import Role, RolePermission, UserRole
+from app.models.environment import EnvironmentReading, EnvironmentThreshold
 from app.models.session import AuthSession
 from app.models.soil import (
     CropSoilProfile,
@@ -28,6 +29,8 @@ __all__ = [
     "Device",
     "DeviceCredential",
     "DeviceHeartbeatHistory",
+    "EnvironmentReading",
+    "EnvironmentThreshold",
     "MfaCredential",
     "PasswordHistory",
     "PasswordResetToken",

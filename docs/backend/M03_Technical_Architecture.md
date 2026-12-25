@@ -152,7 +152,7 @@ fail when an optional source is unavailable.
 | M02 Robot and Device Management | Robots, devices, assignments, associations, heartbeat, credentials, audit events | Summary counts, robot overview, device overview, activity source | Integrated |
 | Farm / farmer registry | Farms, Utara/land record number, boundary, area, GPS | Farm overview list, summary farm count and area | Not implemented in baseline (`not_integrated`) |
 | M04 Soil Monitoring | Soil moisture and pH readings | `/soil-overview`, summary `M04` data source freshness | Integrated |
-| M05 Environmental Monitoring | Temperature, humidity, rainfall | `/environment-overview` | `not_integrated` |
+| M05 Environmental Monitoring | Temperature, humidity, rain status | `/environment-overview`, summary `M05` data source freshness | Integrated |
 | M06 Robot Movement and Control | Command state | Not in M03 brief; no command endpoint | Pending |
 | M07 GPS Tracking and Mapping | Farm/robot coordinates and boundary | `/location-overview` | `not_integrated` |
 | M08 Smart Irrigation | Pump and irrigation activity | `/irrigation-overview` | `not_integrated` |

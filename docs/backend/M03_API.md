@@ -36,7 +36,7 @@
 | GET | `/dashboard/robot-overview` | Accessible robots with device and communication state | `limit`, `offset`, `status`, `operational_status`, `search` |
 | GET | `/dashboard/device-overview` | Accessible devices with connectivity state | `limit`, `offset`, `status`, `device_type`, `online`, `search` |
 | GET | `/dashboard/soil-overview` | Latest M04 soil readings per accessible device | — |
-| GET | `/dashboard/environment-overview` | M05 environment integration status | — |
+| GET | `/dashboard/environment-overview` | Latest M05 environmental readings per accessible device | — |
 | GET | `/dashboard/irrigation-overview` | M08 irrigation integration status | — |
 | GET | `/dashboard/water-overview` | M09 water integration status | — |
 | GET | `/dashboard/power-overview` | M10 power integration status | — |
@@ -167,14 +167,37 @@ Freshness uses `FT_SOIL_STALE_TIMEOUT_SECONDS` (default 30). A device with
 no accepted reading returns `no_data` and null values. An inactive device
 returns `disabled`. No value is fabricated.
 
-### 7.2 Overviews not integrated yet
+### 7.2 Environment overview (M05 integrated)
+
+`GET /api/v1/dashboard/environment-overview` returns `integration` with
+`module: "M05"` and `status: "available"`, plus one item per accessible
+device (all devices for administrator, active devices on assigned robots for
+other roles; same scope rule as device overview).
+
+- `integration.last_updated`: newest accepted M05 reading `received_at` in
+  scope, or `null` when no data exists.
+- `latest_readings`: list of `EnvironmentLatestReading` items.
+- `total`: number of items in this response (no pagination on this route).
+
+Each item contains: `device_id`, `device_name`, `associated_robot_uid`,
+`temperature_c` (°C), `humidity_percent` (%), `rain_status`
+(`dry`/`rain`), `rainfall_mm` (always `null`; no approved amount sensor),
+`recorded_at`, `received_at`, `source` (`measured`/`simulated`),
+`schema_version`, `stale`, `freshness_status` (`fresh`, `stale`, `no_data`,
+`disabled`) and `sensor_available`. Missing data is `null`, never invented.
+Freshness uses `FT_ENVIRONMENT_STALE_TIMEOUT_SECONDS` (default 30).
+
+`GET /api/v1/dashboard/summary` lists `M05` in `data_sources` with
+`status: "available"` and the newest in-scope M05 `received_at` as
+`last_updated`.
+
+### 7.3 Overviews not integrated yet
 
 The following return `integration` with `status: "not_integrated"` and the
 owning module ID until that module exists:
 
 | Path | Module | Available fields (currently null/empty) |
 |---|---|---|
-| `/environment-overview` | M05 | `latest_readings` (`[]`), `total: null` |
 | `/irrigation-overview` | M08 | `irrigation_system_status`, `pump_status`, `recent_activities` (`[]`), `latest_activity_at` |
 | `/water-overview` | M09 | `tank_level_percent`, `water_available_liters`, `flow_rate_liters_per_minute`, `consumption_summary`, `last_updated` |
 | `/power-overview` | M10 | `battery_percentage`, `battery_voltage`, `solar_charging_status`, `power_system_health`, `last_updated` |

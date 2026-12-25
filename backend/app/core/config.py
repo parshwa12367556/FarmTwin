@@ -64,6 +64,18 @@ class Settings(BaseSettings):
         default=4096, ge=256, le=65536
     )
 
+    # M05 Environmental Monitoring
+    environment_stale_timeout_seconds: int = Field(default=30, ge=1, le=86400)
+    environment_ingest_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    environment_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    environment_telemetry_max_request_body_bytes: int = Field(
+        default=4096, ge=256, le=65536
+    )
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

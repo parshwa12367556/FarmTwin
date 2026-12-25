@@ -207,15 +207,26 @@ class SoilOverviewResponse(BaseModel):
     total: int | None
 
 
+EnvironmentFreshness = Literal["fresh", "stale", "no_data", "disabled"]
+
+
 class EnvironmentLatestReading(BaseModel):
+    """Latest M05 environmental reading for one accessible device.
+
+    ``rainfall_mm`` is reserved for a future approved rainfall gauge; the
+    current rain sensor reports state only, so the field stays null.
+    """
+
     device_id: str
     temperature_c: float | None
     humidity_percent: float | None
-    rainfall_mm: float | None
+    rainfall_mm: float | None = None
     rain_status: str | None
-    recorded_at: datetime
+    recorded_at: UtcDatetime | None
     source: ReadingSource | None
     sensor_available: bool | None
+    stale: bool = False
+    freshness_status: EnvironmentFreshness = "no_data"
 
 
 class EnvironmentOverviewResponse(BaseModel):

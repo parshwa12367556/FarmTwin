@@ -30,6 +30,10 @@ In scope:
 - Note (2026-12-25): M04 soil monitoring was implemented separately and
   replaces the soil `not_integrated` contract with live latest readings
   (section 4, row E, and `M03_API.md` section 7.1).
+- Note (2026-12-25): M05 environmental monitoring was implemented separately
+  and replaces the environment `not_integrated` contract with live latest
+  readings, freshness and sensor availability (section 4, row F, and
+  `M03_API.md` section 7.1).
 - Current user profile summary and farm overview contract.
 - Robot overview with assigned farm placeholder, operational status,
   associated devices and last communication time.
@@ -84,7 +88,7 @@ are frontend/M12 work and are not part of this backend module.
 | C. Robot Overview | `GET /robot-overview`: identifier, name, model, registration status, operational status, associated devices, derived online state, last communication time, assigned farm placeholder. |
 | D. Device Connectivity Overview | `GET /device-overview`: identifier, associated robot, online state from heartbeat timeout, last heartbeat time, firmware version, registration status, communication health (`online`, `stale`, `no_heartbeat`, `disabled`). Never marks a device online without a recent accepted heartbeat. |
 | E. Soil Monitoring Summary | `GET /soil-overview`: M04 status `available`; latest reading per accessible device with raw and calibrated values, calibration date, source and freshness (`fresh`/`stale`/`no_data`/`disabled`). Missing data is `null`, never invented. |
-| F. Environmental Monitoring Summary | `GET /environment-overview`: M05 status `not_integrated`, empty readings, `total: null`. |
+| F. Environmental Monitoring Summary | `GET /environment-overview`: M05 status `available`; latest temperature, humidity, rain state, timestamps, source, freshness (`fresh`/`stale`/`no_data`/`disabled`) and sensor availability per accessible device. Missing data is `null`, never invented. `rainfall_mm` is always `null` (no approved amount sensor). |
 | G. Irrigation Overview | `GET /irrigation-overview`: M08 status `not_integrated`, null status fields, empty activity list. |
 | H. Water Tank and Flow Overview | `GET /water-overview`: M09 status `not_integrated`, null level/flow/consumption. |
 | I. Battery and Solar Overview | `GET /power-overview`: M10 status `not_integrated`, null battery/solar/health fields. |
@@ -107,9 +111,9 @@ are frontend/M12 work and are not part of this backend module.
 
 - No farm/farmer registry exists in M01/M02. Farm names, Utara/land record
   number, farm GPS, boundary, area and registration status cannot be returned.
-- Soil data is available from M04. Environment, irrigation, water, power,
-  location, alert and fault data are unavailable until M05, M07, M08, M09,
-  M10, M13 and M17 exist.
+- Soil data is available from M04 and environmental data is available from
+  M05. Irrigation, water, power, location, alert and fault data are
+  unavailable until M07, M08, M09, M10, M13 and M17 exist.
 - Live WebSocket updates belong to M12.
 - M03 does not write audit events because every route is read-only.
 - SEC-001..SEC-300 mapping remains blocked by BLK-01.

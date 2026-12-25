@@ -95,19 +95,20 @@ def test_m03_keeps_dashboard_stateless_and_schema_evolves_through_m04(tmp_path):
             "robot_device_associations",
             "device_heartbeat_history",
         } <= tables
-        # M03 added no tables. The current head is the M04 migration, which
-        # adds only soil tables; M01/M02 tables and permission seeds stay
-        # unchanged.
+        # M03 added no tables. The current head includes M04 soil tables
+        # and M05 environment tables; M01/M02 tables and seeds stay unchanged.
         assert {
             "soil_readings",
             "soil_calibrations",
             "soil_thresholds",
             "soil_crop_profiles",
+            "environment_readings",
+            "environment_thresholds",
         } <= tables
         version = connection.execute(
             "select version_num from alembic_version"
         ).fetchone()[0]
-        assert version == "c4d9a7e1f2b3"
+        assert version == "d5e1b8f3a2c4"
         assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
         assert (
             connection.execute("select count(*) from role_permissions").fetchone()[0]

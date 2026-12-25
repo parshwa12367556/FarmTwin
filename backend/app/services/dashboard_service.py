@@ -25,7 +25,13 @@ from app.models.robot import (
 )
 from app.models.user import User
 from app.permissions.dependencies import AuthContext
-from app.repositories import audit_repo, dashboard_repo, robot_repo, soil_repo
+from app.repositories import (
+    audit_repo,
+    dashboard_repo,
+    environment_repo,
+    robot_repo,
+    soil_repo,
+)
 from app.schemas.dashboard import (
     ActivityItem,
     AlertsOverviewResponse,
@@ -35,6 +41,7 @@ from app.schemas.dashboard import (
     DashboardSummaryResponse,
     DeviceOverviewItem,
     DeviceOverviewResponse,
+    EnvironmentLatestReading,
     EnvironmentOverviewResponse,
     FarmOverviewResponse,
     FarmerProfileSummary,
@@ -50,7 +57,7 @@ from app.schemas.dashboard import (
     SummaryCounts,
     WaterOverviewResponse,
 )
-from app.services import robot_service, soil_service
+from app.services import environment_service, robot_service, soil_service
 
 # ---------------------------------------------------------------------------
 # Module availability descriptors
@@ -63,12 +70,6 @@ FARM_REGISTRY = ModuleAvailability(
     reason="No farm or farmer registry exists in the implemented M01/M02 baseline.",
 )
 
-ENVIRONMENT_MODULE = ModuleAvailability(
-    module="M05",
-    name="Environmental monitoring",
-    status="not_integrated",
-    reason="M05 environmental monitoring is not implemented yet.",
-)
 IRRIGATION_MODULE = ModuleAvailability(
     module="M08",
     name="Smart irrigation management",
@@ -235,6 +236,15 @@ def _source_m04(last_updated: datetime | None) -> ModuleAvailability:
     )
 
 
+def _source_m05(last_updated: datetime | None) -> ModuleAvailability:
+    return ModuleAvailability(
+        module="M05",
+        name="Environmental monitoring",
+        status="available",
+        last_updated=_utc(last_updated),
+    )
+
+
 def _safe_metadata(event: AuthAuditEvent) -> dict:
     if not event.metadata_json:
         return {}
@@ -313,12 +323,15 @@ def get_summary(db: Session, *, ctx: AuthContext) -> DashboardSummaryResponse:
         default=None,
     )
     soil_last = soil_repo.latest_received_at(db, allowed_robot_ids=allowed)
+    environment_last = environment_repo.latest_received_at(
+        db, allowed_robot_ids=allowed
+    )
     data_sources = [
         _source_m01(actor),
         _source_m02(m02_last),
         FARM_REGISTRY,
         _source_m04(soil_last),
-        ENVIRONMENT_MODULE,
+        _source_m05(environment_last),
         LOCATION_MODULE,
         IRRIGATION_MODULE,
         WATER_MODULE,
@@ -574,11 +587,51 @@ def get_soil_overview(db: Session, *, ctx: AuthContext) -> SoilOverviewResponse:
 def get_environment_overview(
     db: Session, *, ctx: AuthContext
 ) -> EnvironmentOverviewResponse:
+    now = utcnow()
+    allowed, _scope_label = _scope(db, ctx.user)
+    rows = environment_service.latest_environment_rows_for_scope(
+        db, allowed_robot_ids=allowed, now=now
+    )
+    items = []
+    last_updated = None
+    for device, reading, freshness, _age in rows:
+        if reading is not None:
+            received = _utc(reading.received_at)
+            if received is not None and (
+                last_updated is None or received > last_updated
+            ):
+                last_updated = received
+        temperature = reading.temperature_c if reading is not None else None
+        humidity = (
+            reading.humidity_percent if reading is not None else None
+        )
+        rain = reading.rain_status if reading is not None else None
+        items.append(
+            EnvironmentLatestReading(
+                device_id=device.device_id,
+                temperature_c=temperature,
+                humidity_percent=humidity,
+                rainfall_mm=None,
+                rain_status=rain,
+                recorded_at=reading.recorded_at if reading is not None else None,
+                source=reading.source if reading is not None else None,
+                sensor_available=(
+                    reading is not None
+                    and (
+                        temperature is not None
+                        or humidity is not None
+                        or rain is not None
+                    )
+                ),
+                stale=freshness == "stale",
+                freshness_status=freshness,
+            )
+        )
     return EnvironmentOverviewResponse(
-        generated_at=utcnow(),
-        integration=ENVIRONMENT_MODULE,
-        latest_readings=[],
-        total=None,
+        generated_at=now,
+        integration=_source_m05(last_updated),
+        latest_readings=items,
+        total=len(items),
     )
 
 

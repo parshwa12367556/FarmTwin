@@ -46,6 +46,8 @@ device_auth_rate_limiter = SlidingWindowRateLimiter()
 dashboard_rate_limiter = SlidingWindowRateLimiter()
 soil_ingest_rate_limiter = SlidingWindowRateLimiter()
 soil_read_rate_limiter = SlidingWindowRateLimiter()
+environment_ingest_rate_limiter = SlidingWindowRateLimiter()
+environment_read_rate_limiter = SlidingWindowRateLimiter()
 
 
 def enforce_login_rate_limit(client_ip: str | None) -> None:
@@ -94,3 +96,21 @@ def enforce_soil_read_rate_limit(user_id: int) -> None:
     settings = get_settings()
     key = f"soil-read:{user_id}"
     soil_read_rate_limiter.check(key, settings.soil_rate_limit_per_minute, 60)
+
+
+def enforce_environment_ingest_rate_limit(
+    device_id: str, client_ip: str | None
+) -> None:
+    settings = get_settings()
+    key = f"environment-ingest:{device_id}:{client_ip or 'unknown'}"
+    environment_ingest_rate_limiter.check(
+        key, settings.environment_ingest_rate_limit_per_minute, 60
+    )
+
+
+def enforce_environment_read_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"environment-read:{user_id}"
+    environment_read_rate_limiter.check(
+        key, settings.environment_rate_limit_per_minute, 60
+    )
