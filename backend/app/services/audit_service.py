@@ -84,6 +84,16 @@ SECURITY_EVENT_TYPES = {
     "movement_event_replayed",
     "movement_obstacle_stop",
     "movement_obstacle_cleared",
+    # M07 GPS Tracking and Farm Mapping
+    "farm_boundary_created",
+    "farm_boundary_updated",
+    "farm_boundary_verified",
+    "farm_zone_created",
+    "farm_zone_updated",
+    "farm_zone_deactivated",
+    "robot_location_ingested",
+    "robot_location_replayed",
+    "sensor_position_upserted",
 }
 
 

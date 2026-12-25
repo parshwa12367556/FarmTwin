@@ -285,12 +285,19 @@ class RobotLocationItem(BaseModel):
 class LocationOverviewResponse(BaseModel):
     generated_at: datetime
     integration: ModuleAvailability
-    farm_latitude: float | None
-    farm_longitude: float | None
-    farm_boundary_available: bool | None
-    robot_locations: list[RobotLocationItem]
-    last_location_update: datetime | None
-    location_available: bool
+    farm_latitude: float | None = None
+    farm_longitude: float | None = None
+    farm_boundary_available: bool | None = None
+    farm_boundary_id: int | None = None
+    farm_area_sqm: float | None = None
+    farm_area_acres: float | None = None
+    zone_count: int = 0
+    sensor_count: int = 0
+    robot_locations: list[RobotLocationItem] = []
+    latest_robot_location: RobotLocationItem | None = None
+    last_location_update: datetime | None = None
+    location_available: bool = False
+    freshness: str | None = None
 
 
 class AlertItem(BaseModel):

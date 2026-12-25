@@ -123,5 +123,3 @@ class SensorPosition(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="draft")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     verified_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-PYEOF
-echo done

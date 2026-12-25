@@ -76,7 +76,7 @@ def test_empty_dashboard_reports_zero_and_unavailable_sources(client, seed_users
     assert sources["M02"]["status"] == "available"
     assert sources["M04"]["status"] == "available"
     assert sources["M05"]["status"] == "available"
-    for module in ("M07", "M08", "M09", "M10", "M13", "M17"):
+    for module in ("M08", "M09", "M10", "M13", "M17"):
         assert sources[module]["status"] == "not_integrated"
         assert sources[module]["reason"]
     assert sources["farm_registry"]["status"] == "not_integrated"
@@ -282,7 +282,6 @@ def test_unimplemented_overviews_are_explicit_and_never_fabricated(
         "irrigation-overview": ("integration", "M08"),
         "water-overview": ("integration", "M09"),
         "power-overview": ("integration", "M10"),
-        "location-overview": ("integration", "M07"),
     }
     for path, (key, module) in expectations.items():
         response = client.get(f"/api/v1/dashboard/{path}", headers=viewer)
