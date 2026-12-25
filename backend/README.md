@@ -5,8 +5,9 @@ FastAPI backend for FarmTwin. Implemented modules:
 - M01 Authentication and User Management under `app/modules/m01_auth/`.
 - M02 Robot and Device Management under `app/modules/m02_devices/`.
 - M03 Main Dashboard under `app/modules/m03_dashboard/`.
+- M04 Soil Monitoring under `app/modules/m04_soil/`.
 
-Other modules (M04..M22) are not implemented.
+Other modules (M05..M22) are not implemented.
 
 ## Setup
 
@@ -31,6 +32,11 @@ python -m uvicorn app.main:app --port 8000
   `FT_DEVICE_AUTH_RATE_LIMIT_PER_MINUTE`,
   `FT_HEARTBEAT_MAX_REQUEST_BODY_BYTES` and `FT_DEVICE_CONFIG_MAX_BYTES`.
 - M03 adds `FT_DASHBOARD_RATE_LIMIT_PER_MINUTE` (default 120, per user).
+- M04 adds soil settings in `.env.example`:
+  `FT_SOIL_STALE_TIMEOUT_SECONDS` (default 30),
+  `FT_SOIL_INGEST_RATE_LIMIT_PER_MINUTE` (default 120, per device + IP),
+  `FT_SOIL_RATE_LIMIT_PER_MINUTE` (default 120, per user) and
+  `FT_SOIL_TELEMETRY_MAX_REQUEST_BODY_BYTES` (default 4096).
 
 ## M02 overview
 
@@ -55,12 +61,31 @@ python -m uvicorn app.main:app --port 8000
   `alerts-overview` and `recent-activities`.
 - Every route needs the M01 permission `dashboard:view` and a valid bearer
   token. Non-admin users see only assigned robots and their active devices.
-- M03 adds no tables and no migration. Current Alembic head is `b8e4f1c2a9d7`.
-- Farm registry and modules M04/M05/M07/M08/M09/M10/M13/M17 are not
+- M03 adds no tables and no migration; soil-overview reads M04 data.
+- Farm registry and modules M05/M07/M08/M09/M10/M13/M17 are not
   implemented yet; their overview endpoints return status `not_integrated`
   with null or empty data, never fabricated readings.
 - Activity feed uses whitelisted M01/M02 audit events, pagination and safe
   summaries without secrets or raw metadata.
+
+## M04 overview
+
+- Soil APIs under `/api/v1`: device telemetry ingest
+  (`POST /devices/{device_id}/soil-telemetry` with headers `X-Device-Id` and
+  `X-Device-Secret`), latest readings (`GET /soil/latest`), device history
+  (`GET /devices/{device_id}/soil/readings`), calibration
+  (`GET`/`POST /devices/{device_id}/soil/calibration`), device thresholds
+  (`GET`/`PUT /devices/{device_id}/soil/thresholds`) and crop profiles
+  (`GET /soil/crop-profiles`, `PUT /soil/crop-profiles/{crop_code}/thresholds`).
+- Reads need `dashboard:view`; history needs `history:view`; calibration and
+  threshold writes need `settings:manage`, administrator role and
+  `current_password`.
+- Migration: `c4d9a7e1f2b3` adds soil tables and seeds seven crop profiles with
+  no threshold values. Current Alembic head is `c4d9a7e1f2b3`.
+- M04 data appears in M03 `/dashboard/soil-overview` and summary (`M04`
+  `available`). Freshness uses `FT_SOIL_STALE_TIMEOUT_SECONDS`.
+- Before migrating an existing database, follow the M01 backup procedure in
+  `../docs/backend/M01_Backup_Restore_Procedure.md`.
 
 Documentation is in `../docs/backend/`:
 
@@ -73,6 +98,9 @@ Documentation is in `../docs/backend/`:
 - M03: `M03_Module_Specification.md`, `M03_Technical_Architecture.md`,
   `M03_API.md`, `M03_Database_Design.md`, `M03_Security_Controls.md`,
   `M03_Test_Results.md`, `M03_Implementation_Record.md`
+- M04: `M04_Module_Specification.md`, `M04_Technical_Architecture.md`,
+  `M04_API.md`, `M04_Database_Design.md`, `M04_Security_Controls.md`,
+  `M04_Test_Results.md`, `M04_Implementation_Record.md`
 - Scan evidence: `evidence/`
 
 Note: the existing empty `backend/routes/` and `backend/services/` folders

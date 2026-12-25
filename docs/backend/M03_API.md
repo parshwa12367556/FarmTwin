@@ -35,7 +35,7 @@
 | GET | `/dashboard/farm-overview` | Own profile summary and farm registry availability | — |
 | GET | `/dashboard/robot-overview` | Accessible robots with device and communication state | `limit`, `offset`, `status`, `operational_status`, `search` |
 | GET | `/dashboard/device-overview` | Accessible devices with connectivity state | `limit`, `offset`, `status`, `device_type`, `online`, `search` |
-| GET | `/dashboard/soil-overview` | M04 soil integration status | — |
+| GET | `/dashboard/soil-overview` | Latest M04 soil readings per accessible device | — |
 | GET | `/dashboard/environment-overview` | M05 environment integration status | — |
 | GET | `/dashboard/irrigation-overview` | M08 irrigation integration status | — |
 | GET | `/dashboard/water-overview` | M09 water integration status | — |
@@ -142,12 +142,38 @@ unassociated device is still visible to an administrator with
 
 ## 7. Sensor and operational overview contracts
 
-All return `integration` with `status: "not_integrated"` and the owning module
-ID until that module exists:
+### 7.1 Soil overview (M04 integrated)
+
+`GET /api/v1/dashboard/soil-overview` returns `integration` with
+`module: "M04"` and `status: "available"`, plus one item per accessible
+device (same scope rule as device overview: all devices for administrator,
+active devices on assigned robots for other roles).
+
+- `integration.last_updated`: newest accepted reading time in scope, or `null`.
+- `latest_readings`: list of `SoilLatestReading` items.
+- `total`: number of items in this response (no pagination on this route).
+
+Each item:
+
+- `device_id`
+- `soil_moisture_percent`, `soil_ph`: calibrated value when a calibration
+exists, otherwise the raw value; `null` when no reading exists.
+- `soil_moisture_raw`, `soil_ph_raw`, `soil_moisture_calibrated`,
+  `soil_ph_calibrated`, `calibration_date`
+- `recorded_at`, `source` (`measured`/`simulated`), `sensor_available`
+- `stale`, `freshness_status` (`fresh`, `stale`, `no_data`, `disabled`)
+
+Freshness uses `FT_SOIL_STALE_TIMEOUT_SECONDS` (default 30). A device with
+no accepted reading returns `no_data` and null values. An inactive device
+returns `disabled`. No value is fabricated.
+
+### 7.2 Overviews not integrated yet
+
+The following return `integration` with `status: "not_integrated"` and the
+owning module ID until that module exists:
 
 | Path | Module | Available fields (currently null/empty) |
 |---|---|---|
-| `/soil-overview` | M04 | `latest_readings` (`[]`), `total: null` |
 | `/environment-overview` | M05 | `latest_readings` (`[]`), `total: null` |
 | `/irrigation-overview` | M08 | `irrigation_system_status`, `pump_status`, `recent_activities` (`[]`), `latest_activity_at` |
 | `/water-overview` | M09 | `tank_level_percent`, `water_available_liters`, `flow_rate_liters_per_minute`, `consumption_summary`, `last_updated` |
@@ -196,4 +222,4 @@ associated device. Sorting is newest first (`created_at` desc, then `id` desc).
 
 ## 9. OpenAPI
 
-Mounted tag: `M03 Dashboard`. API version is `0.3.0`.
+Mounted tag: `M03 Dashboard`. API version is `0.4.0` (M04 added).

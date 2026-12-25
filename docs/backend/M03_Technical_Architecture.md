@@ -22,7 +22,7 @@ ID, NFR-MAINT-02).
 | Audit activity query | `app/repositories/audit_repo.py` (`list_activity_events`) |
 | Rate limiting | `app/core/rate_limit.py` (`dashboard_rate_limiter`, `enforce_dashboard_rate_limit`) |
 | Configuration | `app/core/config.py` (`FT_DASHBOARD_RATE_LIMIT_PER_MINUTE`) |
-| App mount | `app/main.py` (router under `/api/v1`, version `0.3.0`) |
+| App mount | `app/main.py` (router under `/api/v1`, version `0.4.0`) |
 | Tests | `tests/api/test_m03_dashboard_api.py`, `tests/api/test_m03_dashboard_performance.py`, `tests/security/test_m03_dashboard_security.py`, `tests/database/test_m03_dashboard_data_integrity.py` |
 
 Rules followed: API calls service only; repository holds SQLAlchemy queries;
@@ -120,10 +120,25 @@ metadata is never returned.
   `robot_uid`/`device_id` references. Passwords, tokens, secrets, IP address,
   user agent and raw metadata are never exposed.
 
-### 4.5 Unavailable modules
+### 4.5 Soil overview (M04 integration)
 
-The service never reads or writes telemetry, alert, GPS, power, water or
-irrigation tables because none exist. Each integration endpoint returns a
+`get_soil_overview` calls `soil_service.latest_soil_rows_for_scope` with the
+same allowed-robot scope as device overview. The service runs one scoped
+device query and one batch query for the latest reading per device; the
+calibration row is loaded with the reading. No per-device query loop is used.
+
+Each item shows the calibrated value in `soil_moisture_percent`/`soil_ph`
+when a calibration exists, otherwise the raw value, and always shows raw and
+calibrated values separately with `calibration_date`. Freshness uses the M04
+timeout `FT_SOIL_STALE_TIMEOUT_SECONDS`: `fresh`, `stale`, `no_data` (no
+accepted reading) or `disabled` (inactive device). `total` is the number of
+returned device items. `integration` is `available` with `module: "M04"` and
+`last_updated` equal to the newest reading `received_at` in scope.
+
+### 4.6 Unavailable modules
+
+The service does not read or write alert, GPS, power, water or irrigation
+tables because none exist. Each integration endpoint returns a
 static `ModuleAvailability` descriptor with status `not_integrated`, a clear
 reason and empty/null data fields. Adding a module later means replacing the
 descriptor and filling the documented contract fields; the dashboard does not
@@ -136,7 +151,7 @@ fail when an optional source is unavailable.
 | M01 Authentication and User Management | Users, roles, permissions, sessions, audit | `dashboard:view` guard, caller profile, actor usernames, activity source | Integrated |
 | M02 Robot and Device Management | Robots, devices, assignments, associations, heartbeat, credentials, audit events | Summary counts, robot overview, device overview, activity source | Integrated |
 | Farm / farmer registry | Farms, Utara/land record number, boundary, area, GPS | Farm overview list, summary farm count and area | Not implemented in baseline (`not_integrated`) |
-| M04 Soil Monitoring | Soil moisture and pH readings | `/soil-overview` | `not_integrated` |
+| M04 Soil Monitoring | Soil moisture and pH readings | `/soil-overview`, summary `M04` data source freshness | Integrated |
 | M05 Environmental Monitoring | Temperature, humidity, rainfall | `/environment-overview` | `not_integrated` |
 | M06 Robot Movement and Control | Command state | Not in M03 brief; no command endpoint | Pending |
 | M07 GPS Tracking and Mapping | Farm/robot coordinates and boundary | `/location-overview` | `not_integrated` |

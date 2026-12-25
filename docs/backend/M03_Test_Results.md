@@ -35,10 +35,18 @@ warning).
 
 ## 3. Full backend regression
 
-**99 passed, 0 failed, exit code 0** (M01 + M02 + M03). The only warning is
-the existing Starlette/httpx deprecation warning; no existing test was
-modified or weakened. Prior baseline was 79 passed (M01+M02); M03 adds 20
-tests.
+Latest run after M04 integration (2026-12-25): **117 passed, 0 failed, exit
+code 0** (M01 + M02 + M03 + M04). The only warning is the existing
+Starlette/httpx deprecation warning; no existing test was modified or
+weakened. M03 baseline was 79 passed (M01+M02); M03 adds 20 tests and M04
+adds 18 tests.
+
+M03 soil-overview integration is tested in:
+
+- `tests/api/test_m04_soil_api.py::test_latest_calibration_and_stale_marking`
+  (real M04 readings, calibration, freshness, scoping and summary source),
+- `tests/api/test_m03_dashboard_api.py::test_unimplemented_overviews_are_explicit_and_never_fabricated`
+  (M04 status `available` with an empty dataset).
 
 ## 4. Functional coverage matrix
 
@@ -48,7 +56,7 @@ tests.
 | Farm overview with ownership restriction | Pass | `test_farm_overview_returns_own_profile_and_unavailable_registry`, `test_non_admin_sees_only_assigned_robots_and_devices` |
 | Robot overview integration with M02 | Pass | `test_summary_robot_and_device_overview_from_m02`, `test_device_overview_filters_and_pagination` |
 | Device overview / no false online | Pass | `test_summary_robot_and_device_overview_from_m02`, `test_missing_data_and_offline_states_are_reported_honestly` |
-| Sensor / operational contracts | Pass | `test_unimplemented_overviews_are_explicit_and_never_fabricated` |
+| Sensor / operational contracts | Pass | `test_unimplemented_overviews_are_explicit_and_never_fabricated`; soil-overview data in `tests/api/test_m04_soil_api.py::test_latest_calibration_and_stale_marking` |
 | Alerts overview | Pass | `test_unimplemented_overviews_are_explicit_and_never_fabricated` |
 | Recent activities | Pass | `test_recent_activities_safe_summary_filters_and_pagination`, `test_activity_feed_is_scoped_and_does_not_leak_secrets` |
 | Farmer isolation / no cross-farmer leakage | Pass | `test_non_admin_sees_only_assigned_robots_and_devices`, `test_activity_feed_is_scoped_and_does_not_leak_secrets` |
@@ -112,7 +120,7 @@ pending items:
   not done.
 - Farm/farmer registry is not part of the completed baseline, so farm data
   returns `not_integrated` and `null`/empty values.
-- M04, M05, M07, M08, M09, M10, M13, M17 data sources return
-  `not_integrated`.
+- M05, M07, M08, M09, M10, M13, M17 data sources return
+  `not_integrated`. Soil data is available from M04 (`available`).
 - WebSocket live updates (FR-M03-04, SEC-333) belong to M12/DEC-006.
 - Frontend dashboard pages (FR-M03-03) are not part of this backend task.

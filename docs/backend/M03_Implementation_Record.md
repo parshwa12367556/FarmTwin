@@ -56,7 +56,7 @@ working changes were preserved.
 
 | File | Change |
 |---|---|
-| `backend/app/main.py` | Mount M03 router under `/api/v1`; OpenAPI version `0.3.0`; description updated |
+| `backend/app/main.py` | Mount M03 router under `/api/v1`; OpenAPI version `0.4.0` (raised by M04); description updated |
 | `backend/app/core/config.py` | Add `dashboard_rate_limit_per_minute` (`FT_DASHBOARD_RATE_LIMIT_PER_MINUTE`, default 120) |
 | `backend/app/core/rate_limit.py` | Add `dashboard_rate_limiter` and `enforce_dashboard_rate_limit` |
 | `backend/app/repositories/audit_repo.py` | Add `list_activity_events` with whitelist and object-scope filtering |
@@ -93,9 +93,11 @@ and recent activities (limit 1–100, default 20). Filters are listed in
 ## 4. Database changes and migrations
 
 **None.** No table, column, index, constraint or Alembic revision was added.
-Alembic head remains `b8e4f1c2a9d7` (M02). M03 reads existing M01/M02 tables
-with SQLAlchemy parameterized queries. No destructive migration or data
-deletion was run. M03 itself stores no dashboard-specific data.
+Alembic head after M04 is `c4d9a7e1f2b3` (M04 soil monitoring, which
+revises `b8e4f1c2a9d7` from M02). M03 itself adds no migration and reads the
+existing M01/M02 tables plus M04 soil tables with SQLAlchemy parameterized
+queries. No destructive migration or data deletion was run. M03 itself stores
+no dashboard-specific data.
 
 ## 5. Module integration details
 
@@ -104,7 +106,8 @@ deletion was run. M03 itself stores no dashboard-specific data.
 | M01 | Authentication, `dashboard:view` permission guard, caller profile, actor username lookup for activities, existing rate-limit pattern and error handlers |
 | M02 | Robots, devices, robot-user assignments, active associations, heartbeat last-seen state, firmware version, operational status, audit event source |
 | Farm registry | No farm table/module exists in the completed baseline; response is `not_integrated` with own M01 profile only, empty farm list and `total: null` |
-| M04, M05, M07, M08, M09, M10, M13, M17 | Explicit `not_integrated` integration descriptors with empty/null fields; no fabricated readings or alerts |
+| M04 | Soil readings and calibrations for `/soil-overview`, `integration.status: available`, `last_updated` in summary data source (integrated 2026-12-25) |
+| M05, M07, M08, M09, M10, M13, M17 | Explicit `not_integrated` integration descriptors with empty/null fields; no fabricated readings or alerts |
 | M12 | No MQTT broker, ACL, TLS or WebSocket implementation in M03 |
 | M06, M11, M14, M15, M16, M18..M22 | Not started; no endpoints or tables added |
 
@@ -137,7 +140,7 @@ blocked by BLK-01 and is not marked as verified.
 | Suite | Result |
 |---|---|
 | M03 focused tests (4 files) | **20 passed, 0 failed** |
-| Full backend regression (M01 + M02 + M03) | **99 passed, 0 failed, exit 0** |
+| Full backend regression (M01 + M02 + M03) | **99 passed, 0 failed, exit 0** at M03 completion; **117 passed** after M04 integration (2026-12-25) |
 | M03 integration/permission/security tests | Passed (401, 403, scoping, secret checks, 429) |
 | M03 data integrity tests | Passed (missing data, duplicates, large history, schema unchanged) |
 | M03 performance tests | Passed (constant SELECT count as rows grew, pagination caps, 12 concurrent reads consistent) |
@@ -163,9 +166,9 @@ Evidence is in `docs/backend/evidence/*_m03*.json`.
 2. **No farm/farmer registry:** farm names, Utara/land record number, farm
    GPS/boundary, area and registration status are unavailable. M03 returns
    `not_integrated` and null/empty values instead of guesses.
-3. **Sensor/operation modules pending:** soil (M04), environment (M05),
-   location (M07), irrigation (M08), water (M09), power (M10), alerts (M13)
-   and faults (M17) return `not_integrated`.
+3. **Sensor/operation modules pending:** soil (M04) is integrated; environment
+   (M05), location (M07), irrigation (M08), water (M09), power (M10), alerts
+   (M13) and faults (M17) return `not_integrated`.
 4. **WebSocket live updates** (FR-M03-04, SEC-333) are not implemented; M12
    and DEC-006 remain pending.
 5. **Frontend layout** (FR-M03-03) is not part of this backend task.
@@ -183,11 +186,27 @@ Evidence is in `docs/backend/evidence/*_m03*.json`.
 **M03 Main Dashboard backend: VERIFIED PASS for implemented M03 scope.**
 
 - M03 tests: 20 passed.
-- Full regression: 99 passed.
+- Full regression: 117 passed after M04 integration (99 at M03 completion).
 - Security scans: Bandit 0, pip-audit 0, Gitleaks 0 worktree/history.
-- Database migration: none; head `b8e4f1c2a9d7` unchanged.
+- Database migration: none in M03; current head `c4d9a7e1f2b3` (M04).
 - No unresolved critical or high-severity M03 issue identified.
-- M04 and later modules were not started. No frontend code was changed. No
-  commit or push was performed as part of this task.
+- M04 soil monitoring was added later and integrates into
+  `/dashboard/soil-overview` and the `M04` summary data source.
+- No frontend code was changed. No commit or push was performed as part of
+  this update.
 
-Stop point reached: do not begin M04.
+Stop point at M03 completion: do not begin M04. (M04 was started later by
+separate task.)
+
+## 11. Post-completion update: M04 soil integration (2026-12-25)
+
+- `/dashboard/soil-overview` now returns M04 latest readings per accessible
+device with raw and calibrated values, calibration date, source and
+freshness. `integration.status` is `available` with `module: "M04"`.
+- `GET /dashboard/summary` lists the `M04` data source as `available` with
+`last_updated` from the newest accessible reading.
+- Non-admin scope stays the same: active devices on assigned robots only.
+- M04 tests: 18 passed (5 API, 3 performance, 5 security, 5 data integrity).
+- Full regression after M04: 117 passed, 0 failed.
+- M04 documentation set is in `docs/backend/M04_*.md` and the M04 scan
+evidence is in `docs/backend/evidence/*_m04*.json`.
