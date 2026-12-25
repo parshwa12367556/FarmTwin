@@ -39,7 +39,7 @@ M01/M02/M03 code and documentation, including:
 | Schemas | `backend/app/schemas/soil.py` |
 | Service | `backend/app/services/soil_service.py` |
 | Repository | `backend/app/repositories/soil_repo.py` |
-| Tests | `backend/tests/api/test_m04_soil_api.py`, `backend/tests/api/test_m04_soil_performance.py`, `backend/tests/security/test_m04_soil_security.py`, `backend/tests/database/test_m04_soil_data_integrity.py` |
+| Tests | `backend/tests/api/test_m04_soil_api.py`, `backend/tests/api/test_m04_soil_performance.py`, `backend/tests/security/test_m04_soil_security.py`, `backend/tests/database/test_m04_soil_data_integrity.py`, `backend/tests/unit/test_m04_soil_unit.py` |
 | Documentation | `docs/backend/M04_Module_Specification.md`, `M04_Technical_Architecture.md`, `M04_API.md`, `M04_Database_Design.md`, `M04_Security_Controls.md`, `M04_Test_Results.md`, `M04_Implementation_Record.md` |
 | Evidence | `docs/backend/evidence/bandit_m04_report.json`, `pip_audit_m04_report.json`, `gitleaks_m04_report.json`, `gitleaks_m04_history_report.json` |
 
@@ -132,9 +132,10 @@ Details are in `M04_API.md`.
 
 | Suite | Result |
 |---|---|
-| M04 focused tests (4 files) | **18 passed, 0 failed** |
-| Full backend regression (M01 + M02 + M03 + M04) | **117 passed, 0 failed, exit 0** |
+| M04 focused tests (5 files) | **23 passed, 0 failed** |
+| Full backend regression (M01 + M02 + M03 + M04) | **126 passed, 0 failed, exit 0** |
 | API tests | Passed (ingest, validation, replay, latest, calibration, stale/no_data/disabled, history, thresholds, M03 soil-overview) |
+| Unit tests | Passed (schema validation, crop reference data, repository queries and scope, service freshness and calibration clamping) |
 | Security tests | Passed (401/403, admin re-auth, device auth, secret hiding, object scope, rate limits) |
 | Data integrity tests | Passed (migration upgrade/downgrade, constraints, rollback, concurrent ingest, large history) |
 | Performance tests | Passed (constant query count, pagination caps, concurrent reads) |
@@ -146,10 +147,10 @@ existing test was removed or weakened.
 
 | Tool | Version | Result |
 |---|---|---|
-| Bandit | 1.9.4 | 0 issues (8671 LOC), exit 0 |
-| pip-audit | 2.10.1 | 14 pinned requirements, 0 vulnerabilities, exit 0 |
-| Gitleaks worktree | 8.30.1 | 0 findings (~3.47 MB), exit 0 |
-| Gitleaks git history | 8.30.1 | 0 findings (~2.12 MB, 17 commits), exit 0 |
+| Bandit | 1.9.4 | 0 issues (8763 LOC), exit 0 |
+| pip-audit | 2.10.1 | 38 resolved dependencies (14 pinned direct + transitive), 0 vulnerabilities, exit 0 |
+| Gitleaks worktree | 8.30.1 | 0 findings (~3.86 MB), exit 0 |
+| Gitleaks git history | 8.30.1 | 0 findings (~2.20 MB, 19 commits), exit 0 |
 
 Evidence is in `docs/backend/evidence/*_m04*.json`.
 
@@ -176,8 +177,8 @@ Evidence is in `docs/backend/evidence/*_m04*.json`.
 
 **M04 Soil Monitoring backend: VERIFIED PASS for implemented M04 scope.**
 
-- M04 tests: 18 passed.
-- Full regression: 117 passed.
+- M04 tests: 23 passed.
+- Full regression: 126 passed (includes 4 shared security tests for proxy-header trust, CSP/HSTS and chunked body limits).
 - Security scans: Bandit 0, pip-audit 0, Gitleaks 0 worktree/history.
 - Database migration: `c4d9a7e1f2b3` (tested upgrade, downgrade, re-upgrade).
 - No unresolved critical or high-severity M04 issue identified.

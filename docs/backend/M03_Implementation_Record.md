@@ -140,7 +140,7 @@ blocked by BLK-01 and is not marked as verified.
 | Suite | Result |
 |---|---|
 | M03 focused tests (4 files) | **20 passed, 0 failed** |
-| Full backend regression (M01 + M02 + M03) | **99 passed, 0 failed, exit 0** at M03 completion; **117 passed** after M04 integration (2026-12-25) |
+| Full backend regression (M01 + M02 + M03) | **99 passed, 0 failed, exit 0** at M03 completion; **126 passed** after M04 integration (2026-12-25) |
 | M03 integration/permission/security tests | Passed (401, 403, scoping, secret checks, 429) |
 | M03 data integrity tests | Passed (missing data, duplicates, large history, schema unchanged) |
 | M03 performance tests | Passed (constant SELECT count as rows grew, pagination caps, 12 concurrent reads consistent) |
@@ -186,7 +186,7 @@ Evidence is in `docs/backend/evidence/*_m03*.json`.
 **M03 Main Dashboard backend: VERIFIED PASS for implemented M03 scope.**
 
 - M03 tests: 20 passed.
-- Full regression: 117 passed after M04 integration (99 at M03 completion).
+- Full regression: 126 passed after M04 integration (99 at M03 completion).
 - Security scans: Bandit 0, pip-audit 0, Gitleaks 0 worktree/history.
 - Database migration: none in M03; current head `c4d9a7e1f2b3` (M04).
 - No unresolved critical or high-severity M03 issue identified.
@@ -206,7 +206,7 @@ freshness. `integration.status` is `available` with `module: "M04"`.
 - `GET /dashboard/summary` lists the `M04` data source as `available` with
 `last_updated` from the newest accessible reading.
 - Non-admin scope stays the same: active devices on assigned robots only.
-- M04 tests: 18 passed (5 API, 3 performance, 5 security, 5 data integrity).
-- Full regression after M04: 117 passed, 0 failed.
+- M04 tests: 23 passed (5 API, 3 performance, 5 security, 5 data integrity, 5 unit).
+- Full regression after M04: 126 passed, 0 failed.
 - M04 documentation set is in `docs/backend/M04_*.md` and the M04 scan
 evidence is in `docs/backend/evidence/*_m04*.json`.

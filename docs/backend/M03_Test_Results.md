@@ -35,11 +35,12 @@ warning).
 
 ## 3. Full backend regression
 
-Latest run after M04 integration (2026-12-25): **117 passed, 0 failed, exit
+Latest run after M04 integration (2026-12-25): **126 passed, 0 failed, exit
 code 0** (M01 + M02 + M03 + M04). The only warning is the existing
 Starlette/httpx deprecation warning; no existing test was modified or
-weakened. M03 baseline was 79 passed (M01+M02); M03 adds 20 tests and M04
-adds 18 tests.
+weakened. M03 baseline was 79 passed (M01+M02); M03 adds 20 tests, M04 adds 23
+tests and 4 shared security tests were added for proxy-header trust, CSP/HSTS
+and chunked body limits.
 
 M03 soil-overview integration is tested in:
 

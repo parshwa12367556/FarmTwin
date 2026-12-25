@@ -4,9 +4,9 @@
 |---|---|
 | Document ID | SEC-AUDIT |
 | Title | Security Audit Report |
-| Version | 0.1.0 |
-| Status | Draft – not started |
-| Date | 2026-12-21 |
+| Version | 1.0.0 |
+| Status | Module-level audit complete for M01-M04; project-wide review pending |
+| Date | 2026-12-25 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
 
@@ -14,64 +14,82 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Created empty report template; no audit has been performed |
+| 0.1.0 | 2026-12-21 | Developer | Created empty report template |
+| 1.0.0 | 2026-12-25 | Developer | Added independent verification results for M01-M04 backend and the 300-control register summary. |
 
 ## 1. Current status
 
-**No security audit has been performed. No code exists. This report holds no findings and no results.** It is a template. Sections are filled only after a real audit, with dates, environment, build, commands and evidence paths.
+A module-level security audit and independent verification were completed for
+the implemented backend modules M01 (authentication), M02 (robots/devices),
+M03 (dashboard) and M04 (soil monitoring). The full product is not audited:
+MQTT, ESP32 firmware, frontend, AI, Digital Twin, payments and production
+infrastructure are not implemented or not deployed. No production deployment
+is authorized.
 
-## 2. Audit scope planned
+## 2. Audit scope and environment
 
-| Stage | Gate | Scope | When |
+| Item | Value |
+|---|---|
+| Scope | `backend/` (M01-M04), repository docs, `.env.example`, Git history |
+| Commit inspected | `674dda6` on `main` plus working-tree M04/security changes |
+| Environment | Windows, Git Bash, Python 3.12, temporary SQLite test databases |
+| Tools | Bandit 1.9.4, pip-audit 2.10.1, Gitleaks 8.30.1, pytest 9.0.3 |
+| Checklist | `01_UNIVERSAL_SECURITY_CHECKLIST.md` (300 controls) |
+
+## 3. Results
+
+| Area | Result | Evidence |
+|---|---|---|
+| Focused M04 tests | 23 passed, 0 failed | `backend/tests/api/test_m04_soil_api.py`, `test_m04_soil_performance.py`, `tests/database/test_m04_soil_data_integrity.py`, `tests/security/test_m04_soil_security.py`, `tests/unit/test_m04_soil_unit.py` |
+| M01-M04 full regression | 126 passed, 0 failed, 0 skipped, 0 errors | `python -m pytest --tb=short` from `backend/` |
+| Static analysis (SAST) | 0 issues (8763 LOC) | `docs/backend/evidence/bandit_m04_report.json` |
+| Dependency scan (SCA) | 38 resolved dependencies, 0 vulnerabilities | `docs/backend/evidence/pip_audit_m04_report.json` |
+| Secret scan (worktree) | 0 findings | `docs/backend/evidence/gitleaks_m04_report.json` |
+| Secret scan (Git history) | 0 findings | `docs/backend/evidence/gitleaks_m04_history_report.json` |
+| Manual/independent code review | Complete for M01-M04 | This verification task; findings in `17_VULNERABILITY_REGISTER.md` |
+| DAST | Not run | No authorized dynamic test environment |
+| Project-wide audit | Not complete | M05+ not implemented; hardware/AI/frontend pending |
+
+## 4. Control review summary
+
+The per-control mapping is in `03_SECURITY_CONTROL_REGISTER.csv`. Status
+counts over the 300 baseline controls at 2026-12-25:
+
+| Status | Count |
+|---|---:|
+| VERIFIED PASS | 114 |
+| IMPLEMENTED — NOT VERIFIED | 41 |
+| NOT STARTED | 49 |
+| NOT APPLICABLE | 96 |
+
+FarmTwin-specific controls SEC-301..SEC-363 remain tracked in
+`02_FARMTWIN_SECURITY_REQUIREMENTS.md` and the module security documents. The
+register baseline covers SEC-001..SEC-300 only.
+
+## 5. Findings and fixes
+
+| ID | Title | Severity | Status |
 |---|---|---|---|
-| Module audit | Stage C / G-02..G-07 | Auth boundaries, API validation, DB access, MQTT ACL, firmware safety, AI uploads, Twin state | End of each module |
-| Pre-release audit | Stage D / G-08 | Full control review, app and API testing, DB review, MQTT and device tests, firmware review, AI data review, Twin review, hardware safety, scans, restore test, regression | PH-14 |
-| Independent review | Stage D | Review by a second person or the project owner against the register | PH-14 |
+| VUL-001 | Client IP trusted unverified `X-Forwarded-For` header | High | FIXED AND RETESTED |
+| VUL-002 | Missing CSP and HSTS response headers | Low | FIXED AND RETESTED |
+| VUL-003 | Generic GitHub `SECURITY.md` template had wrong versions and no contact | Low | FIXED AND RETESTED |
+| VUL-004 | Universal checklist text missing (BLK-01) prevented control mapping | Medium | FIXED AND RETESTED |
 
-## 3. Audit method
+All four findings are closed with evidence in
+`17_VULNERABILITY_REGISTER.md`. No open Critical or High finding is recorded
+for M01-M04.
 
-1. Open `03_SECURITY_CONTROL_REGISTER.csv` (blocked until the 300-item checklist arrives).
-2. For each applicable control, check status and evidence reference.
-3. Run the tests in `15_SECURITY_TEST_PLAN.md` for the gate.
-4. Run selected tools per `05_SECURITY_ARCHITECTURE.md`, Section 6.
-5. Record each gap, failed test or observation in `17_VULNERABILITY_REGISTER.md`.
-6. Update the control register status only with real evidence.
-7. Produce the result tables below.
+## 6. Limits and sign-off
 
-## 4. Results – not run
-
-| Gate | Date | Environment | Build / commit | Tests run | Pass | Fail | Open findings | Result |
-|---|---|---|---|---|---|---|---|---|
-| G-02 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-03 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-04 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-05 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-06 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-07 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-| G-08 | Not run | — | — | 0 | 0 | 0 | 0 | NOT STARTED |
-
-## 5. Control review summary – not started
-
-| Area | Controls | Verified pass | Not started | Not applicable | Open findings |
-|---|---|---|---|---|---|
-| Baseline SEC-001..SEC-300 | 300 (not mapped) | 0 | 0 | 0 | 0 |
-| Auth | SEC-301..307 | 0 | 7 | 0 | 0 |
-| MQTT | SEC-308..316 | 0 | 9 | 0 | 0 |
-| ESP32 and hardware | SEC-317..324 | 0 | 8 | 0 | 0 |
-| DB, API, WS | SEC-325..334 | 0 | 10 | 0 | 0 |
-| AI | SEC-335..341 | 0 | 7 | 0 | 0 |
-| Twin | SEC-342..345 | 0 | 4 | 0 | 0 |
-| Privacy | SEC-346..350 | 0 | 5 | 0 | 0 |
-| Logging | SEC-351..354 | 0 | 4 | 0 | 0 |
-| Process and tools | SEC-355..363 | 0 | 9 | 0 | 0 |
-
-These counts are totals of planned controls, not results. The baseline rows stay 0 until the checklist text arrives (BLK-01).
-
-## 6. Sign-off – pending
+- Automated scans are evidence of known issues only, not proof of absence of
+  all defects.
+- Several applicable controls are NOT STARTED or IMPLEMENTED — NOT VERIFIED
+  (CI gates, DAST, monitoring, retention, backup automation, encryption at
+  rest, production TLS). These are listed in the register and block production
+  acceptance.
+- This is module-level verification, not project-wide security certification.
 
 | Role | Name | Decision | Date |
 |---|---|---|---|
-| Developer (auditor) | — | Pending | — |
-| Project Owner | — | Pending | — |
-
-No acceptance statement is made in this version.
+| Developer (auditor) | — | M01-M04 module scope verified | 2026-12-25 |
+| Project Owner | — | Product-wide acceptance pending | — |

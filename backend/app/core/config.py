@@ -68,6 +68,9 @@ class Settings(BaseSettings):
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )
     trusted_hosts: str = Field(default="localhost,127.0.0.1,testserver")
+    # Only these reverse-proxy IPs may supply X-Forwarded-For. Empty means
+    # ignore the header and use the socket peer address (local demo default).
+    trusted_proxy_ips: str = Field(default="")
     max_request_body_bytes: int = Field(default=1_048_576, ge=1024, le=10_485_760)
     login_max_request_body_bytes: int = Field(default=16_384, ge=256, le=1_048_576)
 
@@ -85,6 +88,14 @@ class Settings(BaseSettings):
     @property
     def trusted_host_list(self) -> list[str]:
         return [item.strip() for item in self.trusted_hosts.split(",") if item.strip()]
+
+    @property
+    def trusted_proxy_ip_list(self) -> list[str]:
+        return [
+            item.strip()
+            for item in self.trusted_proxy_ips.split(",")
+            if item.strip()
+        ]
 
     @property
     def mfa_required_role_list(self) -> list[str]:

@@ -196,3 +196,23 @@ readings keep their stored values. Audit event:
 ## 9. OpenAPI
 
 Mounted tag: `M04 Soil`. API version is `0.4.0`.
+
+## 10. Setup and execution
+
+1. Install dependencies: `cd backend && python -m pip install -r ../requirements.txt`.
+2. Copy `../.env.example` to `backend/.env` and set `FT_SECRET_KEY` and
+   `FT_DATABASE_URL`. The four `FT_SOIL_*` settings have working defaults; set
+   them only to change freshness or rate limits.
+3. Back up an existing database with the M01 procedure, then run
+   `python -m alembic upgrade head`. The head becomes `c4d9a7e1f2b3` and seeds
+   the seven crop profiles.
+4. Create an administrator if none exists:
+   `python scripts/create_admin.py --username <name>`.
+5. Start the API: `python -m uvicorn app.main:app --port 8000`. OpenAPI is at
+   `/docs`.
+6. Register a device through M02, then send soil telemetry with its ID and
+   secret in `X-Device-Id` and `X-Device-Secret`. Read with an access token
+   that has `dashboard:view` (or `history:view` for history).
+7. Run the M04 tests and full regression from `backend`:
+   `python -m pytest tests/api/test_m04_soil_api.py tests/api/test_m04_soil_performance.py tests/database/test_m04_soil_data_integrity.py tests/security/test_m04_soil_security.py tests/unit/test_m04_soil_unit.py`
+   and `python -m pytest`.

@@ -19,7 +19,7 @@
 
 ## 1. Purpose
 
-This document adds security controls that the general checklist does not cover fully: the rover hardware, MQTT link, ESP32 firmware, GPS, crop images, AI and Digital Twin. IDs SEC-301..SEC-363 come after the 300 baseline IDs. Original IDs SEC-001..SEC-300 are not changed. The full mapping of the 300 baseline items is pending the checklist text (BLK-01).
+This document adds security controls that the general checklist does not cover fully: the rover hardware, MQTT link, ESP32 firmware, GPS, crop images, AI and Digital Twin. IDs SEC-301..SEC-363 come after the 300 baseline IDs. Original IDs SEC-001..SEC-300 are not changed. The 300 baseline items are now mapped in `03_SECURITY_CONTROL_REGISTER.csv`; BLK-01 is resolved for the checklist text (2026-12-25).
 
 ## 2. Rules
 
@@ -165,4 +165,5 @@ These controls cover the binding database rules DBR-01..DBR-10 in `03_System_Arc
 | DEC-012 | Password hash choice |
 | DEC-013 | Tool set and scan timing |
 | SEC-313, SEC-323 | TLS and secure boot feasibility need hardware and broker validation |
-| Limits in SEC-302, SEC-331 | Values are set after tests; not claimed yet |
+| Limits in SEC-302, SEC-331 | Values are set and tested for M01-M04 backend; production TLS and MQTT limits pending |
+| BLK-01 | Resolved 2026-12-25; checklist text added and baseline controls mapped |

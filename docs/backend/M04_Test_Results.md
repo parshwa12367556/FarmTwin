@@ -16,14 +16,15 @@ cd backend
 python -m pytest tests/api/test_m04_soil_api.py \
   tests/api/test_m04_soil_performance.py \
   tests/database/test_m04_soil_data_integrity.py \
-  tests/security/test_m04_soil_security.py --tb=short -q
+  tests/security/test_m04_soil_security.py \
+  tests/unit/test_m04_soil_unit.py --tb=short -q
 
 python -m pytest --tb=short -q
 ```
 
 ## 2. M04 test result
 
-**18 passed, 0 failed** (one pre-existing Starlette/httpx deprecation warning).
+**23 passed, 0 failed** (one pre-existing Starlette/httpx deprecation warning).
 
 | File | Tests | Coverage |
 |---|---|---|
@@ -31,13 +32,14 @@ python -m pytest --tb=short -q
 | `tests/security/test_m04_soil_security.py` | 5 | 401/403 on read routes by token and permission; admin + re-auth on calibration/threshold writes and audit events; device credential checks and secret hiding; cross-user object scope (404); per-device ingest and per-user read rate limits (429 with `Retry-After`) |
 | `tests/database/test_m04_soil_data_integrity.py` | 5 | Migration upgrade/downgrade/re-upgrade, head `c4d9a7e1f2b3`, seven seeded profiles with empty thresholds, unchanged M01/M02 seeds and indexes; database constraints and referential integrity (unique, range, FK, calibration SET NULL, cascade); failed ingest rollback with no partial state; concurrent ingest distinct and replayed messages; large history pagination |
 | `tests/api/test_m04_soil_performance.py` | 3 | Constant query count as rows grow (1 vs 26 devices, 10 readings each, administrator and scoped viewer; ceiling 15 SELECTs); pagination caps (limit 1–100, offset >= 0); 12 concurrent soil reads consistent on 6 threads |
+| `tests/unit/test_m04_soil_unit.py` | 5 | Schema validation (telemetry, thresholds, calibration; extra fields and ranges rejected); seven reference crop profiles and idempotent seeding with no invented thresholds; repository latest reading, ordered history, range filter and newest calibration; repository device scope, `latest_received_at` and empty scope; service freshness states (`fresh`, `stale`, `no_data`, `disabled`) and calibration clamping |
 
 ## 3. Full backend regression
 
-**117 passed, 0 failed, exit code 0** (M01 + M02 + M03 + M04). The only warning
+**126 passed, 0 failed, exit code 0** (M01 + M02 + M03 + M04). The only warning
 is the existing Starlette/httpx deprecation warning. No existing test was
-removed or weakened. Prior baseline was 99 passed (M01+M02+M03); M04 adds 18
-tests. M03 tests updated to expect `M04` data source `available` and the M04
+removed or weakened. Prior baseline was 99 passed (M01+M02+M03); M04 adds 23
+tests plus 4 shared security tests (`tests/security/test_security_headers_and_proxy.py`). M03 tests updated to expect `M04` data source `available` and the M04
 migration head.
 
 ## 4. Functional coverage matrix
@@ -86,10 +88,10 @@ migration head.
 
 | Tool | Version | Command / scope | Result | Evidence |
 |---|---|---|---|---|
-| Bandit | 1.9.4 | `python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m04_report.json` | 0 issues (8671 LOC scanned), exit 0 | `evidence/bandit_m04_report.json` |
-| pip-audit | 2.10.1 | `python -m pip_audit -r ../requirements.txt --disable-pip --no-deps --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m04_report.json` | 14 pinned requirements, 0 known vulnerabilities, exit 0 | `evidence/pip_audit_m04_report.json` |
-| Gitleaks (worktree) | 8.30.1 | `./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` | 0 findings (~3.47 MB scanned), exit 0 | `evidence/gitleaks_m04_report.json` |
-| Gitleaks (git history) | 8.30.1 | `./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` | 0 findings (~2.12 MB, 17 commits scanned), exit 0 | `evidence/gitleaks_m04_history_report.json` |
+| Bandit | 1.9.4 | `python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m04_report.json` | 0 issues (8763 LOC scanned), exit 0 | `evidence/bandit_m04_report.json` |
+| pip-audit | 2.10.1 | `python -m pip_audit -r ../requirements.txt --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m04_report.json` | 38 resolved dependencies (14 pinned direct + transitive), 0 known vulnerabilities, exit 0 | `evidence/pip_audit_m04_report.json` |
+| Gitleaks (worktree) | 8.30.1 | `./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` | 0 findings (~3.86 MB scanned), exit 0 | `evidence/gitleaks_m04_report.json` |
+| Gitleaks (git history) | 8.30.1 | `./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` | 0 findings (~2.20 MB, 19 commits scanned), exit 0 | `evidence/gitleaks_m04_history_report.json` |
 
 No new Python dependency was added; `requirements.txt` is unchanged from the
 M01/M02/M03 verified pin set.

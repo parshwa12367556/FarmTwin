@@ -4,9 +4,9 @@
 |---|---|
 | Document ID | SEC-DEP |
 | Title | Dependency Audit Report |
-| Version | 0.1.0 |
-| Status | Draft – not started |
-| Date | 2026-12-21 |
+| Version | 1.0.0 |
+| Status | Scan run – M01-M04 backend |
+| Date | 2026-12-25 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
 
@@ -14,43 +14,43 @@
 
 | Version | Date | Author | Change |
 |---|---|---|---|
-| 0.1.0 | 2026-12-21 | Developer | Created empty report template; no scan has been run |
+| 0.1.0 | 2026-12-21 | Developer | Created template; no scan run |
+| 1.0.0 | 2026-12-25 | Developer | Recorded real Bandit and pip-audit results for the pinned backend dependency set. |
 
-## 1. Current status
+## 1. Tools and scope
 
-**No dependency scan has run.** `requirements.txt` is currently empty, the Next.js `package.json` does not exist yet, and no tools are installed. This report holds no results. Values are added only from real scan output with date, tool version and evidence path.
-
-## 2. Tools and scope (planned)
-
-| Tool | Target | Command form (planned) | Gate |
+| Tool | Version | Target | Command |
 |---|---|---|---|
-| pip-audit | `backend/requirements.txt`, `ai_service/requirements.txt` | `pip-audit -r <requirements file>` | G-02 onward, each phase exit |
-| npm audit | `frontend/package.json` and lockfile | `npm audit --json` in `frontend/` | G-02 onward, each phase exit |
-| Manual review | New packages and licence | Check need, licence, maintenance, size | When adding a package |
+| pip-audit | 2.10.1 | `requirements.txt` (direct and transitive resolution) | `cd backend && python -m pip_audit -r ../requirements.txt --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m04_report.json` |
+| Bandit | 1.9.4 | `backend/app` | `cd backend && python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m04_report.json` |
 
-Tool list and reasons are in `05_SECURITY_ARCHITECTURE.md`, Section 6 (DEC-013 pending). Automated output is evidence of known issues only, not proof that no vulnerability exists.
+Python: 3.12.10. `requirements.txt` contains 14 pinned direct dependencies
+(FastAPI, Starlette, Uvicorn, SQLAlchemy, Alembic, Pydantic, pydantic-settings,
+argon2-cffi, PyJWT, pyotp, cryptography, email-validator, httpx, pytest). No
+unused package review or hash lockfile has been completed yet.
 
-## 3. Results – none yet
+## 2. Results
 
-| Run ID | Date | Gate | Tool and version | Target | Packages checked | Findings by severity | Report path |
-|---|---|---|---|---|---|---|---|
-| — | — | — | Not run | — | 0 | — | — |
+| Run ID | Date | Tool and version | Target | Packages checked | Findings by severity | Report path |
+|---|---|---|---|---|---|---|
+| DEP-001 | 2026-12-25 | pip-audit 2.10.1 | `requirements.txt` | 38 resolved (14 pinned direct + transitive) | 0 | `docs/backend/evidence/pip_audit_m04_report.json` |
+| SAST-001 | 2026-12-25 | Bandit 1.9.4 | `backend/app` | 8763 LOC | 0 | `docs/backend/evidence/bandit_m04_report.json` |
 
-## 4. Finding triage
+No known vulnerable or unsupported package was found in this run. No
+dependency was added or removed.
 
-| Field | Rule |
-|---|---|
-| Finding ID | Next `VUL-nnn` in `17_VULNERABILITY_REGISTER.md` |
-| Severity | Tool severity; note CVSS if given |
-| Reachability | Is the affected function used by FarmTwin in the local stack? |
-| Action | Upgrade, patch, replace, accept with reason, or reject as not reachable |
-| Retest | Re-run the tool after the fix; record the retest report path |
-| Closure | Only with retest evidence |
+## 3. Triage and limits
 
-Policy: no unresolved known critical or high vulnerability in a package that is reachable at release (SAC-02).
+- Automated results cover known advisories and static patterns only.
+- Transitive dependencies are resolved by pip-audit without `--no-deps`.
+- No SBOM or hash-pinned lockfile exists yet (control register SEC-178,
+  SEC-180 NOT STARTED).
+- The frontend and firmware dependency sets do not exist yet; they must be
+  scanned when those modules are added.
 
-## 5. History
+## 4. History
 
 | Date | Change | By |
 |---|---|---|
 | 2026-12-21 | Template created; no scans run | Developer |
+| 2026-12-25 | Recorded pip-audit (38 dependencies, 0 vulnerabilities) and Bandit (0 issues) results | Developer |

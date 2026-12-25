@@ -50,6 +50,88 @@ def _validation_errors(exc: RequestValidationError) -> list[dict[str, str]]:
     return errors
 
 
+class _BodySizeLimitMiddleware:
+    """Enforce the request body size for both Content-Length and chunked bodies."""
+
+    def __init__(self, app, *, settings):
+        self.app = app
+        self.settings = settings
+
+    def _limit_for(self, path: str) -> int:
+        if path.endswith("/auth/login"):
+            return self.settings.login_max_request_body_bytes
+        if path.startswith("/api/v1/devices/") and path.endswith("/heartbeat"):
+            return self.settings.heartbeat_max_request_body_bytes
+        if path.startswith("/api/v1/devices/") and path.endswith("/soil-telemetry"):
+            return self.settings.soil_telemetry_max_request_body_bytes
+        return self.settings.max_request_body_bytes
+
+    async def _reject(self, scope, receive, send, status: int, code: str) -> None:
+        response = JSONResponse(
+            status_code=status,
+            content={"error": code},
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Cache-Control": "no-store",
+            },
+        )
+        await response(scope, receive, send)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        path = scope.get("path", "")
+        limit = self._limit_for(path)
+        headers = {
+            key.decode("latin-1").lower(): value.decode("latin-1")
+            for key, value in scope.get("headers", [])
+        }
+        content_length = headers.get("content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > limit:
+                    await self._reject(
+                        scope, receive, send, 413, "payload_too_large"
+                    )
+                    return
+            except ValueError:
+                await self._reject(scope, receive, send, 400, "bad_request")
+                return
+        chunks: list[bytes] = []
+        size = 0
+        more_body = True
+        while more_body:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            body = message.get("body", b"")
+            size += len(body)
+            if size > limit:
+                await self._reject(
+                    scope, receive, send, 413, "payload_too_large"
+                )
+                return
+            chunks.append(body)
+            more_body = message.get("more_body", False)
+        full_body = b"".join(chunks)
+        delivered = False
+
+        async def replay():
+            nonlocal delivered
+            if not delivered:
+                delivered = True
+                return {
+                    "type": "http.request",
+                    "body": full_body,
+                    "more_body": False,
+                }
+            return await receive()
+
+        await self.app(scope, replay, send)
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
@@ -77,39 +159,39 @@ def create_app() -> FastAPI:
         allowed_hosts=settings.trusted_host_list,
     )
 
-    @app.middleware("http")
-    async def security_and_size_middleware(request: Request, call_next):
-        request_id = str(uuid.uuid4())
-        limit = settings.max_request_body_bytes
-        if request.url.path.endswith("/auth/login"):
-            limit = settings.login_max_request_body_bytes
-        elif request.url.path.startswith("/api/v1/devices/") and request.url.path.endswith("/heartbeat"):
-            limit = settings.heartbeat_max_request_body_bytes
-        elif request.url.path.startswith("/api/v1/devices/") and request.url.path.endswith("/soil-telemetry"):
-            limit = settings.soil_telemetry_max_request_body_bytes
-        content_length = request.headers.get("content-length")
-        if content_length:
-            try:
-                if int(content_length) > limit:
-                    return JSONResponse(
-                        status_code=413,
-                        content={"error": "payload_too_large"},
-                        headers={"X-Request-ID": request_id},
-                    )
-            except ValueError:
-                return JSONResponse(
-                    status_code=400,
-                    content={"error": "bad_request"},
-                    headers={"X-Request-ID": request_id},
-                )
-        response = await call_next(request)
-        response.headers["X-Request-ID"] = request_id
+    def _apply_security_headers(response, path: str, scheme: str) -> None:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
-        response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+        response.headers["Permissions-Policy"] = (
+            "geolocation=(), microphone=(), camera=()"
+        )
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        if path.startswith("/api/"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'"
+            )
+        else:
+            response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
+        if scheme == "https" or settings.environment == "production":
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
+
+    @app.middleware("http")
+    async def security_and_size_middleware(request: Request, call_next):
+        request_id = str(uuid.uuid4())
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        _apply_security_headers(
+            response, request.url.path, request.url.scheme
+        )
         return response
+
+    app.add_middleware(
+        _BodySizeLimitMiddleware, settings=settings
+    )
 
     @app.exception_handler(AppError)
     async def app_error_handler(_request: Request, exc: AppError):

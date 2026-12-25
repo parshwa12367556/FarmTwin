@@ -26,7 +26,7 @@ NFR-MAINT-02).
 | Audit events | `app/services/audit_service.py` (M04 event types added to the allowlist) |
 | App mount | `app/main.py` (router under `/api/v1`, OpenAPI version `0.4.0`) |
 | Dashboard integration | `app/services/dashboard_service.py` (`get_soil_overview`, summary M04 source), `app/schemas/dashboard.py` |
-| Tests | `tests/api/test_m04_soil_api.py`, `tests/api/test_m04_soil_performance.py`, `tests/security/test_m04_soil_security.py`, `tests/database/test_m04_soil_data_integrity.py` |
+| Tests | `tests/api/test_m04_soil_api.py`, `tests/api/test_m04_soil_performance.py`, `tests/security/test_m04_soil_security.py`, `tests/database/test_m04_soil_data_integrity.py`, `tests/unit/test_m04_soil_unit.py` |
 
 Rules followed: router calls service only; repository holds SQLAlchemy
 queries; no raw SQL from input; no new dependency; new tables are isolated in

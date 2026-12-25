@@ -38,6 +38,17 @@ python -m uvicorn app.main:app --port 8000
   `FT_SOIL_RATE_LIMIT_PER_MINUTE` (default 120, per user) and
   `FT_SOIL_TELEMETRY_MAX_REQUEST_BODY_BYTES` (default 4096).
 
+## Security configuration
+
+- Proxy headers: `FT_TRUSTED_PROXY_IPS` (default empty). Only these reverse
+  proxy IPs may set `X-Forwarded-For`. Leave empty for a direct/local
+  deployment so clients cannot spoof rate-limit or audit IPs.
+- Responses include CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options:
+  nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy` and, for HTTPS or
+  `FT_ENVIRONMENT=production`, HSTS.
+- Security framework and control register: `../docs/15_Security_and_Privacy/`.
+
 ## M02 overview
 
 - Robot/user/device/admin APIs are under `/api/v1/robots` and
