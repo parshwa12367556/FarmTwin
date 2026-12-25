@@ -12,6 +12,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.common import UtcDatetime
+
 MESSAGE_ID_PATTERN = r"^[A-Za-z0-9_.:-]{8,64}$"
 SOIL_SCHEMA_VERSIONS = Literal["1"]
 SOIL_SOURCES = Literal["measured", "simulated"]
@@ -47,14 +49,14 @@ class SoilTelemetryResponse(BaseModel):
     device_id: str
     message_id: str
     schema_version: str
-    recorded_at: datetime
-    received_at: datetime
+    recorded_at: UtcDatetime
+    received_at: UtcDatetime
     source: SOIL_SOURCES
     soil_moisture_raw: float | None
     soil_ph_raw: float | None
     soil_moisture_calibrated: float | None
     soil_ph_calibrated: float | None
-    calibration_date: datetime | None
+    calibration_date: UtcDatetime | None
 
 
 # ---------------------------------------------------------------------------
@@ -73,9 +75,9 @@ class SoilLatestItem(BaseModel):
     soil_moisture_calibrated: float | None
     soil_ph_calibrated: float | None
     calibration_configured: bool
-    calibration_date: datetime | None
-    recorded_at: datetime | None
-    received_at: datetime | None
+    calibration_date: UtcDatetime | None
+    recorded_at: UtcDatetime | None
+    received_at: UtcDatetime | None
     source: SOIL_SOURCES | None
     schema_version: str | None
     age_seconds: int | None
@@ -85,7 +87,7 @@ class SoilLatestItem(BaseModel):
 
 
 class SoilLatestResponse(BaseModel):
-    generated_at: datetime
+    generated_at: UtcDatetime
     stale_timeout_seconds: int
     items: list[SoilLatestItem]
     total: int
@@ -97,18 +99,18 @@ class SoilReadingItem(BaseModel):
     message_id: str
     device_id: str
     schema_version: str
-    recorded_at: datetime
-    received_at: datetime
+    recorded_at: UtcDatetime
+    received_at: UtcDatetime
     source: SOIL_SOURCES
     soil_moisture_raw: float | None
     soil_ph_raw: float | None
     soil_moisture_calibrated: float | None
     soil_ph_calibrated: float | None
-    calibration_date: datetime | None
+    calibration_date: UtcDatetime | None
 
 
 class SoilHistoryResponse(BaseModel):
-    generated_at: datetime
+    generated_at: UtcDatetime
     device_id: str
     items: list[SoilReadingItem]
     total: int
@@ -137,8 +139,8 @@ class SoilCalibrationResponse(BaseModel):
     moisture_offset: float | None
     ph_slope: float | None
     ph_offset: float | None
-    calibrated_at: datetime | None
-    created_at: datetime | None
+    calibrated_at: UtcDatetime | None
+    created_at: UtcDatetime | None
 
 
 # ---------------------------------------------------------------------------
@@ -187,7 +189,7 @@ class DeviceSoilThresholdResponse(BaseModel):
     moisture_max_percent: float | None
     ph_min: float | None
     ph_max: float | None
-    updated_at: datetime | None
+    updated_at: UtcDatetime | None
 
 
 class CropSoilProfileResponse(BaseModel):
@@ -198,7 +200,7 @@ class CropSoilProfileResponse(BaseModel):
     moisture_max_percent: float | None
     ph_min: float | None
     ph_max: float | None
-    updated_at: datetime
+    updated_at: UtcDatetime
 
 
 class CropSoilProfileListResponse(BaseModel):

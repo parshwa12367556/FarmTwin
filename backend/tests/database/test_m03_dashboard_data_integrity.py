@@ -69,7 +69,7 @@ def _run_alembic(database_url: str, *args: str) -> subprocess.CompletedProcess:
     )
 
 
-def test_m03_adds_no_tables_and_keeps_m02_migration_head(tmp_path):
+def test_m03_keeps_dashboard_stateless_and_schema_evolves_through_m04(tmp_path):
     db_file = tmp_path / "m03_schema.db"
     url = f"sqlite:///{db_file.as_posix()}"
     upgrade = _run_alembic(url, "upgrade", "head")
@@ -95,10 +95,19 @@ def test_m03_adds_no_tables_and_keeps_m02_migration_head(tmp_path):
             "robot_device_associations",
             "device_heartbeat_history",
         } <= tables
+        # M03 added no tables. The current head is the M04 migration, which
+        # adds only soil tables; M01/M02 tables and permission seeds stay
+        # unchanged.
+        assert {
+            "soil_readings",
+            "soil_calibrations",
+            "soil_thresholds",
+            "soil_crop_profiles",
+        } <= tables
         version = connection.execute(
             "select version_num from alembic_version"
         ).fetchone()[0]
-        assert version == "b8e4f1c2a9d7"
+        assert version == "c4d9a7e1f2b3"
         assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
         assert (
             connection.execute("select count(*) from role_permissions").fetchone()[0]

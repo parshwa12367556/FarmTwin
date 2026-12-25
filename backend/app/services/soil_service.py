@@ -17,6 +17,7 @@ from app.core.rate_limit import (
 from app.database.base import ensure_utc, utcnow
 from app.models.device import Device, DeviceCredential
 from app.models.soil import (
+    CROP_PROFILES,
     SOIL_SCHEMA_VERSION,
     CropSoilProfile,
     SoilCalibration,
@@ -188,6 +189,21 @@ def _validate_bounds(
         raise validation_error("ph_min", "ph_min must not be greater than ph_max")
 
 
+def ensure_crop_profiles(db: Session) -> None:
+    """Seed the seven approved crop profiles when they do not exist yet.
+
+    The Alembic migration seeds them for real databases; tests create tables
+    with metadata and call this helper, matching how M01 seeds roles.
+    """
+    existing = {
+        row.crop_code for row in soil_repo.list_crop_profiles(db)
+    }
+    for crop_code, crop_name in CROP_PROFILES:
+        if crop_code not in existing:
+            db.add(CropSoilProfile(crop_code=crop_code, crop_name=crop_name))
+    db.flush()
+
+
 def _threshold_configured(row: SoilThreshold | CropSoilProfile | None) -> bool:
     if row is None:
         return False
@@ -232,6 +248,15 @@ def process_soil_telemetry(
             "soil_moisture_percent",
             "At least one of soil_moisture_percent or soil_ph is required",
         )
+    if soil_moisture_percent is not None and not (
+        0.0 <= soil_moisture_percent <= 100.0
+    ):
+        raise validation_error(
+            "soil_moisture_percent",
+            "Soil moisture must be between 0 and 100 percent",
+        )
+    if soil_ph is not None and not (0.0 <= soil_ph <= 14.0):
+        raise validation_error("soil_ph", "Soil pH must be between 0 and 14")
     recorded_at = ensure_utc(device_timestamp)
     if recorded_at is None:
         raise validation_error("ts", "Timestamp is required")
@@ -365,7 +390,9 @@ def list_latest_readings(
         limit=limit,
         offset=offset,
     )
-    latest = soil_repo.latest_readings_by_device(db, [item.id for item in devices])
+    device_ids = [item.id for item in devices]
+    latest = soil_repo.latest_readings_by_device(db, device_ids)
+    robot_uids = soil_repo.robot_uids_by_device(db, device_ids)
     items: list[SoilLatestItem] = []
     for device in devices:
         reading = latest.get(device.id)
@@ -375,12 +402,7 @@ def list_latest_readings(
             now=now,
             stale_timeout_seconds=stale_timeout,
         )
-        association = device.active_association
-        robot_uid = (
-            association.robot.robot_uid
-            if association is not None and association.robot is not None
-            else None
-        )
+        robot_uid = robot_uids.get(device.id)
         calibration = reading.calibration if reading is not None else None
         items.append(
             SoilLatestItem(

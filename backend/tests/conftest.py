@@ -50,6 +50,7 @@ from app.main import app
 from app.models.user import User
 from app.repositories import role_repo
 from app.services.bootstrap_service import seed_roles_and_permissions
+from app.services.soil_service import ensure_crop_profiles
 
 PASSWORD = "StrongPass!2026"
 
@@ -62,6 +63,7 @@ def db_factory(tmp_path):
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with factory() as db:
         seed_roles_and_permissions(db)
+        ensure_crop_profiles(db)
         db.commit()
     yield factory
     engine.dispose()

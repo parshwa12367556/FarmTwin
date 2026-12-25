@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from app.models.device import Device, RobotDeviceAssociation
+from app.models.robot import Robot
 from app.models.soil import (
     CropSoilProfile,
     SoilCalibration,
@@ -85,6 +86,22 @@ def list_device_readings(
         ).all()
     )
     return items, total
+
+
+def robot_uids_by_device(
+    db: Session, device_internal_ids: list[int]
+) -> dict[int, str]:
+    if not device_internal_ids:
+        return {}
+    rows = db.execute(
+        select(RobotDeviceAssociation.device_id, Robot.robot_uid)
+        .join(Robot, Robot.id == RobotDeviceAssociation.robot_id)
+        .where(
+            RobotDeviceAssociation.device_id.in_(device_internal_ids),
+            RobotDeviceAssociation.released_at.is_(None),
+        )
+    ).all()
+    return {device_id: robot_uid for device_id, robot_uid in rows}
 
 
 def latest_received_at(

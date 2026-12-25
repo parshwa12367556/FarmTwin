@@ -74,7 +74,8 @@ def test_empty_dashboard_reports_zero_and_unavailable_sources(client, seed_users
     sources = {item["module"]: item for item in body["data_sources"]}
     assert sources["M01"]["status"] == "available"
     assert sources["M02"]["status"] == "available"
-    for module in ("M04", "M05", "M07", "M08", "M09", "M10", "M13", "M17"):
+    assert sources["M04"]["status"] == "available"
+    for module in ("M05", "M07", "M08", "M09", "M10", "M13", "M17"):
         assert sources[module]["status"] == "not_integrated"
         assert sources[module]["reason"]
     assert sources["farm_registry"]["status"] == "not_integrated"
@@ -258,8 +259,15 @@ def test_unimplemented_overviews_are_explicit_and_never_fabricated(
     client, seed_users
 ):
     viewer = _token(client, "vieweruser")
+    soil = client.get("/api/v1/dashboard/soil-overview", headers=viewer)
+    assert soil.status_code == 200, soil.text
+    soil_body = soil.json()
+    assert soil_body["integration"]["module"] == "M04"
+    assert soil_body["integration"]["status"] == "available"
+    assert soil_body["latest_readings"] == []
+    assert soil_body["total"] == 0
+
     expectations = {
-        "soil-overview": ("integration", "M04"),
         "environment-overview": ("integration", "M05"),
         "irrigation-overview": ("integration", "M08"),
         "water-overview": ("integration", "M09"),

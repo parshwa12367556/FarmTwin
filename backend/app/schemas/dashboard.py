@@ -13,6 +13,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.schemas.common import UtcDatetime
+
 IntegrationStatus = Literal["available", "not_integrated"]
 AccessScope = Literal["all", "assigned_robots"]
 CommunicationHealth = Literal["online", "stale", "no_heartbeat", "disabled"]
@@ -190,8 +192,8 @@ class SoilLatestReading(BaseModel):
     soil_ph_raw: float | None = None
     soil_moisture_calibrated: float | None = None
     soil_ph_calibrated: float | None = None
-    calibration_date: datetime | None = None
-    recorded_at: datetime | None
+    calibration_date: UtcDatetime | None = None
+    recorded_at: UtcDatetime | None
     source: ReadingSource | None
     sensor_available: bool | None
     stale: bool = False
