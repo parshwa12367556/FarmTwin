@@ -13,6 +13,13 @@ from app.models.permission import Permission
 from app.models.robot import Robot, RobotUserAssignment
 from app.models.role import Role, RolePermission, UserRole
 from app.models.environment import EnvironmentReading, EnvironmentThreshold
+from app.models.location import (
+    FarmBoundary,
+    FarmBoundaryRevision,
+    FarmZone,
+    RobotLocation,
+    SensorPosition,
+)
 from app.models.movement import (
     MovementCommand,
     MovementSafetyEvent,

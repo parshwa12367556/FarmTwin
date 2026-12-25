@@ -179,4 +179,31 @@ body {
   .menu { display: none; }
 }
 PYEOF
-echo done
+echo done.hidden { display: none !important; }
+.login-view {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+}
+.login-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 32px; width: 360px; display: flex; flex-direction: column; gap: 16px;
+}
+.login-card h2 { font-size: 20px; }
+.login-card label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.login-card input {
+  background: rgba(48,54,61,0.6); border: 1px solid var(--border); color: var(--text);
+  padding: 10px; border-radius: 8px; font-size: 14px;
+}
+.primary-btn {
+  background: var(--green-pill); color: #fff; border: none; padding: 12px;
+  border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px;
+}
+.primary-btn:hover { background: var(--green); }
+.error-text { color: #f85149; font-size: 13px; }
+.hint { color: var(--muted); font-size: 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; margin-top: 8px; }
+.status-bar {
+  padding: 8px 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border);
+}
+.badge.grey { background: rgba(48,54,61,0.8); color: var(--muted); }
