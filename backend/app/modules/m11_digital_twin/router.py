@@ -191,6 +191,7 @@ async def stream_twin_farm(
                 since_seq=cursor,
                 allowed_robot_ids=allowed_robot_ids,
                 actor_user_id=actor_user_id,
+                farm_id=farm_id,
             )
             if events:
                 for ev in events:

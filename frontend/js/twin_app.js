@@ -368,6 +368,7 @@
       onStatus: (state, label) => setStreamBadge(state, label),
       onSnapshot: (snap) => applyState(snap),
       onEvent: () => scheduleIncrementalRefresh(),
+      onSync: () => scheduleIncrementalRefresh(),
       onConnected: () => {
         // Reconnected: resync so a backend restart or dropped events cannot
         // leave stale client state on screen.

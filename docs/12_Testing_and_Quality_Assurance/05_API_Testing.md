@@ -47,3 +47,7 @@ The existing FT documentation set remains the source of truth until the owner ap
 | Ref | Item |
 |---|---|
 | DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+
+## 6. M07 authorization regression
+
+`backend/tests/security/test_m07_location_security.py` includes a regression case for boundary, zone and sensor-position mutations. Viewer and operator tokens must receive 403 and must not change configuration state. This test complements read-only object-ownership checks and authentication tests.

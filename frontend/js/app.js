@@ -76,6 +76,16 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
 // ---- rendering helpers ----
 function el(id) { return document.getElementById(id); }
 function fmt(v) { return (v === null || v === undefined) ? "—" : v; }
+function replaceList(container, items) {
+  container.replaceChildren();
+  items.forEach((item) => container.appendChild(item));
+}
+function makeLi(text, className = "") {
+  const li = document.createElement("li");
+  li.textContent = text;
+  if (className) li.className = className;
+  return li;
+}
 function freshnessLabel(item) {
   if (!item) return "no data";
   if (item.freshness_status) return item.freshness_status;
@@ -97,10 +107,21 @@ async function refreshAll() {
     const farmOl = el("farmOverview");
     if (summary.status === "fulfilled") {
       const s = summary.value;
-      const sources = (s.data_sources || []).map(d => `<li><span class="dot ${d.status === 'available' ? 'green' : 'orange'}"></span> ${d.module}: ${d.status}</li>`).join("");
-      farmOl.innerHTML = sources || "<li>No data sources</li>";
+      const sources = s.data_sources || [];
+      if (sources.length === 0) {
+        replaceList(farmOl, [makeLi("No data sources")]);
+      } else {
+        replaceList(farmOl, sources.map((d) => {
+          const li = document.createElement("li");
+          const dot = document.createElement("span");
+          dot.className = "dot " + (d.status === "available" ? "green" : "orange");
+          li.appendChild(dot);
+          li.append(" " + fmt(d.module) + ": " + fmt(d.status));
+          return li;
+        }));
+      }
     } else {
-      farmOl.innerHTML = "<li class='error-text'>Failed to load summary</li>";
+      replaceList(farmOl, [makeLi("Failed to load summary", "error-text")]);
     }
 
     // Sensor data from environment overview
@@ -109,7 +130,7 @@ async function refreshAll() {
       const env = envOverview.value;
       const readings = env.latest_readings || [];
       if (readings.length === 0) {
-        sensorList.innerHTML = "<li>No environmental readings</li>";
+        replaceList(sensorList, [makeLi("No environmental readings")]);
       } else {
         // average across devices
         const avg = (key) => {
@@ -130,14 +151,25 @@ async function refreshAll() {
         // Add rain status from first reading
         const rain = readings[0].rain_status;
         items.push(["🌧️", "Rain", rain || "—"]);
-        sensorList.innerHTML = items.map(([ico, name, val]) =>
-          `<li><span class="ico">${ico}</span> ${name} <span class="val">${val}</span></li>`).join("");
+        replaceList(sensorList, items.map(([ico, name, val]) => {
+          const li = document.createElement("li");
+          const icon = document.createElement("span");
+          icon.className = "ico";
+          icon.textContent = ico;
+          const value = document.createElement("span");
+          value.className = "val";
+          value.textContent = val;
+          li.appendChild(icon);
+          li.append(" " + name + " ");
+          li.appendChild(value);
+          return li;
+        }));
         // freshness line
         const fresh = readings.map(r => freshnessLabel(r)).join(", ");
-        sensorList.innerHTML += `<li class="muted small">Freshness: ${fresh}</li>`;
+        sensorList.appendChild(makeLi("Freshness: " + fresh, "muted small"));
       }
     } else {
-      sensorList.innerHTML = "<li class='error-text'>Failed to load environment data</li>";
+      replaceList(sensorList, [makeLi("Failed to load environment data", "error-text")]);
     }
 
     // Device status list
@@ -145,14 +177,23 @@ async function refreshAll() {
     if (deviceOverview.status === "fulfilled") {
       const devs = deviceOverview.value.items || [];
       if (devs.length === 0) {
-        deviceList.innerHTML = "<li>No devices registered</li>";
+        replaceList(deviceList, [makeLi("No devices registered")]);
       } else {
-        deviceList.innerHTML = devs.map(d =>
-          `<li><span class="dot ${d.online ? 'green' : 'orange'}"></span> ${d.device_id} <span class="val">${d.status} ${d.online ? 'online' : 'offline'}</span></li>`
-        ).join("");
+        replaceList(deviceList, devs.map((d) => {
+          const li = document.createElement("li");
+          const dot = document.createElement("span");
+          dot.className = "dot " + (d.online ? "green" : "orange");
+          const value = document.createElement("span");
+          value.className = "val";
+          value.textContent = fmt(d.status) + " " + (d.online ? "online" : "offline");
+          li.appendChild(dot);
+          li.append(" " + fmt(d.device_id) + " ");
+          li.appendChild(value);
+          return li;
+        }));
       }
     } else {
-      deviceList.innerHTML = "<li class='error-text'>Failed to load devices</li>";
+      replaceList(deviceList, [makeLi("Failed to load devices", "error-text")]);
     }
 
     // Robot status
@@ -166,7 +207,10 @@ async function refreshAll() {
         robotBadge.className = "badge grey";
       } else {
         const r = robots[0];
-        robotBox.innerHTML = `Name: ${r.name || r.robot_uid}<br>Status: ${r.status} / ${r.operational_status}<br>Online: ${r.online ? 'yes' : 'no'}`;
+        robotBox.textContent =
+          "Name: " + fmt(r.name || r.robot_uid) +
+          "\nStatus: " + fmt(r.status) + " / " + fmt(r.operational_status) +
+          "\nOnline: " + (r.online ? "yes" : "no");
         robotBadge.textContent = r.online ? "Online" : "Offline";
         robotBadge.className = r.online ? "badge green" : "badge grey";
       }
@@ -201,7 +245,12 @@ async function refreshAll() {
       if (!a.items || a.items.length === 0) {
         alertsBox.textContent = "No alerts (M13 not implemented).";
       } else {
-        alertsBox.innerHTML = a.items.map(x => `<div>${x.description || x.message}</div>`).join("");
+        alertsBox.replaceChildren();
+        a.items.forEach((x) => {
+          const div = document.createElement("div");
+          div.textContent = fmt(x.description || x.message);
+          alertsBox.appendChild(div);
+        });
       }
     } else {
       alertsBox.textContent = "Failed to load alerts.";

@@ -24,6 +24,7 @@ def publish_location_event(
     *,
     robot_id: int | None = None,
     farm_owner_user_id: int | None = None,
+    farm_id: int | None = None,
 ) -> int:
     global _seq
     with _lock:
@@ -33,6 +34,8 @@ def publish_location_event(
             event["_robot_id"] = robot_id
         if farm_owner_user_id is not None:
             event["_farm_owner_user_id"] = farm_owner_user_id
+        if farm_id is not None:
+            event["_farm_id"] = farm_id
         _events.append(event)
         return _seq
 
@@ -46,7 +49,11 @@ def _is_authorized(
     *,
     allowed_robot_ids: set[int] | None,
     actor_user_id: int | None,
+    farm_id: int | None = None,
 ) -> bool:
+    ev_farm_id = event.get("_farm_id")
+    if farm_id is not None and ev_farm_id is not None and ev_farm_id != farm_id:
+        return False
     # Administrators (allowed_robot_ids is None) may observe all authorized events.
     if allowed_robot_ids is None:
         return True
@@ -63,11 +70,13 @@ def recent_events(
     since_seq: int = 0,
     allowed_robot_ids: set[int] | None = None,
     actor_user_id: int | None = None,
+    farm_id: int | None = None,
 ) -> list[dict[str, Any]]:
     events, _cursor = recent_events_since(
         since_seq=since_seq,
         allowed_robot_ids=allowed_robot_ids,
         actor_user_id=actor_user_id,
+        farm_id=farm_id,
     )
     return events
 
@@ -76,6 +85,7 @@ def recent_events_since(
     since_seq: int = 0,
     allowed_robot_ids: set[int] | None = None,
     actor_user_id: int | None = None,
+    farm_id: int | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Return authorized events with ``seq > since_seq`` and the new cursor.
 
@@ -95,6 +105,7 @@ def recent_events_since(
                 event,
                 allowed_robot_ids=allowed_robot_ids,
                 actor_user_id=actor_user_id,
+                farm_id=farm_id,
             ):
                 continue
             out.append(_strip_internal(event))

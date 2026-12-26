@@ -22,6 +22,7 @@ from app.schemas.location import (
     FarmBoundaryCreateRequest,
     FarmBoundaryResponse,
     FarmBoundaryRevisionResponse,
+    FarmBoundaryUpdateRequest,
     FarmBoundaryVerifyRequest,
     FarmMapResponse,
     FarmZoneCreateRequest,
@@ -29,6 +30,7 @@ from app.schemas.location import (
     FarmZoneUpdateRequest,
     RobotLocationIngestRequest,
     RobotLocationResponse,
+    RobotMapState,
     SensorPositionResponse,
     SensorPositionUpsertRequest,
 )
@@ -49,6 +51,14 @@ def location_history_access(
     ctx: AuthContext = Depends(require_permission("history:view")),
 ) -> AuthContext:
     """Enforce M01 history:view permission and M07 per-user rate limit."""
+    enforce_location_read_rate_limit(ctx.user.id)
+    return ctx
+
+
+def location_mutation_access(
+    ctx: AuthContext = Depends(require_permission("settings:manage")),
+) -> AuthContext:
+    """Require settings management permission for M07 configuration mutations."""
     enforce_location_read_rate_limit(ctx.user.id)
     return ctx
 
@@ -89,7 +99,13 @@ def _zone_to_response(z) -> FarmZoneResponse:
 
 
 def _rl_to_response(
-    rl, robot_uid: str, device_public_id: str, now: datetime
+    rl,
+    robot_uid: str,
+    device_public_id: str,
+    now: datetime,
+    *,
+    robot_online: bool | None = None,
+    location_status: str | None = None,
 ) -> RobotLocationResponse:
     age, freshness = location_service.freshness_for_location(rl, now)
     return RobotLocationResponse(
@@ -107,6 +123,8 @@ def _rl_to_response(
         received_at=ensure_utc(rl.received_at),
         freshness=freshness,
         age_seconds=age,
+        robot_online=robot_online,
+        location_status=location_status,
     )
 
 
@@ -135,7 +153,7 @@ def _sp_to_response(sp, device_public_id: str) -> SensorPositionResponse:
 def create_boundary(
     payload: FarmBoundaryCreateRequest,
     request: Request,
-    ctx: AuthContext = Depends(location_access),
+    ctx: AuthContext = Depends(location_mutation_access),
     db: Session = Depends(get_db),
 ):
     fb = location_service.create_farm_boundary(
@@ -160,6 +178,43 @@ def get_boundary(
     if fb is None:
         raise HTTPException(status_code=404, detail="not_found")
     return _fb_to_response(fb)
+
+
+@router.patch(
+    "/farms/boundary",
+    response_model=FarmBoundaryResponse,
+    tags=["M07 Location"],
+)
+def update_boundary(
+    payload: FarmBoundaryUpdateRequest,
+    request: Request,
+    ctx: AuthContext = Depends(location_mutation_access),
+    db: Session = Depends(get_db),
+):
+    fb = location_service.update_farm_boundary(
+        db,
+        actor=ctx.user,
+        payload=payload,
+        ip_address=client_ip_from_request(request),
+    )
+    return _fb_to_response(fb)
+
+
+@router.delete(
+    "/farms/boundary",
+    tags=["M07 Location"],
+)
+def remove_boundary(
+    request: Request,
+    ctx: AuthContext = Depends(location_mutation_access),
+    db: Session = Depends(get_db),
+):
+    boundary_id = location_service.delete_farm_boundary(
+        db,
+        actor=ctx.user,
+        ip_address=client_ip_from_request(request),
+    )
+    return {"deleted": True, "farm_boundary_id": boundary_id}
 
 
 @router.get(
@@ -219,7 +274,7 @@ def verify_boundary(
 def create_zone(
     payload: FarmZoneCreateRequest,
     request: Request,
-    ctx: AuthContext = Depends(location_access),
+    ctx: AuthContext = Depends(location_mutation_access),
     db: Session = Depends(get_db),
 ):
     z = location_service.create_farm_zone(
@@ -252,7 +307,7 @@ def update_zone(
     zone_id: int,
     payload: FarmZoneUpdateRequest,
     request: Request,
-    ctx: AuthContext = Depends(location_access),
+    ctx: AuthContext = Depends(location_mutation_access),
     db: Session = Depends(get_db),
 ):
     z = location_service.update_farm_zone(
@@ -273,7 +328,7 @@ def update_zone(
 def deactivate_zone(
     zone_id: int,
     request: Request,
-    ctx: AuthContext = Depends(location_access),
+    ctx: AuthContext = Depends(location_mutation_access),
     db: Session = Depends(get_db),
 ):
     z = location_service.deactivate_farm_zone(
@@ -328,8 +383,21 @@ def latest_location(
     if rl is None:
         raise HTTPException(status_code=404, detail="no_location")
     device = device_repo.get_device(db, rl.device_id)
+    loc_state = next(
+        (
+            s
+            for s in location_service.list_robot_location_states(db, actor=ctx.user)
+            if s[0].id == robot.id
+        ),
+        None,
+    )
     return _rl_to_response(
-        rl, robot.robot_uid, device.device_id if device is not None else "", utcnow()
+        rl,
+        robot.robot_uid,
+        device.device_id if device is not None else "",
+        utcnow(),
+        robot_online=loc_state[4] if loc_state else None,
+        location_status=loc_state[5] if loc_state else None,
     )
 
 
@@ -376,7 +444,7 @@ def upsert_position(
     payload: SensorPositionUpsertRequest,
     request: Request,
     device_id: str = Path(min_length=1, max_length=32),
-    ctx: AuthContext = Depends(location_access),
+    ctx: AuthContext = Depends(location_mutation_access),
     db: Session = Depends(get_db),
 ):
     sp = location_service.upsert_sensor_position(
@@ -412,39 +480,74 @@ def list_positions(
 
 
 # Farm map
-@router.get("/farms/map", response_model=FarmMapResponse, tags=["M07 Location"])
-def farm_map(
-    ctx: AuthContext = Depends(location_access),
-    db: Session = Depends(get_db),
-):
-    fb, zones, sps, robot_locs, _last_update = (
-        location_service.get_location_overview_data(db, actor=ctx.user)
+
+def _build_farm_map(db: Session, actor) -> FarmMapResponse:
+    fb, zones, sps, _robot_locs, _last_update = (
+        location_service.get_location_overview_data(db, actor=actor)
     )
+    states = location_service.list_robot_location_states(db, actor=actor)
+    now = utcnow()
     fb_resp = _fb_to_response(fb) if fb is not None else None
     zone_resps = [_zone_to_response(z) for z in zones]
-    device_ids = {sp.device_id for sp in sps} | {rl.device_id for _r, rl, _a, _s in robot_locs}
+    device_ids = {sp.device_id for sp in sps} | {
+        rl.device_id for _r, rl, *_rest in states if rl is not None
+    }
     device_map = device_repo.get_devices_by_ids(db, device_ids)
     sp_resps = [
         _sp_to_response(sp, device_map[sp.device_id].device_id)
         for sp in sps
         if sp.device_id in device_map
     ]
-    now = utcnow()
+    robot_entries: list[RobotMapState] = []
     latest_rl_resp = None
-    if robot_locs:
-        r, rl, _age, _status = robot_locs[0]
-        if rl.device_id in device_map:
-            latest_rl_resp = _rl_to_response(
-                rl, r.robot_uid, device_map[rl.device_id].device_id, now
+    latest_key = None
+    robot_locations_count = 0
+    for robot, rl, _age, _freshness, online, status in states:
+        loc_resp = None
+        if rl is not None:
+            robot_locations_count += 1
+            device_id = (
+                device_map[rl.device_id].device_id if rl.device_id in device_map else ""
             )
+            loc_resp = _rl_to_response(
+                rl,
+                robot.robot_uid,
+                device_id,
+                now,
+                robot_online=online,
+                location_status=status,
+            )
+            received = ensure_utc(rl.received_at)
+            key = (received.timestamp() if received is not None else 0.0, rl.id)
+            if latest_key is None or key > latest_key:
+                latest_key = key
+                latest_rl_resp = loc_resp
+        robot_entries.append(
+            RobotMapState(
+                robot_uid=robot.robot_uid,
+                name=robot.name,
+                online=online,
+                location_status=status,
+                latest_location=loc_resp,
+            )
+        )
     return FarmMapResponse(
         generated_at=now,
         farm_boundary=fb_resp,
         zones=zone_resps,
         sensor_positions=sp_resps,
         latest_robot_location=latest_rl_resp,
-        robot_locations_count=len(robot_locs),
+        robot_locations_count=robot_locations_count,
+        robots=robot_entries,
     )
+
+
+@router.get("/farms/map", response_model=FarmMapResponse, tags=["M07 Location"])
+def farm_map(
+    ctx: AuthContext = Depends(location_access),
+    db: Session = Depends(get_db),
+):
+    return _build_farm_map(db, ctx.user)
 
 
 @router.get("/farms/location/stream", tags=["M07 Location"])
@@ -455,23 +558,41 @@ async def location_stream(
 ):
     """Interim SSE transport for location updates (M12 MQTT pending).
 
-    Filters events strictly to robots accessible by the authenticated user and
-    advances its cursor only via ``recent_events_since`` so no events are
-    dropped between polling intervals.
+    Emits an initial ``snapshot`` event with the caller's authorized map
+    state, then incremental domain events with sequence IDs. Supports
+    ``Last-Event-ID`` resume. Events are filtered strictly to accessible
+    robots and owner-scoped farm events, and malformed events are skipped.
     """
     allowed_ids = robot_service.accessible_robot_ids(db, ctx.user)
+    actor_id = ctx.user.id
+    snapshot_cursor = latest_seq()
+    snapshot = _build_farm_map(db, ctx.user)
+    resume_cursor = snapshot_cursor
+    last_event_id_header = request.headers.get("last-event-id")
+    if last_event_id_header and last_event_id_header.isdigit():
+        parsed = int(last_event_id_header)
+        if 0 <= parsed <= snapshot_cursor:
+            resume_cursor = parsed
 
     async def gen():
-        cursor = latest_seq()
+        yield (
+            f"id: {snapshot_cursor}\nevent: snapshot\n"
+            f"data: {snapshot.model_dump_json()}\n\n"
+        )
+        cursor = resume_cursor
         while True:
             if await request.is_disconnected():
                 break
             events, cursor = recent_events_since(
-                since_seq=cursor, allowed_robot_ids=allowed_ids
+                since_seq=cursor,
+                allowed_robot_ids=allowed_ids,
+                actor_user_id=actor_id,
             )
             if events:
                 for ev in events:
-                    yield f"data: {json.dumps(ev)}\n\n"
+                    seq = ev.get("seq", cursor)
+                    ev_type = ev.get("type", "update")
+                    yield f"id: {seq}\nevent: {ev_type}\ndata: {json.dumps(ev)}\n\n"
             else:
                 yield ": keepalive\n\n"
             await asyncio.sleep(2)

@@ -88,11 +88,13 @@ SECURITY_EVENT_TYPES = {
     "farm_boundary_created",
     "farm_boundary_updated",
     "farm_boundary_verified",
+    "farm_boundary_deleted",
     "farm_zone_created",
     "farm_zone_updated",
     "farm_zone_deactivated",
     "robot_location_ingested",
     "robot_location_replayed",
+    "robot_location_out_of_order",
     "sensor_position_upserted",
 }
 

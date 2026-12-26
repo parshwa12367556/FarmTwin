@@ -691,18 +691,21 @@ def get_location_overview(
     db: Session, *, ctx: AuthContext
 ) -> LocationOverviewResponse:
     from app.services.location_service import (
-        freshness_for_location,
         get_location_overview_data,
+        list_robot_location_states,
     )
 
-    fb, zones, sensor_positions, robot_locs, last_update = get_location_overview_data(
+    now = utcnow()
+    fb, zones, sensor_positions, _robot_locs, last_update = get_location_overview_data(
         db, actor=ctx.user
     )
+    states = list_robot_location_states(db, actor=ctx.user, now=now)
     zone_count = len(zones)
     sensor_count = len(sensor_positions)
-    now = utcnow()
     rl_items = []
-    for robot, rl, _age, _status in robot_locs:
+    for robot, rl, _age, freshness, online, status in states:
+        if rl is None:
+            continue
         rl_items.append(
             RobotLocationItem(
                 robot_uid=robot.robot_uid,
@@ -711,12 +714,16 @@ def get_location_overview(
                 accuracy_meters=rl.accuracy_meters,
                 last_update_at=_utc(rl.received_at),
                 location_available=True,
+                online=online,
+                location_status=status,
+                freshness=freshness,
             )
         )
     latest_rl_item = None
     fresh = "no_data"
-    if robot_locs:
-        robot, rl, _age, _status = robot_locs[0]
+    latest_state = next((item for item in states if item[1] is not None), None)
+    if latest_state is not None:
+        robot, rl, _age, freshness, online, status = latest_state
         latest_rl_item = RobotLocationItem(
             robot_uid=robot.robot_uid,
             latitude=rl.latitude,
@@ -724,8 +731,11 @@ def get_location_overview(
             accuracy_meters=rl.accuracy_meters,
             last_update_at=_utc(rl.received_at),
             location_available=True,
+            online=online,
+            location_status=status,
+            freshness=freshness,
         )
-        _age_sec, fresh = freshness_for_location(rl, now)
+        fresh = freshness
     return LocationOverviewResponse(
         generated_at=now,
         integration=LOCATION_MODULE,

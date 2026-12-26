@@ -56,9 +56,11 @@ def poll_events(
     since_seq: int,
     allowed_robot_ids: set[int] | None,
     actor_user_id: int | None,
+    farm_id: int | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     return recent_events_since(
         since_seq=since_seq,
         allowed_robot_ids=allowed_robot_ids,
         actor_user_id=actor_user_id,
+        farm_id=farm_id,
     )

@@ -8,10 +8,11 @@ not yet implemented (M08/M09/M10/M12/M17) are surfaced honestly as
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -19,6 +20,7 @@ from app.core.exceptions import AppError, validation_error
 from app.database.base import ensure_utc, utcnow
 from app.models.device import Device, RobotDeviceAssociation
 from app.models.location import FarmBoundary, FarmZone, RobotLocation, SensorPosition
+from app.models.digital_twin import DigitalTwinSnapshot, DigitalTwinState
 from app.models.movement import ACTIVE_MOVEMENT_STATUSES, MovementCommand, RobotControlState
 from app.models.robot import Robot
 from app.models.user import User
@@ -156,6 +158,39 @@ def _active_devices_by_robot(
     for robot_id, device in rows:
         mapping.setdefault(robot_id, device)
     return mapping
+
+
+def _robots_for_farm(
+    db: Session,
+    fb: FarmBoundary,
+    robots: list[Robot],
+) -> list[Robot]:
+    if not robots:
+        return []
+    boundary_count = int(db.scalar(select(func.count(FarmBoundary.id))) or 0)
+    if boundary_count <= 1:
+        return robots
+
+    farm_points = location_service._json_to_points(fb.boundary_json)
+    robot_ids = [r.id for r in robots]
+    devices_by_robot = _active_devices_by_robot(db, robot_ids)
+    matching: list[Robot] = []
+    for robot in robots:
+        belongs = False
+        dev = devices_by_robot.get(robot.id)
+        if dev is not None:
+            position = location_repo.get_sensor_position(db, dev.id)
+            if position is not None and position.farm_boundary_id == fb.id:
+                belongs = True
+        if not belongs:
+            latest = location_repo.get_latest_robot_location(db, robot.id)
+            if latest is not None:
+                belongs = location_service._point_in_polygon(
+                    (latest.latitude, latest.longitude), farm_points
+                )
+        if belongs:
+            matching.append(robot)
+    return matching
 
 
 def _accessible_devices_for_farm(
@@ -675,6 +710,82 @@ def _transport_info() -> RealtimeTransportInfo:
     return RealtimeTransportInfo(**digital_twin_transport.current_transport().to_dict())
 
 
+def _sync_persistent_twin_state(
+    db: Session,
+    *,
+    fb: FarmBoundary,
+    robot_states: list[TwinRobotState],
+    now: datetime,
+) -> None:
+    """Persist authoritative derived robot twin state and one snapshot per change."""
+    for state in robot_states:
+        robot = db.scalars(
+            select(Robot).where(Robot.robot_uid == state.robot_uid)
+        ).first()
+        if robot is None:
+            continue
+        state_json = json.dumps(
+            state.model_dump(mode="json"),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        twin_state = db.scalars(
+            select(DigitalTwinState).where(DigitalTwinState.robot_id == robot.id)
+        ).first()
+        if twin_state is None:
+            twin_state = DigitalTwinState(
+                robot_id=robot.id,
+                farm_boundary_id=fb.id,
+                operational_mode=state.movement_state,
+                sync_status=(
+                    "synced"
+                    if state.online
+                    else "offline"
+                    if state.connection_status == "offline"
+                    else "stale"
+                    if state.connection_status == "stale"
+                    else "no_data"
+                ),
+                source="derived",
+                state_json=state_json,
+                revision=1,
+                last_synced_at=now,
+            )
+            db.add(twin_state)
+            db.flush()
+        elif twin_state.state_json != state_json:
+            twin_state.revision += 1
+            twin_state.farm_boundary_id = fb.id
+            twin_state.operational_mode = state.movement_state
+            twin_state.sync_status = (
+                "synced"
+                if state.online
+                else "offline"
+                if state.connection_status == "offline"
+                else "stale"
+                if state.connection_status == "stale"
+                else "no_data"
+            )
+            twin_state.source = "derived"
+            twin_state.state_json = state_json
+            twin_state.last_synced_at = now
+        else:
+            twin_state.last_synced_at = now
+            twin_state.updated_at = now
+            continue
+
+        db.add(
+            DigitalTwinSnapshot(
+                robot_id=robot.id,
+                revision=twin_state.revision,
+                sync_status=twin_state.sync_status,
+                state_json=state_json,
+                reason="digital_twin_state_sync",
+            )
+        )
+    db.commit()
+
+
 # ---------------------------------------------------------------------------
 # Public service functions
 # ---------------------------------------------------------------------------
@@ -692,7 +803,8 @@ def list_accessible_farms(db: Session, *, actor: User) -> FarmTwinListResponse:
     for fb in boundaries:
         zones = location_repo.list_zones(db, fb.id)
         positions = location_repo.list_sensor_positions_by_farm(db, fb.id)
-        devices = _accessible_devices_for_farm(db, actor, fb, robots, positions)
+        farm_robots = _robots_for_farm(db, fb, robots)
+        devices = _accessible_devices_for_farm(db, actor, fb, farm_robots, positions)
         items.append(
             FarmSummaryItem(
                 farm_id=fb.id,
@@ -704,7 +816,7 @@ def list_accessible_farms(db: Session, *, actor: User) -> FarmTwinListResponse:
                 status=fb.status,
                 revision=fb.revision,
                 zone_count=len(zones),
-                robot_count=len(robots),
+                robot_count=len(farm_robots),
                 sensor_count=len(devices),
                 updated_at=ensure_utc(fb.updated_at),
             )
@@ -723,7 +835,8 @@ def get_farm_twin_state(
     positions = location_repo.list_sensor_positions_by_farm(db, fb.id)
     pos_by_device_id = {sp.device_id: sp for sp in positions}
 
-    robots = _accessible_robots(db, actor)
+    all_robots = _accessible_robots(db, actor)
+    robots = _robots_for_farm(db, fb, all_robots)
     robot_ids = [r.id for r in robots]
     devices = _accessible_devices_for_farm(db, actor, fb, robots, positions)
     # Farm scoping: a device positioned on a different farm must not appear on
@@ -794,6 +907,13 @@ def get_farm_twin_state(
         )
         for dev in devices
     ]
+
+    _sync_persistent_twin_state(
+        db,
+        fb=fb,
+        robot_states=robot_states,
+        now=now,
+    )
 
     allowed = robot_service.accessible_robot_ids(db, actor)
     return FarmTwinStateResponse(
@@ -918,7 +1038,9 @@ def list_farm_twin_history(
     if since_utc is not None and until_utc is not None and since_utc > until_utc:
         raise validation_error("since", "Start timestamp must be before end timestamp")
 
-    robots = _accessible_robots(db, actor)
+    all_robots = _accessible_robots(db, actor)
+    fb = _accessible_farm_boundary_by_id(db, actor, farm_id)
+    robots = _robots_for_farm(db, fb, all_robots)
     if robot_uid is not None:
         target = next((r for r in robots if r.robot_uid == robot_uid), None)
         if target is None:
@@ -986,5 +1108,15 @@ def authorized_stream_context(
 ) -> tuple[FarmTwinStateResponse, set[int] | None, int]:
     """Authorize farm access and return (initial_snapshot, allowed_robot_ids, actor_id)."""
     snapshot = get_farm_twin_state(db, actor=actor, farm_id=farm_id)
-    allowed_robot_ids = robot_service.accessible_robot_ids(db, actor)
+    actor_allowed = robot_service.accessible_robot_ids(db, actor)
+    fb = _accessible_farm_boundary_by_id(db, actor, farm_id)
+    farm_robot_ids = {robot.id for robot in _robots_for_farm(
+        db,
+        fb,
+        _accessible_robots(db, actor),
+    )}
+    if actor_allowed is None:
+        allowed_robot_ids = farm_robot_ids
+    else:
+        allowed_robot_ids = actor_allowed.intersection(farm_robot_ids)
     return snapshot, allowed_robot_ids, actor.id

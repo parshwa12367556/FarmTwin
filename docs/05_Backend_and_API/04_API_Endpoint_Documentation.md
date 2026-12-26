@@ -49,3 +49,7 @@ The existing FT documentation set remains the source of truth until the owner ap
 | Ref | Item |
 |---|---|
 | DEC-014 | Relation between this numbered tree and the FT-DOC / FT-PM set |
+
+## 6. M07 mutation authorization
+
+The following M07 configuration routes require the `settings:manage` permission: create/update/delete farm boundary, create/update/deactivate farm zone, and create/update sensor position. Viewer and operator roles do not receive this permission and must receive HTTP 403. Read routes remain governed by `dashboard:view` or `history:view`.

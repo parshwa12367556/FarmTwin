@@ -280,6 +280,9 @@ class RobotLocationItem(BaseModel):
     accuracy_meters: float | None
     last_update_at: datetime | None
     location_available: bool
+    online: bool | None = None
+    location_status: str | None = None
+    freshness: str | None = None
 
 
 class LocationOverviewResponse(BaseModel):

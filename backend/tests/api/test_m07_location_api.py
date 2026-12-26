@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from tests.conftest import PASSWORD, auth_headers, login
 
@@ -338,3 +338,278 @@ def test_location_overview_and_map_with_populated_robot_data(client, seed_users)
         headers=admin,
     )
     assert hist_bad.status_code == 422, hist_bad.text
+
+
+FARM_A = [
+    {"latitude": 13.0800, "longitude": 100.9800},
+    {"latitude": 13.0800, "longitude": 100.9820},
+    {"latitude": 13.0820, "longitude": 100.9820},
+    {"latitude": 13.0820, "longitude": 100.9800},
+]
+
+INNER_A = [
+    {"latitude": 13.0804, "longitude": 100.9804},
+    {"latitude": 13.0804, "longitude": 100.9814},
+    {"latitude": 13.0814, "longitude": 100.9814},
+    {"latitude": 13.0814, "longitude": 100.9804},
+]
+
+SMALL_SHIFT = [
+    {"latitude": 13.0800, "longitude": 100.9800},
+    {"latitude": 13.0800, "longitude": 100.9808},
+    {"latitude": 13.0808, "longitude": 100.9808},
+    {"latitude": 13.0808, "longitude": 100.9800},
+]
+
+EXPANDED = [
+    {"latitude": 13.0800, "longitude": 100.9800},
+    {"latitude": 13.0800, "longitude": 100.9830},
+    {"latitude": 13.0830, "longitude": 100.9830},
+    {"latitude": 13.0830, "longitude": 100.9800},
+]
+
+
+def _robot_and_device(client, admin, name="Gps"):
+    rr = client.post(
+        "/api/v1/robots", headers=admin, json={"name": f"{name} Robot", "current_password": PASSWORD}
+    )
+    assert rr.status_code == 201, rr.text
+    robot_uid = rr.json()["robot_uid"]
+    dr = client.post(
+        "/api/v1/devices",
+        headers=admin,
+        json={"name": f"{name} Device", "robot_uid": robot_uid, "current_password": PASSWORD},
+    )
+    assert dr.status_code == 201, dr.text
+    dev = dr.json()
+    return robot_uid, dev["device_id"], dev["device_secret"]
+
+
+def _gps_post(client, did, secret, msg_id, ts=None, **extra):
+    body = {
+        "schema_version": "1",
+        "msg_id": msg_id,
+        "ts": ts or datetime.now(timezone.utc).isoformat(),
+        "latitude": 13.0810,
+        "longitude": 100.9810,
+        "accuracy_meters": 4.0,
+        "fix_quality": "3d",
+    }
+    body.update(extra)
+    return client.post(
+        f"/api/v1/devices/{did}/location",
+        headers={"X-Device-Id": did, "X-Device-Secret": secret},
+        json=body,
+    )
+
+
+def test_boundary_patch_zone_guard_delete_and_zone_geometry_update(client, seed_users, db):
+    from sqlalchemy import select
+
+    from app.models.location import FarmBoundary, SensorPosition
+
+    admin = _token(client, "adminuser")
+    r = _create_boundary(client, admin, farm_name="Edit Farm", boundary=FARM_A)
+    assert r.status_code == 201, r.text
+    farm_id = r.json()["farm_boundary_id"]
+
+    # Metadata-only update keeps the boundary revision.
+    meta = client.patch(
+        "/api/v1/farms/boundary",
+        headers=admin,
+        json={"farm_name": "Renamed Farm", "utara_number": "UT-42"},
+    )
+    assert meta.status_code == 200, meta.text
+    assert meta.json()["farm_name"] == "Renamed Farm"
+    assert meta.json()["utara_number"] == "UT-42"
+    assert meta.json()["revision"] == 1
+
+    zr = client.post("/api/v1/farms/zones", headers=admin, json={"name": "Keep", "boundary": INNER_A})
+    assert zr.status_code == 201, zr.text
+    zid = zr.json()["zone_id"]
+
+    # A boundary change that leaves an active zone outside is rejected.
+    shrink = client.patch(
+        "/api/v1/farms/boundary",
+        headers=admin,
+        json={"boundary": SMALL_SHIFT, "change_reason": "Shrink"},
+    )
+    assert shrink.status_code == 409, shrink.text
+    assert shrink.json()["error"] == "zones_outside_new_boundary"
+
+    # Zone geometry update is validated and recalculates area.
+    outside_zone = [
+        {"latitude": 13.0800, "longitude": 100.9800},
+        {"latitude": 13.0800, "longitude": 100.9850},
+        {"latitude": 13.0850, "longitude": 100.9850},
+        {"latitude": 13.0850, "longitude": 100.9800},
+    ]
+    bad_zone = client.patch(
+        f"/api/v1/farms/zones/{zid}",
+        headers=admin,
+        json={"boundary": outside_zone},
+    )
+    assert bad_zone.status_code == 422, bad_zone.text
+    new_zone = [
+        {"latitude": 13.0802, "longitude": 100.9802},
+        {"latitude": 13.0802, "longitude": 100.9806},
+        {"latitude": 13.0806, "longitude": 100.9806},
+        {"latitude": 13.0806, "longitude": 100.9802},
+    ]
+    zu = client.patch(f"/api/v1/farms/zones/{zid}", headers=admin, json={"boundary": new_zone})
+    assert zu.status_code == 200, zu.text
+    assert zu.json()["area_sqm"] < zr.json()["area_sqm"]
+
+    # Expanded boundary update creates a revision.
+    expand = client.patch(
+        "/api/v1/farms/boundary",
+        headers=admin,
+        json={"boundary": EXPANDED, "change_reason": "Expand field"},
+    )
+    assert expand.status_code == 200, expand.text
+    assert expand.json()["revision"] == 2
+    assert expand.json()["status"] == "draft"
+    revs = client.get("/api/v1/farms/boundary/revisions", headers=admin)
+    assert revs.status_code == 200
+    assert len(revs.json()) == 1
+    assert revs.json()[0]["revision"] == 1
+
+    # Sensor position linked to the farm loses the link on boundary delete.
+    dev_r = _create_device(client, admin)
+    assert dev_r.status_code == 201
+    did = dev_r.json()["device_id"]
+    pos = client.put(
+        f"/api/v1/devices/{did}/position",
+        headers=admin,
+        json={"latitude": 13.0805, "longitude": 100.9805, "farm_zone_id": zid},
+    )
+    assert pos.status_code == 200, pos.text
+
+    deleted = client.delete("/api/v1/farms/boundary", headers=admin)
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json() == {"deleted": True, "farm_boundary_id": farm_id}
+    assert client.get("/api/v1/farms/boundary", headers=admin).status_code == 404
+    assert client.get("/api/v1/farms/zones", headers=admin).json() == []
+    assert client.get("/api/v1/farms/boundary/revisions", headers=admin).json() == []
+    assert db.scalars(select(FarmBoundary).where(FarmBoundary.id == farm_id)).first() is None
+    sp = db.scalars(select(SensorPosition).where(SensorPosition.farm_zone_id.is_(None))).first()
+    assert sp is not None
+
+
+def test_gps_out_of_order_replay_and_no_fix_rejected(client, seed_users):
+    admin = _token(client, "adminuser")
+    robot_uid, did, secret = _robot_and_device(client, admin)
+    now = datetime.now(timezone.utc)
+    assert _gps_post(client, did, secret, "gps-order-0001", ts=now.isoformat()).status_code == 200
+
+    older = (now - timedelta(seconds=60)).isoformat()
+    out_of_order = _gps_post(client, did, secret, "gps-order-0002", ts=older)
+    assert out_of_order.status_code == 409, out_of_order.text
+    assert out_of_order.json()["error"] == "out_of_order_timestamp"
+
+    replay = _gps_post(client, did, secret, "gps-order-0001", ts=now.isoformat())
+    assert replay.status_code == 409, replay.text
+    assert replay.json()["error"] == "replay_detected"
+
+    no_fix = _gps_post(
+        client, did, secret, "gps-order-0003", ts=(now + timedelta(seconds=1)).isoformat(), fix_quality="none"
+    )
+    assert no_fix.status_code == 422, no_fix.text
+    assert no_fix.json()["error"] == "no_gps_fix"
+
+    hist = client.get(f"/api/v1/robots/{robot_uid}/locations", headers=admin)
+    assert hist.status_code == 200
+    assert hist.json()["total"] == 1
+
+
+def test_farm_map_states_and_m03_online_status(client, seed_users, db):
+    from datetime import timedelta
+
+    from sqlalchemy import select
+
+    from app.models.device import Device
+    from app.models.location import RobotLocation
+
+    admin = _token(client, "adminuser")
+    _create_boundary(client, admin, farm_name="State Farm", boundary=FARM_A)
+
+    # Robot without an associated device -> unknown state, no location.
+    rr0 = client.post(
+        "/api/v1/robots", headers=admin, json={"name": "No Device", "current_password": PASSWORD}
+    )
+    assert rr0.status_code == 201
+    uid_unknown = rr0.json()["robot_uid"]
+
+    uid, did, secret = _robot_and_device(client, admin, name="State")
+    hb = client.post(
+        f"/api/v1/devices/{did}/heartbeat",
+        headers={"X-Device-Id": did, "X-Device-Secret": secret},
+        json={"message_id": "hb-state-0001"},
+    )
+    assert hb.status_code == 200, hb.text
+
+    mp = client.get("/api/v1/farms/map", headers=admin)
+    assert mp.status_code == 200, mp.text
+    robots = {r["robot_uid"]: r for r in mp.json()["robots"]}
+    assert robots[uid_unknown]["location_status"] == "unknown"
+    assert robots[uid_unknown]["latest_location"] is None
+    assert robots[uid]["location_status"] == "no_fix"
+    assert robots[uid]["online"] is True
+
+    assert _gps_post(client, did, secret, "gps-state-0001").status_code == 200
+    mp2 = client.get("/api/v1/farms/map", headers=admin)
+    robots2 = {r["robot_uid"]: r for r in mp2.json()["robots"]}
+    assert robots2[uid]["location_status"] == "online"
+    latest = robots2[uid]["latest_location"]
+    assert latest["location_status"] == "online"
+    assert latest["robot_online"] is True
+    assert latest["freshness"] == "fresh"
+
+    ov = client.get("/api/v1/dashboard/location-overview", headers=admin)
+    assert ov.status_code == 200, ov.text
+    latest_ov = ov.json()["latest_robot_location"]
+    assert latest_ov["robot_uid"] == uid
+    assert latest_ov["online"] is True
+    assert latest_ov["location_status"] == "online"
+    assert latest_ov["freshness"] == "fresh"
+
+    # Backdate both location and heartbeat -> stale location + offline robot.
+    old = datetime.now(timezone.utc) - timedelta(seconds=900)
+    rl = db.scalars(select(RobotLocation).where(RobotLocation.message_id == "gps-state-0001")).one()
+    rl.received_at = old
+    rl.device_timestamp = old
+    dev = db.scalars(select(Device).where(Device.device_id == did)).one()
+    dev.last_seen_at = old
+    db.commit()
+
+    mp3 = client.get("/api/v1/farms/map", headers=admin)
+    robots3 = {r["robot_uid"]: r for r in mp3.json()["robots"]}
+    assert robots3[uid]["location_status"] == "offline"
+    assert robots3[uid]["latest_location"]["freshness"] == "stale"
+    assert robots3[uid]["latest_location"]["location_status"] == "offline"
+    ov3 = client.get("/api/v1/dashboard/location-overview", headers=admin)
+    assert ov3.json()["freshness"] == "stale"
+    assert ov3.json()["latest_robot_location"]["online"] is False
+
+
+def test_m11_digital_twin_reads_m07_gps_state(client, seed_users):
+    admin = _token(client, "adminuser")
+    br = _create_boundary(client, admin, farm_name="Twin Farm", boundary=FARM_A)
+    assert br.status_code == 201
+    farm_id = br.json()["farm_boundary_id"]
+    uid, did, secret = _robot_and_device(client, admin, name="Twin")
+    assert client.post(
+        f"/api/v1/devices/{did}/heartbeat",
+        headers={"X-Device-Id": did, "X-Device-Secret": secret},
+        json={"message_id": "hb-twin-0001"},
+    ).status_code == 200
+    assert _gps_post(client, did, secret, "gps-twin-0001", latitude=13.0811, longitude=100.9812).status_code == 200
+
+    state = client.get(f"/api/v1/digital-twin/farms/{farm_id}/state", headers=admin)
+    assert state.status_code == 200, state.text
+    body = state.json()
+    twin_robot = next(r for r in body["robots"] if r["robot_uid"] == uid)
+    assert twin_robot["gps"]["location_available"] is True
+    assert twin_robot["gps"]["latitude"] == 13.0811
+    assert twin_robot["gps"]["longitude"] == 100.9812
+    assert twin_robot["gps"]["freshness"] == "fresh"

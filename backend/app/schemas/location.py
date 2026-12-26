@@ -32,6 +32,15 @@ class FarmBoundaryCreateRequest(_StrictModel):
     change_reason: str | None = Field(default=None, max_length=200)
 
 
+class FarmBoundaryUpdateRequest(_StrictModel):
+    farm_name: str | None = Field(default=None, min_length=1, max_length=120)
+    utara_number: str | None = Field(default=None, max_length=64)
+    boundary: list[CoordinatePoint] | None = Field(
+        default=None, min_length=4, max_length=2000
+    )
+    change_reason: str | None = Field(default=None, max_length=200)
+
+
 class FarmBoundaryVerifyRequest(_StrictModel):
     current_password: str = Field(min_length=1, max_length=1024)
 
@@ -48,6 +57,9 @@ class FarmZoneUpdateRequest(_StrictModel):
     zone_type: str | None = Field(default=None, max_length=40)
     crop: str | None = Field(default=None, max_length=80)
     status: ZoneStatus | None = None
+    boundary: list[CoordinatePoint] | None = Field(
+        default=None, min_length=4, max_length=2000
+    )
 
 
 class RobotLocationIngestRequest(_StrictModel):
@@ -126,6 +138,8 @@ class RobotLocationResponse(BaseModel):
     received_at: UtcDatetime
     freshness: str
     age_seconds: int | None
+    robot_online: bool | None = None
+    location_status: str | None = None
 
 
 class SensorPositionResponse(BaseModel):
@@ -141,6 +155,14 @@ class SensorPositionResponse(BaseModel):
     updated_at: UtcDatetime
 
 
+class RobotMapState(BaseModel):
+    robot_uid: str
+    name: str
+    online: bool | None = None
+    location_status: str
+    latest_location: RobotLocationResponse | None = None
+
+
 class FarmMapResponse(BaseModel):
     generated_at: UtcDatetime
     farm_boundary: FarmBoundaryResponse | None
@@ -148,3 +170,4 @@ class FarmMapResponse(BaseModel):
     sensor_positions: list[SensorPositionResponse]
     latest_robot_location: RobotLocationResponse | None
     robot_locations_count: int
+    robots: list[RobotMapState] = []

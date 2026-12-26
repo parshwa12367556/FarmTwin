@@ -28,9 +28,10 @@ from app.models.location import (
 )
 from app.models.robot import Robot
 from app.models.user import User
-from app.repositories import device_repo, location_repo, robot_repo
+from app.repositories import dashboard_repo, device_repo, location_repo, robot_repo
 from app.schemas.location import (
     FarmBoundaryCreateRequest,
+    FarmBoundaryUpdateRequest,
     FarmZoneCreateRequest,
     FarmZoneUpdateRequest,
     RobotLocationIngestRequest,
@@ -124,7 +125,12 @@ def validate_polygon(points: list[tuple[float, float]]) -> None:
 
 
 def calculate_area_sqm(points: list[tuple[float, float]]) -> float:
-    """Calculate polygon area in square meters using equirectangular projection."""
+    """Calculate polygon area in square meters using equirectangular projection.
+
+    This is the stored FarmTwin area method (mean-latitude scaling). It is
+    accurate for farm-scale parcels; see ``calculate_area_sqm_geodesic`` for
+    the spherical reference used in tests and documentation.
+    """
     ring = _normalize_ring(points)
     if len(ring) < 3:
         return 0.0
@@ -138,6 +144,37 @@ def calculate_area_sqm(points: list[tuple[float, float]]) -> float:
     for i in range(len(xs) - 1):
         area += xs[i] * ys[i + 1] - xs[i + 1] * ys[i]
     return abs(area) / 2.0
+
+
+EARTH_MEAN_RADIUS_M = 6371008.8
+
+
+def calculate_area_sqm_geodesic(points: list[tuple[float, float]]) -> float:
+    """Reference polygon area in square meters on a spherical Earth.
+
+    Uses the spherical-excess (line-integral) formula on the mean Earth
+    radius. This is a reference for accuracy checks only; stored boundary and
+    zone areas remain on the existing equirectangular method for API
+    compatibility. For authoritative land records or billing, use an
+    ellipsoidal geodesic library (for example GeographicLib) instead.
+    """
+    ring = _normalize_ring(points)
+    if len(ring) < 3:
+        return 0.0
+    total = 0.0
+    for i in range(len(ring)):
+        lat1, lon1 = ring[i]
+        lat2, lon2 = ring[(i + 1) % len(ring)]
+        phi1 = math.radians(lat1)
+        phi2 = math.radians(lat2)
+        dlon = math.radians(lon2 - lon1)
+        # Normalize the longitude difference to [-pi, pi] across the antimeridian.
+        if dlon > math.pi:
+            dlon -= 2 * math.pi
+        elif dlon < -math.pi:
+            dlon += 2 * math.pi
+        total += dlon * (math.sin(phi1) + math.sin(phi2))
+    return abs(total) * (EARTH_MEAN_RADIUS_M ** 2) / 2.0
 
 
 def _points_to_json(points: list[tuple[float, float]]) -> str:
@@ -168,6 +205,7 @@ def create_farm_boundary(
     area = calculate_area_sqm(points)
     existing = _accessible_farm_boundary(db, actor)
     if existing is not None:
+        _ensure_zones_within_boundary(db, existing.id, points)
         reason = (
             payload.change_reason.strip()
             if payload.change_reason and payload.change_reason.strip()
@@ -211,6 +249,7 @@ def create_farm_boundary(
                     "status": existing.status,
                 },
                 farm_owner_user_id=existing.user_id,
+                farm_id=existing.id,
             )
         except Exception as exc:
             logger.debug("boundary_event_publish_failed: %s", exc)
@@ -244,6 +283,7 @@ def create_farm_boundary(
                 "status": fb.status,
             },
             farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
         )
     except Exception as exc:
         logger.debug("boundary_event_publish_failed: %s", exc)
@@ -282,6 +322,7 @@ def verify_farm_boundary(
                 "status": fb.status,
             },
             farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
         )
     except Exception as exc:
         logger.debug("boundary_event_publish_failed: %s", exc)
@@ -297,6 +338,119 @@ def list_boundary_revisions(db: Session, actor: User) -> list[FarmBoundaryRevisi
     if fb is None:
         return []
     return location_repo.list_boundary_revisions(db, fb.id)
+
+
+def update_farm_boundary(
+    db: Session,
+    *,
+    actor: User,
+    payload: FarmBoundaryUpdateRequest,
+    ip_address: str | None = None,
+) -> FarmBoundary:
+    fb = _accessible_farm_boundary(db, actor)
+    if fb is None:
+        raise AppError(404, "not_found")
+    if payload.farm_name is None and payload.utara_number is None and payload.boundary is None:
+        raise validation_error("body", "At least one of farm_name, utara_number or boundary is required")
+    if payload.farm_name is not None:
+        farm_name = payload.farm_name.strip()
+        if not farm_name:
+            raise validation_error("farm_name", "Farm name must not be blank")
+        fb.farm_name = farm_name
+    if payload.utara_number is not None:
+        fb.utara_number = payload.utara_number.strip() or None
+    geometry_changed = payload.boundary is not None
+    if geometry_changed:
+        points = _to_points(payload.boundary)
+        validate_polygon(points)
+        _ensure_zones_within_boundary(db, fb.id, points)
+        area = calculate_area_sqm(points)
+        reason = (
+            payload.change_reason.strip()
+            if payload.change_reason and payload.change_reason.strip()
+            else "boundary updated"
+        )
+        rev = FarmBoundaryRevision(
+            farm_boundary_id=fb.id,
+            revision=fb.revision,
+            boundary_json=fb.boundary_json,
+            area_sqm=fb.area_sqm,
+            area_acres=fb.area_acres,
+            status=fb.status,
+            changed_by_user_id=actor.id,
+            change_reason=reason,
+        )
+        location_repo.add_boundary_revision(db, rev)
+        fb.boundary_json = _points_to_json(points)
+        fb.area_sqm = area
+        fb.area_acres = area / SQM_PER_ACRE
+        fb.status = "draft"
+        fb.verified_at = None
+        fb.verified_by_user_id = None
+        fb.revision = fb.revision + 1
+    audit_service.record_event(
+        db,
+        "farm_boundary_updated",
+        actor_user_id=actor.id,
+        ip_address=ip_address,
+        metadata={
+            "farm_name": fb.farm_name,
+            "revision": fb.revision,
+            "geometry_changed": geometry_changed,
+        },
+    )
+    db.commit()
+    db.refresh(fb)
+    try:
+        publish_location_event(
+            {
+                "type": "boundary.updated",
+                "farm_id": fb.id,
+                "revision": fb.revision,
+                "status": fb.status,
+            },
+            farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
+        )
+    except Exception as exc:
+        logger.debug("boundary_event_publish_failed: %s", exc)
+    return fb
+
+
+def delete_farm_boundary(
+    db: Session,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+) -> int:
+    """Delete the caller's farm boundary.
+
+    Existing DB foreign keys delete zones and revisions (CASCADE) and keep
+    sensor rows with their farm/zone links set to NULL (SET NULL).
+    """
+    fb = _accessible_farm_boundary(db, actor)
+    if fb is None:
+        raise AppError(404, "not_found")
+    boundary_id = fb.id
+    owner_id = fb.user_id
+    audit_service.record_event(
+        db,
+        "farm_boundary_deleted",
+        actor_user_id=actor.id,
+        ip_address=ip_address,
+        metadata={"farm_boundary_id": boundary_id, "farm_name": fb.farm_name},
+    )
+    db.delete(fb)
+    db.commit()
+    try:
+        publish_location_event(
+            {"type": "boundary.deleted", "farm_id": boundary_id},
+            farm_owner_user_id=owner_id,
+            farm_id=boundary_id,
+        )
+    except Exception as exc:
+        logger.debug("boundary_event_publish_failed: %s", exc)
+    return boundary_id
 
 
 def _point_in_polygon(pt: tuple[float, float], poly: list[tuple[float, float]]) -> bool:
@@ -326,10 +480,64 @@ def _point_in_polygon(pt: tuple[float, float], poly: list[tuple[float, float]]) 
     return inside
 
 
+def _proper_segments_intersect(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+    d: tuple[float, float],
+) -> bool:
+    """True only when two segments cross strictly inside both segments.
+
+    Touching at a vertex or sharing a boundary edge is allowed so a zone may
+    touch the farm boundary without being rejected as outside.
+    """
+    def cross(o: tuple[float, float], p: tuple[float, float], q: tuple[float, float]) -> float:
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+
+    d1 = cross(c, d, a)
+    d2 = cross(c, d, b)
+    d3 = cross(a, b, c)
+    d4 = cross(a, b, d)
+    return (
+        ((d1 > _EPSILON and d2 < -_EPSILON) or (d1 < -_EPSILON and d2 > _EPSILON))
+        and ((d3 > _EPSILON and d4 < -_EPSILON) or (d3 < -_EPSILON and d4 > _EPSILON))
+    )
+
+
 def _polygon_within(
     inner: list[tuple[float, float]], outer: list[tuple[float, float]]
 ) -> bool:
-    return all(_point_in_polygon(pt, outer) for pt in _normalize_ring(inner))
+    inner_ring = _normalize_ring(inner)
+    outer_ring = _normalize_ring(outer)
+    if len(inner_ring) < 3 or len(outer_ring) < 3:
+        return False
+    if not all(_point_in_polygon(pt, outer_ring) for pt in inner_ring):
+        return False
+    # A vertex-only check can pass when an edge cuts across a concave notch.
+    ni, no = len(inner_ring), len(outer_ring)
+    for i in range(ni):
+        a = inner_ring[i]
+        b = inner_ring[(i + 1) % ni]
+        for j in range(no):
+            c = outer_ring[j]
+            d = outer_ring[(j + 1) % no]
+            if _proper_segments_intersect(a, b, c, d):
+                return False
+    return True
+
+
+def _active_zones(db: Session, fb_id: int) -> list[FarmZone]:
+    return [z for z in location_repo.list_zones(db, fb_id) if z.status == "active"]
+
+
+def _ensure_zones_within_boundary(
+    db: Session, fb_id: int, new_points: list[tuple[float, float]]
+) -> None:
+    """Reject a boundary change that would leave active zones outside the farm."""
+    for zone in _active_zones(db, fb_id):
+        zone_points = _json_to_points(zone.boundary_json)
+        if not _polygon_within(zone_points, new_points):
+            raise AppError(409, "zones_outside_new_boundary")
 
 
 def create_farm_zone(
@@ -384,6 +592,7 @@ def create_farm_zone(
                 "status": zone.status,
             },
             farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
         )
     except Exception as exc:
         logger.debug("zone_event_publish_failed: %s", exc)
@@ -422,6 +631,16 @@ def update_farm_zone(
         zone.crop = payload.crop.strip() or None
     if payload.status is not None:
         zone.status = payload.status
+    if payload.boundary is not None:
+        points = _to_points(payload.boundary)
+        validate_polygon(points)
+        farm_points = _json_to_points(fb.boundary_json)
+        if not _polygon_within(points, farm_points):
+            raise AppError(422, "zone_outside_farm")
+        area = calculate_area_sqm(points)
+        zone.boundary_json = _points_to_json(points)
+        zone.area_sqm = area
+        zone.area_acres = area / SQM_PER_ACRE
     try:
         audit_service.record_event(
             db,
@@ -444,6 +663,7 @@ def update_farm_zone(
                 "status": zone.status,
             },
             farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
         )
     except Exception as exc:
         logger.debug("zone_event_publish_failed: %s", exc)
@@ -482,6 +702,7 @@ def deactivate_farm_zone(
                 "status": zone.status,
             },
             farm_owner_user_id=fb.user_id,
+            farm_id=fb.id,
         )
     except Exception as exc:
         logger.debug("zone_event_publish_failed: %s", exc)
@@ -534,6 +755,8 @@ def ingest_robot_location(
     )
     if payload.schema_version != "1":
         raise validation_error("schema_version", "Unsupported schema version")
+    if payload.fix_quality == "none":
+        raise AppError(422, "no_gps_fix")
     recorded_at = ensure_utc(payload.ts)
     if recorded_at is None:
         raise validation_error("ts", "Timestamp is required")
@@ -554,6 +777,22 @@ def ingest_robot_location(
         )
         db.commit()
         raise AppError(409, "replay_detected")
+    latest = location_repo.get_latest_robot_location(db, robot.id)
+    if latest is not None:
+        latest_ts = ensure_utc(latest.device_timestamp)
+        if latest_ts is not None and recorded_at < latest_ts:
+            audit_service.record_event(
+                db,
+                "robot_location_out_of_order",
+                ip_address=source_ip,
+                metadata={
+                    "robot_uid": robot.robot_uid,
+                    "device_id": device.device_id,
+                    "msg_id": payload.msg_id,
+                },
+            )
+            db.commit()
+            raise AppError(409, "out_of_order_timestamp")
     rl = RobotLocation(
         robot_id=robot.id,
         device_id=device.id,
@@ -598,6 +837,12 @@ def ingest_robot_location(
         raise AppError(409, "replay_detected") from None
     db.refresh(rl)
     try:
+        position = location_repo.get_sensor_position(db, device.id)
+        position_farm = (
+            location_repo.get_farm_boundary(db, position.farm_boundary_id)
+            if position is not None and position.farm_boundary_id is not None
+            else None
+        )
         publish_location_event(
             {
                 "type": "location.updated",
@@ -611,6 +856,8 @@ def ingest_robot_location(
                 "freshness": "fresh",
             },
             robot_id=robot.id,
+            farm_owner_user_id=position_farm.user_id if position_farm is not None else None,
+            farm_id=position_farm.id if position_farm is not None else None,
         )
     except Exception as exc:
         logger.debug("location_event_publish_failed: %s", exc)
@@ -727,6 +974,7 @@ def upsert_sensor_position(
             },
             robot_id=assoc.robot_id if assoc is not None else None,
             farm_owner_user_id=fb.user_id if fb is not None else actor.id,
+            farm_id=result.farm_boundary_id,
         )
     except Exception as exc:
         logger.debug("sensor_position_event_publish_failed: %s", exc)
@@ -779,3 +1027,90 @@ def get_location_overview_data(db: Session, *, actor: User):
         reverse=True,
     )
     return fb, zones, sensor_positions, robot_locs, last_update
+
+
+# ---- Location state ----
+
+
+def _robot_online(
+    devices: list, now: datetime, timeout_seconds: int
+) -> bool | None:
+    if not devices:
+        return None
+    for device in devices:
+        if device.status != "active" or device.last_seen_at is None:
+            continue
+        seen = ensure_utc(device.last_seen_at)
+        if seen is not None and (now - seen).total_seconds() <= timeout_seconds:
+            return True
+    return False
+
+
+def location_status_for(
+    *,
+    online: bool | None,
+    rl: RobotLocation | None,
+    freshness: str,
+) -> str:
+    """Return a clear robot location state.
+
+    States: ``online`` (online device with a fresh GPS fix), ``stale`` (online
+    device, last fix older than the freshness threshold), ``no_fix`` (online
+    device without a valid fix yet), ``offline`` (no active device heartbeat),
+    ``unknown`` (no associated device). Invalid telemetry is rejected at
+    ingestion and never stored.
+    """
+    if online is None:
+        return "unknown"
+    if not online:
+        return "offline"
+    if rl is None or rl.fix_quality == "none":
+        return "no_fix"
+    if freshness == "fresh":
+        return "online"
+    if freshness == "stale":
+        return "stale"
+    return "unknown"
+
+
+def list_robot_location_states(
+    db: Session, *, actor: User, now: datetime | None = None
+) -> list[tuple[Robot, RobotLocation | None, int | None, str, bool | None, str]]:
+    """Return every accessible robot with its latest location and status.
+
+    Ordered by latest received GPS time (newest first); robots without any
+    location come last in robot ID order.
+    """
+    now = now or utcnow()
+    allowed = robot_service.accessible_robot_ids(db, actor)
+    if allowed is None:
+        robots = list(db.scalars(select(Robot).order_by(Robot.id)).all())
+    elif allowed:
+        robots = list(
+            db.scalars(select(Robot).where(Robot.id.in_(sorted(allowed))).order_by(Robot.id)).all()
+        )
+    else:
+        robots = []
+    settings = get_settings()
+    device_map = dashboard_repo.active_devices_by_robot(db, [r.id for r in robots])
+    states: list[tuple[Robot, RobotLocation | None, int | None, str, bool | None, str]] = []
+    for robot in robots:
+        rl = location_repo.get_latest_robot_location(db, robot.id)
+        age, freshness = freshness_for_location(rl, now)
+        online = _robot_online(
+            device_map.get(robot.id, []), now, settings.heartbeat_timeout_seconds
+        )
+        status = location_status_for(online=online, rl=rl, freshness=freshness)
+        states.append((robot, rl, age, freshness, online, status))
+
+    def _sort_key(item):
+        robot, rl, *_rest = item
+        received = ensure_utc(rl.received_at) if rl is not None else None
+        return (
+            0 if rl is not None else 1,
+            -(received.timestamp()) if received is not None else 0.0,
+            robot.id,
+        )
+
+    states.sort(key=_sort_key)
+    return states

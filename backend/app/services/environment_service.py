@@ -26,7 +26,7 @@ from app.models.environment import (
     EnvironmentThreshold,
 )
 from app.models.user import User
-from app.repositories import device_repo, environment_repo
+from app.repositories import device_repo, environment_repo, location_repo
 from app.schemas.environment import (
     DeviceEnvironmentThresholdResponse,
     EnvironmentHistoryResponse,
@@ -377,6 +377,7 @@ def process_environment_telemetry(
         from app.core.location_events import publish_location_event
 
         assoc = device_repo.get_active_association_for_device(db, device.id)
+        position = location_repo.get_sensor_position(db, device.id)
         publish_location_event(
             {
                 "type": "environment.updated",
@@ -389,6 +390,14 @@ def process_environment_telemetry(
                 "rain_status": reading.rain_status,
             },
             robot_id=assoc.robot_id if assoc is not None else None,
+            farm_owner_user_id=(
+                location_repo.get_farm_boundary(db, position.farm_boundary_id).user_id
+                if position is not None
+                and position.farm_boundary_id is not None
+                and location_repo.get_farm_boundary(db, position.farm_boundary_id) is not None
+                else None
+            ),
+            farm_id=position.farm_boundary_id if position is not None else None,
         )
     except Exception as exc:
         import logging

@@ -164,3 +164,84 @@ def test_location_events_cursor_and_robot_filtering():
     assert [e["robot_uid"] for e in next_events] == ["rb-2"]
     assert next_cursor == start + 4
     reset_events()
+
+
+def _square(lat: float, lon: float, side_deg: float):
+    half = side_deg / 2.0
+    return [
+        (lat - half, lon - half),
+        (lat - half, lon + half),
+        (lat + half, lon + half),
+        (lat + half, lon - half),
+    ]
+
+
+def test_area_method_matches_spherical_reference_at_farm_scale():
+    # Reference checks at multiple latitudes and parcel sizes. Equirectangular
+    # uses 111139 m/deg vs the spherical mean radius (~111195 m/deg), so a
+    # constant ~-0.10% offset is expected for farm-scale parcels.
+    for side in (0.001, 0.01, 0.1, 1.0):
+        for lat in (0.0, 13.08, 45.0, 60.0, 75.0):
+            pts = _square(lat, 100.0, side)
+            equi = location_service.calculate_area_sqm(pts)
+            ref = location_service.calculate_area_sqm_geodesic(pts)
+            assert ref > 0
+            rel_err = abs(equi - ref) / ref
+            assert rel_err < 0.002, (side, lat, equi, ref, rel_err)
+    # Even very large extents stay within a documented sub-percent band.
+    for lat in (0.0, 45.0, 60.0):
+        pts = _square(lat, 100.0, 20.0)
+        rel_err = abs(location_service.calculate_area_sqm(pts) - location_service.calculate_area_sqm_geodesic(pts)) / location_service.calculate_area_sqm_geodesic(pts)
+        assert rel_err < 0.006
+
+
+def test_polygon_within_rejects_edge_crossing_concave_notch():
+    # U-shaped farm with a notch open at the top.
+    outer = [
+        (0.0, 0.0),
+        (0.0, 3.0),
+        (1.0, 3.0),
+        (1.0, 1.0),
+        (2.0, 1.0),
+        (2.0, 3.0),
+        (3.0, 3.0),
+        (3.0, 0.0),
+    ]
+    # All four vertices are inside the arms, but the top edge crosses the notch.
+    bridging = [
+        (0.4, 2.4),
+        (0.4, 2.6),
+        (2.6, 2.6),
+        (2.6, 2.4),
+    ]
+    assert location_service._polygon_within(bridging, outer) is False
+    # A zone fully inside one arm is accepted.
+    inner = [
+        (0.2, 0.2),
+        (0.2, 0.8),
+        (0.8, 0.8),
+        (0.8, 0.2),
+    ]
+    assert location_service._polygon_within(inner, outer) is True
+    # Sharing a farm boundary edge is allowed.
+    touching = [
+        (0.0, 0.2),
+        (0.0, 0.8),
+        (0.5, 0.8),
+        (0.5, 0.2),
+    ]
+    assert location_service._polygon_within(touching, outer) is True
+
+
+def test_location_status_for_states():
+    from app.models.location import RobotLocation
+
+    rl_fresh = RobotLocation(fix_quality="3d")
+    rl_no_fix = RobotLocation(fix_quality="none")
+    assert location_service.location_status_for(online=None, rl=None, freshness="no_data") == "unknown"
+    assert location_service.location_status_for(online=False, rl=rl_fresh, freshness="fresh") == "offline"
+    assert location_service.location_status_for(online=True, rl=None, freshness="no_data") == "no_fix"
+    assert location_service.location_status_for(online=True, rl=rl_no_fix, freshness="fresh") == "no_fix"
+    assert location_service.location_status_for(online=True, rl=rl_fresh, freshness="fresh") == "online"
+    assert location_service.location_status_for(online=True, rl=rl_fresh, freshness="stale") == "stale"
+    assert location_service.location_status_for(online=True, rl=rl_fresh, freshness="no_data") == "unknown"

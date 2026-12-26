@@ -82,6 +82,7 @@ Evidence lives in the evidence folder (to be created in PH-04) and is referenced
 | ST-API-06 | No state write from UI | Try to POST a sensor value or device state from dashboard route | No such write path exists; route returns 404 or 405 | 342 |
 | ST-API-07 | Command authorization and interlock | Viewer sends movement command; operator sends command while E-stop active or device offline | Viewer refused; unsafe command refused with `stopped_safety`, no MQTT publish | 345 |
 | ST-API-08 | Security event log | Trigger login failure, role change, device disable, interlock refusal, settings change | Each appears in the log with UTC time, user, event type | 351 |
+| ST-API-09 | M07 mutation permission | Viewer and operator call boundary, zone and sensor-position create/update/delete routes | All mutation requests return 403; no record is changed | 303, 327 |
 | ST-RATE-01 | API limits | Send rapid login, upload and command requests over the configured limit | Extra requests refused (429) after limit; service stays up | 331 |
 | ST-RATE-02 | Command burst alert | Simulate a burst above the configured rate | Detection logged and alert raised (proposed) | 353 |
 

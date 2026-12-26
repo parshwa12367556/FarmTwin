@@ -108,6 +108,8 @@ function streamTwinFarm(farmId, handlers = {}) {
           }
           if (eventType === "snapshot" && handlers.onSnapshot) {
             handlers.onSnapshot(parsed);
+          } else if (eventType === "sync" && handlers.onSync) {
+            handlers.onSync(parsed);
           } else if (handlers.onEvent) {
             handlers.onEvent(eventType, parsed);
           }

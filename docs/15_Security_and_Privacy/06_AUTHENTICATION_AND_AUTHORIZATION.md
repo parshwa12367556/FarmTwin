@@ -90,6 +90,8 @@ Role names per the addendum: farmer/viewer, operator, administrator (DEC-007 fin
 | Change settings and thresholds | No | No | Yes | No |
 | Change own role | No | No | No | No |
 
+M07 farm boundaries, zones and sensor positions are privileged configuration mutations. They require `settings:manage` (administrator only in the approved roles), so viewer and operator API users cannot create, update, delete or place these records. Read-only map, location history and dashboard access remains governed by `dashboard:view` or `history:view`.
+
 Rules:
 
 1. The backend checks the role on every route and on every WebSocket subscription (SEC-303). A hidden button is not a control.
