@@ -201,7 +201,7 @@ def _accessible_devices_for_farm(
 
 def _polygon_centroid(points: list[tuple[float, float]]) -> CoordinatePoint | None:
     ring = location_service._normalize_ring(points)
-    if not ring:
+    if len(ring) < 3:
         return None
     lat = sum(p[0] for p in ring) / len(ring)
     lon = sum(p[1] for p in ring) / len(ring)
@@ -359,21 +359,30 @@ def _build_robot_state(
         now=now,
         timeout_seconds=heartbeat_timeout,
     )
+    # An open M06 command describes intent, not confirmed physical motion.
+    # Report it only while the device is actually online; otherwise the twin
+    # must show the telemetry state, not a command that may have expired.
+    has_open_command = (
+        active_cmd is not None and active_cmd.status in ACTIVE_MOVEMENT_STATUSES
+    )
     if control_state is not None and control_state.emergency_stop_active:
         movement_state = "emergency_stop"
     elif control_state is not None and control_state.obstacle_stop_active:
         movement_state = "obstacle_stop"
-    elif active_cmd is not None and active_cmd.status in ACTIVE_MOVEMENT_STATUSES:
+    elif has_open_command and online:
         movement_state = active_cmd.status
     elif device is None:
         movement_state = "unknown"
     elif online:
         movement_state = "idle"
+    elif conn_status == "stale":
+        movement_state = "stale"
     else:
         movement_state = "offline"
 
-    direction = active_cmd.action if active_cmd is not None else None
-    speed_percent = active_cmd.speed_percent if active_cmd is not None else None
+    command_is_live = has_open_command and online
+    direction = active_cmd.action if command_is_live else None
+    speed_percent = active_cmd.speed_percent if command_is_live else None
     gps_age, gps_freshness = location_service.freshness_for_location(
         latest_loc, now, stale_seconds=location_stale_seconds
     )
@@ -449,18 +458,21 @@ def _build_robot_state(
 
 
 def _worst_freshness(items: list[TwinReadingField], device_status: str) -> str:
+    """Sensor-level freshness: the worst state across its readings.
+
+    Per-reading freshness stays available in ``readings``; this aggregate only
+    drives the map/3D marker color, so the twin never shows a sensor as fresh
+    when part of its telemetry is stale.
+    """
     if device_status != "active":
         return "disabled"
     if not items:
         return "no_data"
     states = {i.freshness for i in items}
-    if "fresh" in states:
-        return "fresh"
-    if "stale" in states:
-        return "stale"
-    if "invalid" in states:
-        return "invalid"
-    return "no_data"
+    for state in ("invalid", "no_data", "stale"):
+        if state in states:
+            return state
+    return "fresh"
 
 
 def _build_sensor_item(
@@ -714,6 +726,22 @@ def get_farm_twin_state(
     robots = _accessible_robots(db, actor)
     robot_ids = [r.id for r in robots]
     devices = _accessible_devices_for_farm(db, actor, fb, robots, positions)
+    # Farm scoping: a device positioned on a different farm must not appear on
+    # this farm twin (relevant for administrators, who see every farm).
+    if devices:
+        all_positions = list(
+            db.scalars(
+                select(SensorPosition).where(
+                    SensorPosition.device_id.in_([d.id for d in devices])
+                )
+            ).all()
+        )
+        position_farm = {p.device_id: p.farm_boundary_id for p in all_positions}
+        devices = [
+            d
+            for d in devices
+            if position_farm.get(d.id) in (None, fb.id)
+        ]
     device_ids = [d.id for d in devices]
     device_map = {d.id: d for d in devices}
 

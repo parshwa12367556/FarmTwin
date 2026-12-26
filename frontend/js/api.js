@@ -61,10 +61,18 @@ function streamTwinFarm(farmId, handlers = {}) {
         if (handlers.onAuthError) handlers.onAuthError();
         return;
       }
+      if (res.status === 403 || res.status === 404) {
+        // Not authorized for this farm: retrying cannot help.
+        closed = true;
+        if (handlers.onStatus) handlers.onStatus("fault", "Farm not accessible");
+        if (handlers.onFatal) handlers.onFatal("Farm not accessible (HTTP " + res.status + ")");
+        return;
+      }
       if (!res.ok || !res.body) {
         throw new Error("SSE stream failed: HTTP " + res.status);
       }
       if (handlers.onStatus) handlers.onStatus("connected", "Live (interim SSE — M12 MQTT pending)");
+      if (handlers.onConnected) handlers.onConnected();
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();

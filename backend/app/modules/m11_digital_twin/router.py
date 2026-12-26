@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.rate_limit import enforce_digital_twin_read_rate_limit
 from app.database.session import get_db
 from app.permissions.dependencies import AuthContext, require_permission
@@ -177,9 +179,11 @@ async def stream_twin_farm(
             resume_cursor = parsed
 
     async def gen():
+        refresh_seconds = get_settings().digital_twin_stream_refresh_seconds
         snapshot_json = snapshot.model_dump_json()
         yield f"id: {snapshot.event_cursor}\nevent: snapshot\ndata: {snapshot_json}\n\n"
         cursor = resume_cursor
+        last_emit = time.monotonic()
         while True:
             if await request.is_disconnected():
                 break
@@ -193,6 +197,11 @@ async def stream_twin_farm(
                     seq = ev.get("seq", cursor)
                     ev_type = ev.get("type", "update")
                     yield f"id: {seq}\nevent: {ev_type}\ndata: {json.dumps(ev)}\n\n"
+                last_emit = time.monotonic()
+            elif time.monotonic() - last_emit >= refresh_seconds:
+                # No id line: a sync hint must not move the client cursor.
+                yield f"event: sync\ndata: {json.dumps({'type': 'sync'})}\n\n"
+                last_emit = time.monotonic()
             else:
                 yield ": keepalive\n\n"
             await asyncio.sleep(2)

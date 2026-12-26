@@ -9,8 +9,9 @@ FastAPI backend for FarmTwin. Implemented modules:
 - M05 Environmental Monitoring under `app/modules/m05_environment/`.
 - M06 Robot Movement and Control under `app/modules/m06_movement/`.
 - M07 GPS Tracking and Farm Mapping under `app/modules/m07_location/`.
+- M11 Real-Time Digital Twin under `app/modules/m11_digital_twin/`.
 
-Other modules (M08..M22) are not implemented.
+Other modules (M08..M10, M12..M22) are not implemented.
 
 ## Setup
 
@@ -62,6 +63,9 @@ python -m uvicorn app.main:app --port 8000
   `FT_LOCATION_INGEST_RATE_LIMIT_PER_MINUTE` (default 120),
   `FT_LOCATION_RATE_LIMIT_PER_MINUTE` (default 120) and
   `FT_LOCATION_TELEMETRY_MAX_REQUEST_BODY_BYTES` (default 4096).
+- M11 adds digital twin settings in `.env.example`:
+  `FT_DIGITAL_TWIN_RATE_LIMIT_PER_MINUTE` (default 120) and
+  `FT_DIGITAL_TWIN_STREAM_REFRESH_SECONDS` (default 30, range 5..3600).
 
 ## Security configuration
 
@@ -173,6 +177,31 @@ python -m uvicorn app.main:app --port 8000
 - Before migrating an existing database, follow the M01 backup procedure in
   `../docs/backend/M01_Backup_Restore_Procedure.md`.
 
+## M11 overview
+
+- Read-only digital twin APIs under `/api/v1/digital-twin`: accessible farms
+  (`GET /digital-twin/farms`), farm metadata
+  (`GET /digital-twin/farms/{farm_id}`), farm state
+  (`GET /digital-twin/farms/{farm_id}/state`), single robot
+  (`GET /digital-twin/robots/{robot_uid}`), sensors
+  (`GET /digital-twin/farms/{farm_id}/sensors`, filters
+  `positioned_only`, `sensor_type`, `limit`, `offset`), GPS history
+  (`GET /digital-twin/farms/{farm_id}/history`, filters `robot_uid`,
+  `since`, `until`, `limit`, `offset`) and interim SSE stream
+  (`GET /digital-twin/farms/{farm_id}/stream`, `snapshot` first, then
+  scoped events, supports `Last-Event-ID`).
+- User endpoints enforce M01 `dashboard:view` (`history:view` on history)
+  and M11 per-user rate limiting. The twin is read-only and never accepts
+  client-side state edits or computed positions.
+- Data comes from M02/M04/M05/M06/M07. M08, M09, M10, M12 and M17 are
+  reported as `not_integrated` with honest placeholders. Real-time
+  transport is interim SSE; M12 MQTT integration is pending.
+- Frontend views in `../frontend/js/twin_app.js`, `twin_map.js` and
+  `twin_3d.js` use server state only and keep the bearer token in the
+  `Authorization` header of the SSE `fetch()` request.
+- M11 adds no migration; models are defined in the overall schema revision
+  `a8b4c2d9e1f3`.
+
 ## M07 overview
 
 - GPS tracking and farm mapping APIs under `/api/v1`: farm boundary
@@ -221,6 +250,9 @@ Documentation is in `../docs/backend/`:
 - M07: `M07_Module_Specification.md`, `M07_Technical_Architecture.md`,
   `M07_API.md`, `M07_Database_Design.md`, `M07_Security_Controls.md`,
   `M07_Test_Results.md`, `M07_Implementation_Record.md`
+- M11: `M11_Module_Specification.md`, `M11_Technical_Architecture.md`,
+  `M11_API.md`, `M11_Database_Design.md`, `M11_Security_Controls.md`,
+  `M11_Test_Results.md`, `M11_Implementation_Record.md`
 - Scan evidence: `evidence/`
 
 Note: the existing empty `backend/routes/` and `backend/services/` folders

@@ -98,8 +98,25 @@
     }
 
     setData(state) {
+      const previousFarm = this.state && this.state.farm ? this.state.farm.farm_id : null;
       this.state = state;
+      const nextFarm = state && state.farm ? state.farm.farm_id : null;
+      if (nextFarm !== previousFarm) this._fitToFarm();
       this.render();
+    }
+
+    _fitToFarm() {
+      const geo = this._makeGeoOrigin();
+      const boundary = (this.state && this.state.farm && this.state.farm.boundary) || [];
+      if (!geo || boundary.length < 3) return;
+      const m = boundary.map((p) => geo.toXZ(p.latitude, p.longitude));
+      const span = Math.max(
+        Math.max(...m.map((p) => Math.abs(p.x))) * 2,
+        Math.max(...m.map((p) => Math.abs(p.z))) * 2
+      );
+      this.targetX = 0;
+      this.targetZ = 0;
+      this.distance = Math.max(10, Math.min(260, span * 0.8));
     }
 
     setLayers(layers) {
@@ -403,7 +420,11 @@
         ctx.fillText("No farm boundary registered in M07 — showing robot model at reference origin only.", 12, 22);
       } else if (awaitingGps) {
         ctx.fillStyle = "#f0883e";
-        ctx.fillText("GPS unavailable for one or more robots — positioned at farm centroid reference.", 12, 22);
+        ctx.fillText(
+          "GPS unavailable — one or more robots are drawn at the farm reference point, NOT at their real position.",
+          12,
+          22
+        );
       }
     }
   }

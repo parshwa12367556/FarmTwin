@@ -121,6 +121,9 @@ class Settings(BaseSettings):
     digital_twin_rate_limit_per_minute: int = Field(
         default=120, ge=1, le=10000
     )
+    # Interval between lightweight state-refresh events on the interim SSE
+    # stream so client freshness labels age correctly without extra polling.
+    digital_twin_stream_refresh_seconds: int = Field(default=30, ge=5, le=3600)
 
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"

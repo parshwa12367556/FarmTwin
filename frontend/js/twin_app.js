@@ -17,6 +17,8 @@
   let activeViewMode = "split"; // split | 2d | 3d
   let refreshTimer = null;
   let layers = { zones: true, sensors: true, robots: true, history: true };
+  let lastRenderSignature = null;
+  let hasConnectedOnce = false;
 
   function el(id) { return document.getElementById(id); }
 
@@ -220,9 +222,13 @@
         : "";
       const gps = robot.gps || {};
       const sub = robot.subsystems || {};
-      const gpsText = gps.location_available
-        ? `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)} (±${gps.accuracy_meters ?? "—"} m)`
-        : "No GPS fix available";
+      let gpsText = "No GPS fix available (M07 has no location record)";
+      if (gps.location_available) {
+        const coords = `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)} (±${gps.accuracy_meters ?? "—"} m)`;
+        gpsText = gps.freshness === "fresh"
+          ? coords
+          : `Last known position (${gps.freshness}): ${coords}`;
+      }
       panel.innerHTML = `
         ${compHeader}
         <h3>Robot: ${esc(robot.name || robot.robot_uid)}</h3>
@@ -264,11 +270,37 @@
     }
   }
 
+  function stateSignature(state) {
+    // Cheap structural signature: skip full map/3D rebuilds when nothing that
+    // is drawn changed (duplicate events, sync hints, repeated snapshots).
+    return JSON.stringify({
+      f: state.farm ? [state.farm.revision, state.farm.updated_at, state.farm.status] : null,
+      z: (state.zones || []).map((z) => [z.zone_id, z.status, z.sensor_ids]),
+      r: (state.robots || []).map((r) => [
+        r.robot_uid,
+        r.connection_status,
+        r.movement_state,
+        r.gps ? [r.gps.freshness, r.gps.received_at, r.gps.latitude, r.gps.longitude] : null,
+      ]),
+      s: (state.sensors || []).map((s) => [
+        s.device_id,
+        s.freshness,
+        s.connection_status,
+        s.last_reading_at,
+        s.position_available,
+      ]),
+    });
+  }
+
   function applyState(state) {
     currentState = state;
     ensureRenderers();
-    if (mapView) mapView.setData(state, currentHistory);
-    if (scene3d) scene3d.setData(state);
+    const signature = stateSignature(state);
+    if (signature !== lastRenderSignature) {
+      lastRenderSignature = signature;
+      if (mapView) mapView.setData(state, currentHistory);
+      if (scene3d) scene3d.setData(state);
+    }
     renderSummaryStrip();
     renderUnpositionedSensors();
     renderQuickLists();
@@ -327,6 +359,8 @@
     currentFarmId = farmId;
     selectedItem = null;
     currentHistory = [];
+    lastRenderSignature = null;
+    hasConnectedOnce = false;
     renderInspector();
     loadHistory(farmId);
 
@@ -334,6 +368,20 @@
       onStatus: (state, label) => setStreamBadge(state, label),
       onSnapshot: (snap) => applyState(snap),
       onEvent: () => scheduleIncrementalRefresh(),
+      onConnected: () => {
+        // Reconnected: resync so a backend restart or dropped events cannot
+        // leave stale client state on screen.
+        if (hasConnectedOnce) scheduleIncrementalRefresh();
+        hasConnectedOnce = true;
+      },
+      onFatal: (message) => {
+        stopStream();
+        const emptyMsg = el("twinEmptyNotice");
+        if (emptyMsg) {
+          emptyMsg.textContent = message;
+          emptyMsg.classList.remove("hidden");
+        }
+      },
       onAuthError: () => {
         stopStream();
         if (window.FarmTwinShowLogin) window.FarmTwinShowLogin();

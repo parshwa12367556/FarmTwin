@@ -87,7 +87,9 @@ def recent_events_since(
         new_cursor = _seq
         out: list[dict[str, Any]] = []
         for event in _events:
-            if event["seq"] <= since_seq:
+            seq = event.get("seq")
+            if not isinstance(seq, int) or seq <= since_seq:
+                # Skip malformed entries instead of failing the whole stream.
                 continue
             if not _is_authorized(
                 event,
