@@ -65,7 +65,7 @@ def test_m06_migration_upgrade_downgrade_and_reupgrade(tmp_path):
         version = connection.execute(
             "select version_num from alembic_version"
         ).fetchone()[0]
-        assert version == "f7a3b9c1d2e4"
+        assert version == "a8b4c2d9e1f3"
         assert connection.execute("select count(*) from movement_commands").fetchone()[0] == 0
         assert connection.execute("select count(*) from robot_control_states").fetchone()[0] == 0
         assert connection.execute("select count(*) from movement_safety_events").fetchone()[0] == 0

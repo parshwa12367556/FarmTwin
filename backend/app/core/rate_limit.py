@@ -53,6 +53,9 @@ movement_user_rate_limiter = SlidingWindowRateLimiter()
 movement_robot_rate_limiter = SlidingWindowRateLimiter()
 movement_device_rate_limiter = SlidingWindowRateLimiter()
 movement_read_rate_limiter = SlidingWindowRateLimiter()
+location_ingest_rate_limiter = SlidingWindowRateLimiter()
+location_read_rate_limiter = SlidingWindowRateLimiter()
+digital_twin_read_rate_limiter = SlidingWindowRateLimiter()
 
 
 def enforce_login_rate_limit(client_ip: str | None) -> None:
@@ -169,4 +172,30 @@ def enforce_movement_read_rate_limit(user_id: int) -> None:
     key = f"movement-read:{user_id}"
     movement_read_rate_limiter.check(
         key, settings.movement_read_rate_limit_per_minute, 60
+    )
+
+
+def enforce_location_ingest_rate_limit(
+    device_id: str, client_ip: str | None
+) -> None:
+    settings = get_settings()
+    key = f"location-ingest:{device_id}:{client_ip or 'unknown'}"
+    location_ingest_rate_limiter.check(
+        key, settings.location_ingest_rate_limit_per_minute, 60
+    )
+
+
+def enforce_location_read_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"location-read:{user_id}"
+    location_read_rate_limiter.check(
+        key, settings.location_rate_limit_per_minute, 60
+    )
+
+
+def enforce_digital_twin_read_rate_limit(user_id: int) -> None:
+    settings = get_settings()
+    key = f"digital-twin-read:{user_id}"
+    digital_twin_read_rate_limiter.check(
+        key, settings.digital_twin_rate_limit_per_minute, 60
     )

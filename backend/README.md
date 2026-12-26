@@ -8,8 +8,9 @@ FastAPI backend for FarmTwin. Implemented modules:
 - M04 Soil Monitoring under `app/modules/m04_soil/`.
 - M05 Environmental Monitoring under `app/modules/m05_environment/`.
 - M06 Robot Movement and Control under `app/modules/m06_movement/`.
+- M07 GPS Tracking and Farm Mapping under `app/modules/m07_location/`.
 
-Other modules (M07..M22) are not implemented.
+Other modules (M08..M22) are not implemented.
 
 ## Setup
 
@@ -56,6 +57,11 @@ python -m uvicorn app.main:app --port 8000
   `FT_MOVEMENT_READ_RATE_LIMIT_PER_MINUTE` (default 120),
   `FT_MOVEMENT_USER_RATE_LIMIT_PER_MINUTE` (default 120) and
   `FT_MOVEMENT_ROBOT_RATE_LIMIT_PER_MINUTE` (default 120).
+- M07 adds location settings in `.env.example`:
+  `FT_LOCATION_STALE_TIMEOUT_SECONDS` (default 300),
+  `FT_LOCATION_INGEST_RATE_LIMIT_PER_MINUTE` (default 120),
+  `FT_LOCATION_RATE_LIMIT_PER_MINUTE` (default 120) and
+  `FT_LOCATION_TELEMETRY_MAX_REQUEST_BODY_BYTES` (default 4096).
 
 ## Security configuration
 
@@ -93,9 +99,9 @@ python -m uvicorn app.main:app --port 8000
   token. Non-admin users see only assigned robots and their active devices.
 - M03 adds no tables and no migration; soil-overview reads M04 data and
   environment-overview reads M05 data.
-- Farm registry and modules M07/M08/M09/M10/M13/M17 are not implemented yet;
+- Farm registry and modules M08/M09/M10/M13/M17 are not implemented yet;
   their overview endpoints return status `not_integrated` with null or empty
-  data, never fabricated readings.
+  data, never fabricated readings. `location-overview` integrates M07 data.
 - Activity feed uses whitelisted M01/M02 audit events, pagination and safe
   summaries without secrets or raw metadata.
 
@@ -167,6 +173,31 @@ python -m uvicorn app.main:app --port 8000
 - Before migrating an existing database, follow the M01 backup procedure in
   `../docs/backend/M01_Backup_Restore_Procedure.md`.
 
+## M07 overview
+
+- GPS tracking and farm mapping APIs under `/api/v1`: farm boundary
+  (`POST`/`GET /farms/boundary`, `GET /farms/boundary/revisions`,
+  `POST /farms/boundary/verify`), zones (`POST`/`GET /farms/zones`,
+  `PATCH`/`DELETE /farms/zones/{zone_id}`), robot GPS ingestion and queries
+  (`POST /devices/{device_id}/location` with headers `X-Device-Id` and
+  `X-Device-Secret`, `GET /robots/{robot_uid}/location`,
+  `GET /robots/{robot_uid}/locations`), sensor positions
+  (`PUT /devices/{device_id}/position`, `GET /farms/positions`), farm map
+  (`GET /farms/map`), and interim SSE location stream
+  (`GET /farms/location/stream`, filtered strictly to the caller's accessible
+  robots).
+- User endpoints enforce M01 `dashboard:view` (`history:view` on robot
+  location history) and M07 per-user rate limiting; boundary/sensor
+  verification requires `settings:manage`, administrator role, and
+  `current_password`.
+- Migration: `f7a3b9c1d2e4` adds `farm_boundaries`, `farm_boundary_revisions`,
+  `farm_zones`, `robot_locations` and `sensor_positions` and is the current
+  Alembic head.
+- M07 data appears in M03 `/dashboard/location-overview` and summary (`M07`
+  `available`). Freshness uses `FT_LOCATION_STALE_TIMEOUT_SECONDS`.
+- Before migrating an existing database, follow the M01 backup procedure in
+  `../docs/backend/M01_Backup_Restore_Procedure.md`.
+
 Documentation is in `../docs/backend/`:
 
 - M01: `M01_*.md`
@@ -187,6 +218,9 @@ Documentation is in `../docs/backend/`:
 - M06: `M06_Module_Specification.md`, `M06_Technical_Architecture.md`,
   `M06_API.md`, `M06_Database_Design.md`, `M06_Security_Controls.md`,
   `M06_Test_Results.md`, `M06_Implementation_Record.md`
+- M07: `M07_Module_Specification.md`, `M07_Technical_Architecture.md`,
+  `M07_API.md`, `M07_Database_Design.md`, `M07_Security_Controls.md`,
+  `M07_Test_Results.md`, `M07_Implementation_Record.md`
 - Scan evidence: `evidence/`
 
 Note: the existing empty `backend/routes/` and `backend/services/` folders

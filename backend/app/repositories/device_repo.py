@@ -21,6 +21,13 @@ def get_device(db: Session, internal_id: int) -> Device | None:
     return db.get(Device, internal_id)
 
 
+def get_devices_by_ids(db: Session, internal_ids: set[int]) -> dict[int, Device]:
+    if not internal_ids:
+        return {}
+    rows = db.scalars(select(Device).where(Device.id.in_(internal_ids))).all()
+    return {device.id: device for device in rows}
+
+
 def get_device_by_public_id(db: Session, device_id: str) -> Device | None:
     return db.scalars(select(Device).where(Device.device_id == device_id)).first()
 

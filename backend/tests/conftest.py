@@ -45,17 +45,24 @@ os.environ["FT_MOVEMENT_DEVICE_RATE_LIMIT_PER_MINUTE"] = "120"
 os.environ["FT_MOVEMENT_READ_RATE_LIMIT_PER_MINUTE"] = "120"
 os.environ["FT_MOVEMENT_USER_RATE_LIMIT_PER_MINUTE"] = "120"
 os.environ["FT_MOVEMENT_ROBOT_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_LOCATION_STALE_TIMEOUT_SECONDS"] = "300"
+os.environ["FT_LOCATION_INGEST_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_LOCATION_RATE_LIMIT_PER_MINUTE"] = "120"
+os.environ["FT_LOCATION_TELEMETRY_MAX_REQUEST_BODY_BYTES"] = "4096"
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
+from app.core.location_events import reset_events as reset_location_events
 from app.core.rate_limit import (
     dashboard_rate_limiter,
     device_auth_rate_limiter,
     device_heartbeat_rate_limiter,
     environment_ingest_rate_limiter,
     environment_read_rate_limiter,
+    location_ingest_rate_limiter,
+    location_read_rate_limiter,
     movement_device_rate_limiter,
     movement_read_rate_limiter,
     movement_robot_rate_limiter,
@@ -149,10 +156,9 @@ def client(db_factory):
     movement_read_rate_limiter.reset()
     movement_robot_rate_limiter.reset()
     movement_user_rate_limiter.reset()
-    movement_device_rate_limiter.reset()
-    movement_read_rate_limiter.reset()
-    movement_robot_rate_limiter.reset()
-    movement_user_rate_limiter.reset()
+    location_ingest_rate_limiter.reset()
+    location_read_rate_limiter.reset()
+    reset_location_events()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -168,6 +174,9 @@ def client(db_factory):
     movement_read_rate_limiter.reset()
     movement_robot_rate_limiter.reset()
     movement_user_rate_limiter.reset()
+    location_ingest_rate_limiter.reset()
+    location_read_rate_limiter.reset()
+    reset_location_events()
 
 
 def login(client: TestClient, username: str, password: str = PASSWORD, mfa_code: str | None = None):

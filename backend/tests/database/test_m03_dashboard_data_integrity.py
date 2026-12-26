@@ -108,7 +108,7 @@ def test_m03_keeps_dashboard_stateless_and_schema_evolves_through_m04(tmp_path):
         version = connection.execute(
             "select version_num from alembic_version"
         ).fetchone()[0]
-        assert version == "f7a3b9c1d2e4"
+        assert version == "a8b4c2d9e1f3"
         assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
         assert (
             connection.execute("select count(*) from role_permissions").fetchone()[0]

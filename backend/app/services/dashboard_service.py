@@ -690,36 +690,42 @@ def get_power_overview(db: Session, *, ctx: AuthContext) -> PowerOverviewRespons
 def get_location_overview(
     db: Session, *, ctx: AuthContext
 ) -> LocationOverviewResponse:
-    from app.services.location_service import get_location_overview_data
-    fb, zones, sensor_positions, robot_locs, last_update = get_location_overview_data(db, actor=ctx.user)
+    from app.services.location_service import (
+        freshness_for_location,
+        get_location_overview_data,
+    )
+
+    fb, zones, sensor_positions, robot_locs, last_update = get_location_overview_data(
+        db, actor=ctx.user
+    )
     zone_count = len(zones)
     sensor_count = len(sensor_positions)
     now = utcnow()
     rl_items = []
-    for robot, rl, age, status in robot_locs:
-        rl_items.append(RobotLocationItem(
-            robot_uid=robot.robot_uid,
-            latitude=rl.latitude,
-            longitude=rl.longitude,
-            accuracy_meters=rl.accuracy_meters,
-            last_update_at=rl.received_at,
-            location_available=True,
-        ))
+    for robot, rl, _age, _status in robot_locs:
+        rl_items.append(
+            RobotLocationItem(
+                robot_uid=robot.robot_uid,
+                latitude=rl.latitude,
+                longitude=rl.longitude,
+                accuracy_meters=rl.accuracy_meters,
+                last_update_at=_utc(rl.received_at),
+                location_available=True,
+            )
+        )
     latest_rl_item = None
-    age_sec = None
     fresh = "no_data"
     if robot_locs:
-        robot, rl, age, status = robot_locs[0]
+        robot, rl, _age, _status = robot_locs[0]
         latest_rl_item = RobotLocationItem(
             robot_uid=robot.robot_uid,
             latitude=rl.latitude,
             longitude=rl.longitude,
             accuracy_meters=rl.accuracy_meters,
-            last_update_at=rl.received_at,
+            last_update_at=_utc(rl.received_at),
             location_available=True,
         )
-        age_sec = int((now - rl.received_at).total_seconds())
-        fresh = "fresh" if age_sec <= 300 else "stale"
+        _age_sec, fresh = freshness_for_location(rl, now)
     return LocationOverviewResponse(
         generated_at=now,
         integration=LOCATION_MODULE,
@@ -733,7 +739,7 @@ def get_location_overview(
         sensor_count=sensor_count,
         robot_locations=rl_items,
         latest_robot_location=latest_rl_item,
-        last_location_update=last_update,
+        last_location_update=_utc(last_update),
         location_available=fb is not None or len(rl_items) > 0,
         freshness=fresh,
     )

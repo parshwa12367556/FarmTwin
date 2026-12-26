@@ -97,7 +97,13 @@ def get_sensor_position(db: Session, device_id: int) -> SensorPosition | None:
 
 
 def list_sensor_positions_by_farm(db: Session, fb_id: int) -> list[SensorPosition]:
-    return list(db.scalars(select(SensorPosition).where(SensorPosition.farm_boundary_id == fb_id)).all())
+    return list(
+        db.scalars(
+            select(SensorPosition)
+            .where(SensorPosition.farm_boundary_id == fb_id)
+            .order_by(SensorPosition.id)
+        ).all()
+    )
 
 
 def upsert_sensor_position(db: Session, sp: SensorPosition) -> SensorPosition:

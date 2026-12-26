@@ -105,6 +105,23 @@ class Settings(BaseSettings):
         default=120, ge=1, le=10000
     )
 
+    # M07 GPS Tracking and Farm Mapping
+    location_stale_timeout_seconds: int = Field(default=300, ge=1, le=86400)
+    location_ingest_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    location_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+    location_telemetry_max_request_body_bytes: int = Field(
+        default=4096, ge=256, le=65536
+    )
+
+    # M11 Real-Time Digital Twin
+    digital_twin_rate_limit_per_minute: int = Field(
+        default=120, ge=1, le=10000
+    )
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

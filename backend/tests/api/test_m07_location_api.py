@@ -214,3 +214,127 @@ def test_location_overview_integration(client, seed_users):
 def test_unauth_location_overview(client, seed_users):
     r = client.get("/api/v1/dashboard/location-overview")
     assert r.status_code == 401, r.text
+
+
+def test_boundary_update_creates_revision_and_verify_resets(client, seed_users):
+    admin = _token(client, "adminuser")
+    pts = [
+        {"latitude": 13.0800, "longitude": 100.9800},
+        {"latitude": 13.0800, "longitude": 100.9810},
+        {"latitude": 13.0810, "longitude": 100.9810},
+        {"latitude": 13.0810, "longitude": 100.9800},
+    ]
+    r1 = _create_boundary(client, admin, farm_name="Rev Farm", boundary=pts)
+    assert r1.status_code == 201
+    assert r1.json()["revision"] == 1
+
+    rv = client.post("/api/v1/farms/boundary/verify", headers=admin, json={"current_password": PASSWORD})
+    assert rv.status_code == 200
+    assert rv.json()["status"] == "verified"
+
+    pts2 = [
+        {"latitude": 13.0800, "longitude": 100.9800},
+        {"latitude": 13.0800, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9800},
+    ]
+    r2 = client.post(
+        "/api/v1/farms/boundary",
+        headers=admin,
+        json={"farm_name": "Rev Farm v2", "boundary": pts2, "change_reason": "Expanded north field"},
+    )
+    assert r2.status_code == 201, r2.text
+    assert r2.json()["revision"] == 2
+    assert r2.json()["status"] == "draft"
+    assert r2.json()["area_sqm"] > r1.json()["area_sqm"]
+
+    revs = client.get("/api/v1/farms/boundary/revisions", headers=admin)
+    assert revs.status_code == 200
+    assert len(revs.json()) == 1
+    assert revs.json()[0]["revision"] == 1
+    assert revs.json()[0]["status"] == "verified"
+
+
+def test_zone_update_deactivate_and_duplicate_conflict(client, seed_users):
+    admin = _token(client, "adminuser")
+    pts = [
+        {"latitude": 13.0800, "longitude": 100.9800},
+        {"latitude": 13.0800, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9800},
+    ]
+    _create_boundary(client, admin, farm_name="ZoneOpsFarm", boundary=pts)
+    z1 = client.post("/api/v1/farms/zones", headers=admin, json={"name": "Plot A", "crop": "rice", "boundary": pts})
+    assert z1.status_code == 201, z1.text
+    zid = z1.json()["zone_id"]
+
+    dup = client.post("/api/v1/farms/zones", headers=admin, json={"name": "Plot A", "boundary": pts})
+    assert dup.status_code == 409, dup.text
+
+    upd = client.patch(f"/api/v1/farms/zones/{zid}", headers=admin, json={"crop": "wheat", "zone_type": "irrigated"})
+    assert upd.status_code == 200, upd.text
+    assert upd.json()["crop"] == "wheat"
+    assert upd.json()["zone_type"] == "irrigated"
+
+    deact = client.delete(f"/api/v1/farms/zones/{zid}", headers=admin)
+    assert deact.status_code == 200, deact.text
+    assert deact.json()["status"] == "inactive"
+
+
+def test_location_overview_and_map_with_populated_robot_data(client, seed_users):
+    admin = _token(client, "adminuser")
+    pts = [
+        {"latitude": 13.0800, "longitude": 100.9800},
+        {"latitude": 13.0800, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9820},
+        {"latitude": 13.0820, "longitude": 100.9800},
+    ]
+    _create_boundary(client, admin, farm_name="FullMap", boundary=pts)
+    robot_r = _create_robot(client, admin)
+    robot_uid = robot_r.json()["robot_uid"]
+    dev_r = _create_device(client, admin, robot_uid=robot_uid)
+    did = dev_r.json()["device_id"]
+    secret = dev_r.json()["device_secret"]
+
+    assert client.put(
+        f"/api/v1/devices/{did}/position",
+        headers=admin,
+        json={"latitude": 13.0805, "longitude": 100.9805, "verify": True, "current_password": PASSWORD},
+    ).status_code == 200
+
+    assert client.post(
+        f"/api/v1/devices/{did}/location",
+        headers={"X-Device-Id": did, "X-Device-Secret": secret},
+        json={
+            "schema_version": "1",
+            "msg_id": "gps-full-0001",
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "latitude": 13.0812,
+            "longitude": 100.9813,
+            "accuracy_meters": 2.5,
+            "fix_quality": "3d",
+        },
+    ).status_code == 200
+
+    ov = client.get("/api/v1/dashboard/location-overview", headers=admin)
+    assert ov.status_code == 200, ov.text
+    ov_body = ov.json()
+    assert ov_body["farm_boundary_available"] is True
+    assert ov_body["sensor_count"] == 1
+    assert ov_body["location_available"] is True
+    assert ov_body["freshness"] == "fresh"
+    assert ov_body["latest_robot_location"]["robot_uid"] == robot_uid
+
+    mp = client.get("/api/v1/farms/map", headers=admin)
+    assert mp.status_code == 200, mp.text
+    mp_body = mp.json()
+    assert mp_body["robot_locations_count"] == 1
+    assert len(mp_body["sensor_positions"]) == 1
+    assert mp_body["sensor_positions"][0]["status"] == "verified"
+
+    hist_bad = client.get(
+        f"/api/v1/robots/{robot_uid}/locations",
+        params={"since": "2026-12-26T10:00:00Z", "until": "2026-12-26T09:00:00Z"},
+        headers=admin,
+    )
+    assert hist_bad.status_code == 422, hist_bad.text
