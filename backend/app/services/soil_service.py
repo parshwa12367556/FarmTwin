@@ -327,6 +327,28 @@ def process_soil_telemetry(
     credential.last_used_at = now
     db.commit()
     db.refresh(reading)
+    try:
+        from app.core.location_events import publish_location_event
+
+        assoc = device_repo.get_active_association_for_device(db, device.id)
+        publish_location_event(
+            {
+                "type": "soil.updated",
+                "device_id": public_device_id,
+                "recorded_at": ensure_utc(reading.recorded_at).isoformat(),
+                "received_at": ensure_utc(reading.received_at).isoformat(),
+                "source": reading.source,
+                "soil_moisture_raw": reading.soil_moisture_raw,
+                "soil_ph_raw": reading.soil_ph_raw,
+                "soil_moisture_calibrated": reading.soil_moisture_calibrated,
+                "soil_ph_calibrated": reading.soil_ph_calibrated,
+            },
+            robot_id=assoc.robot_id if assoc is not None else None,
+        )
+    except Exception as exc:
+        import logging
+
+        logging.getLogger("farmtwin.m04").debug("soil_event_publish_failed: %s", exc)
     return SoilTelemetryResponse(
         accepted=True,
         device_id=public_device_id,

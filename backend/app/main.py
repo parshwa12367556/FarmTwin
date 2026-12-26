@@ -28,6 +28,7 @@ from app.modules.m04_soil.router import router as m04_router
 from app.modules.m05_environment.router import router as m05_router
 from app.modules.m06_movement.router import router as m06_router
 from app.modules.m07_location.router import router as m07_router
+from app.modules.m11_digital_twin.router import router as m11_router
 
 logger = logging.getLogger("farmtwin.api")
 
@@ -242,6 +243,7 @@ def create_app() -> FastAPI:
     app.include_router(m05_router, prefix="/api/v1")
     app.include_router(m06_router, prefix="/api/v1")
     app.include_router(m07_router, prefix="/api/v1")
+    app.include_router(m11_router, prefix="/api/v1")
     return app
 
 

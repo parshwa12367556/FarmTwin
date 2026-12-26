@@ -202,6 +202,18 @@ def create_farm_boundary(
         )
         db.commit()
         db.refresh(existing)
+        try:
+            publish_location_event(
+                {
+                    "type": "boundary.updated",
+                    "farm_id": existing.id,
+                    "revision": existing.revision,
+                    "status": existing.status,
+                },
+                farm_owner_user_id=existing.user_id,
+            )
+        except Exception as exc:
+            logger.debug("boundary_event_publish_failed: %s", exc)
         return existing
     fb = FarmBoundary(
         user_id=actor.id,
@@ -223,6 +235,18 @@ def create_farm_boundary(
     )
     db.commit()
     db.refresh(fb)
+    try:
+        publish_location_event(
+            {
+                "type": "boundary.updated",
+                "farm_id": fb.id,
+                "revision": fb.revision,
+                "status": fb.status,
+            },
+            farm_owner_user_id=fb.user_id,
+        )
+    except Exception as exc:
+        logger.debug("boundary_event_publish_failed: %s", exc)
     return fb
 
 
@@ -249,6 +273,18 @@ def verify_farm_boundary(
     )
     db.commit()
     db.refresh(fb)
+    try:
+        publish_location_event(
+            {
+                "type": "boundary.updated",
+                "farm_id": fb.id,
+                "revision": fb.revision,
+                "status": fb.status,
+            },
+            farm_owner_user_id=fb.user_id,
+        )
+    except Exception as exc:
+        logger.debug("boundary_event_publish_failed: %s", exc)
     return fb
 
 
@@ -339,6 +375,18 @@ def create_farm_zone(
         db.rollback()
         raise AppError(409, "zone_name_conflict") from None
     db.refresh(zone)
+    try:
+        publish_location_event(
+            {
+                "type": "zone.updated",
+                "farm_id": fb.id,
+                "zone_id": zone.id,
+                "status": zone.status,
+            },
+            farm_owner_user_id=fb.user_id,
+        )
+    except Exception as exc:
+        logger.debug("zone_event_publish_failed: %s", exc)
     return zone
 
 
@@ -387,6 +435,18 @@ def update_farm_zone(
         db.rollback()
         raise AppError(409, "zone_name_conflict") from None
     db.refresh(zone)
+    try:
+        publish_location_event(
+            {
+                "type": "zone.updated",
+                "farm_id": fb.id,
+                "zone_id": zone.id,
+                "status": zone.status,
+            },
+            farm_owner_user_id=fb.user_id,
+        )
+    except Exception as exc:
+        logger.debug("zone_event_publish_failed: %s", exc)
     return zone
 
 
@@ -413,6 +473,18 @@ def deactivate_farm_zone(
     )
     db.commit()
     db.refresh(zone)
+    try:
+        publish_location_event(
+            {
+                "type": "zone.updated",
+                "farm_id": fb.id,
+                "zone_id": zone.id,
+                "status": zone.status,
+            },
+            farm_owner_user_id=fb.user_id,
+        )
+    except Exception as exc:
+        logger.debug("zone_event_publish_failed: %s", exc)
     return zone
 
 
@@ -642,6 +714,22 @@ def upsert_sensor_position(
     )
     db.commit()
     db.refresh(result)
+    try:
+        assoc = device_repo.get_active_association_for_device(db, device.id)
+        publish_location_event(
+            {
+                "type": "sensor_position.updated",
+                "device_id": device_id,
+                "farm_id": result.farm_boundary_id,
+                "farm_zone_id": result.farm_zone_id,
+                "latitude": result.latitude,
+                "longitude": result.longitude,
+            },
+            robot_id=assoc.robot_id if assoc is not None else None,
+            farm_owner_user_id=fb.user_id if fb is not None else actor.id,
+        )
+    except Exception as exc:
+        logger.debug("sensor_position_event_publish_failed: %s", exc)
     return result
 
 

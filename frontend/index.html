@@ -13,101 +13,181 @@
       <div class="brand"><span class="brand-icon">🌱</span><span class="brand-text">FarmTwin – Farm Digital Twin</span></div>
       <h2>Sign in</h2>
       <form id="loginForm">
-        <label>Username <input id="username" value="adminuser" required /></label>
-        <label>Password <input id="password" type="password" value="StrongPass!2026" required /></label>
+        <label>Username <input id="username" autocomplete="username" placeholder="Enter username" required /></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required /></label>
         <button type="submit" class="primary-btn">Login</button>
       </form>
       <div id="loginError" class="error-text"></div>
-      <p class="hint">Uses M01 authentication. Default seed user: adminuser.</p>
+      <p class="hint">Uses M01 authentication. Create accounts via backend setup script.</p>
     </div>
   </div>
 
-  <!-- Dashboard -->
+  <!-- Authenticated App -->
   <div id="dashboardView" class="dashboard-view hidden">
     <header class="topbar">
       <div class="brand"><span class="brand-icon">🌱</span><span class="brand-text">FarmTwin – Farm Digital Twin</span></div>
       <nav class="menu">
-        <a class="menu-item active" href="#">Dashboard</a>
-        <a class="menu-item" href="#">Farm Twin</a>
-        <a class="menu-item" href="#">Analytics</a>
-        <a class="menu-item" href="#">AI Insights</a>
-        <a class="menu-item" href="#">Irrigation</a>
-        <a class="menu-item" href="#">Reports</a>
+        <a class="menu-item active" href="#dashboard" data-nav="dashboard">Dashboard</a>
+        <a class="menu-item" href="#twin" data-nav="twin">Farm Twin</a>
       </nav>
       <div class="top-actions">
-        <button class="icon-btn" aria-label="Notifications">🔔</button>
-        <button class="profile-btn" id="profileBtn">👤 Farmer</button>
         <button class="icon-btn" id="logoutBtn" title="Logout">⏻</button>
       </div>
     </header>
 
-    <main class="layout">
-      <section class="col col-left">
-        <div class="card">
-          <h2 class="card-title">Farm Overview</h2>
-          <ul class="info-list" id="farmOverview"><li>Loading…</li></ul>
-        </div>
-        <div class="card">
-          <h2 class="card-title">Quick Actions</h2>
-          <div class="action-list">
-            <button class="action-btn" disabled><span>💧</span> Irrigate Now (M08 pending)</button>
-            <button class="action-btn" disabled><span>🤖</span> Send Robot (M06 available)</button>
-            <button class="action-btn" disabled><span>🧪</span> Soil Test (M04 available)</button>
-            <button class="action-btn" disabled><span>✨</span> AI Crop Advice (M19 pending)</button>
+    <!-- Main Dashboard Section -->
+    <div id="dashboardSection">
+      <main class="layout">
+        <section class="col col-left">
+          <div class="card">
+            <h2 class="card-title">Farm Overview</h2>
+            <ul class="info-list" id="farmOverview"><li>Loading…</li></ul>
           </div>
+          <div class="card">
+            <h2 class="card-title">Quick Actions</h2>
+            <div class="action-list">
+              <button class="action-btn" id="openTwinQuickBtn" type="button"><span>🛰️</span> Open Real-Time Digital Twin (M11)</button>
+              <button class="action-btn" disabled><span>💧</span> Irrigate Now (M08 pending)</button>
+              <button class="action-btn" disabled><span>🤖</span> Send Robot (M06 API available)</button>
+              <button class="action-btn" disabled><span>🧪</span> Soil Test (M04 API available)</button>
+              <button class="action-btn" disabled><span>✨</span> AI Crop Advice (M19 pending)</button>
+            </div>
+          </div>
+          <div class="card alert-card">
+            <h2 class="card-title"><span class="warn">⚠️</span> Alerts</h2>
+            <div id="alertsBox" class="alert-row">Loading…</div>
+          </div>
+        </section>
+
+        <section class="col col-center">
+          <div class="card twin-card">
+            <div class="twin-header"><span class="dot green"></span><span>Digital Twin – Overview</span></div>
+            <div class="twin-image-wrap">
+              <img src="assets/farm-twin.jpg" alt="FarmTwin concept illustration" />
+            </div>
+            <div class="soil-layers">
+              <div class="layer">Top Soil (0 – 30 cm)</div>
+              <div class="layer">Sub Soil (30 – 60 cm)</div>
+              <div class="layer">Hard Pan (60 – 100 cm)</div>
+              <div class="layer">Moisture Zone (&gt; 100 cm)</div>
+            </div>
+            <div id="locationBox" class="muted small"></div>
+          </div>
+        </section>
+
+        <section class="col col-right">
+          <div class="card">
+            <h2 class="card-title">Live Sensor Data (Avg.)</h2>
+            <ul class="sensor-list" id="sensorList"><li>Loading…</li></ul>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Zone / Device Status</h2>
+            <ul class="zone-status-list" id="deviceList"><li>Loading…</li></ul>
+          </div>
+        </section>
+      </main>
+
+      <section class="bottom-row">
+        <div class="card bottom-card">
+          <div class="bottom-header"><span>💧 Irrigation Status</span><span class="badge grey" id="irrBadge">Not integrated</span></div>
+          <div id="irrBox" class="muted small">M08/M09 not implemented.</div>
         </div>
-        <div class="card alert-card">
-          <h2 class="card-title"><span class="warn">⚠️</span> Alerts</h2>
-          <div id="alertsBox" class="alert-row">Loading…</div>
+        <div class="card bottom-card">
+          <div class="bottom-header"><span>🤖 Robot Status</span><span class="badge grey" id="robotBadge">Loading</span></div>
+          <div id="robotBox" class="muted small">Loading…</div>
+        </div>
+        <div class="card bottom-card">
+          <div class="bottom-header"><span>✨ AI Insights</span><span class="badge grey">M19+ pending</span></div>
+          <div id="aiBox" class="muted small">AI backend not implemented.</div>
         </div>
       </section>
+    </div>
 
-      <section class="col col-center">
-        <div class="card twin-card">
-          <div class="twin-header"><span class="dot green"></span><span>Digital Twin – Live View</span></div>
-          <div class="twin-image-wrap">
-            <img src="assets/farm-twin.jpg" alt="Digital twin live view" />
-          </div>
-          <div class="soil-layers">
-            <div class="layer">Top Soil (0 – 30 cm)</div>
-            <div class="layer">Sub Soil (30 – 60 cm)</div>
-            <div class="layer">Hard Pan (60 – 100 cm)</div>
-            <div class="layer">Moisture Zone (&gt; 100 cm)</div>
-          </div>
-          <div id="locationBox" class="muted small"></div>
+    <!-- M11 Real-Time Digital Twin Section -->
+    <section id="twinSection" class="twin-workspace hidden" aria-label="Real-Time Digital Twin">
+      <div class="twin-toolbar">
+        <div class="twin-toolbar-group">
+          <label for="twinFarmSelect" class="muted small" style="margin:0;">Farm:</label>
+          <select id="twinFarmSelect" class="twin-select"></select>
+          <span id="twinStreamBadge" class="badge grey">Disconnected</span>
         </div>
-      </section>
-
-      <section class="col col-right">
-        <div class="card">
-          <h2 class="card-title">Live Sensor Data (Avg.)</h2>
-          <ul class="sensor-list" id="sensorList"><li>Loading…</li></ul>
+        <div class="twin-toolbar-group">
+          <button type="button" class="twin-btn active" data-twin-view="split">Split</button>
+          <button type="button" class="twin-btn" data-twin-view="2d">2D Map</button>
+          <button type="button" class="twin-btn" data-twin-view="3d">3D Twin</button>
         </div>
-        <div class="card">
-          <h2 class="card-title">Zone / Device Status</h2>
-          <ul class="zone-status-list" id="deviceList"><li>Loading…</li></ul>
+        <div class="twin-toolbar-group">
+          <label class="twin-layer-toggle"><input type="checkbox" id="layer_zones" checked /> Zones</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="layer_sensors" checked /> Sensors</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="layer_robots" checked /> Robots</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="layer_history" checked /> History</label>
         </div>
-      </section>
-    </main>
-
-    <section class="bottom-row">
-      <div class="card bottom-card">
-        <div class="bottom-header"><span>💧 Irrigation Status</span><span class="badge grey" id="irrBadge">Not integrated</span></div>
-        <div id="irrBox" class="muted small">M08/M09 not implemented.</div>
       </div>
-      <div class="card bottom-card">
-        <div class="bottom-header"><span>🤖 Robot Status</span><span class="badge grey" id="robotBadge">Loading</span></div>
-        <div id="robotBox" class="muted small">Loading…</div>
+
+      <div id="twinEmptyNotice" class="twin-empty-notice hidden">
+        No farm boundary is registered in M07 for this account yet. Register a farm boundary via <code>POST /api/v1/farms/boundary</code> to populate the geographical map and 3D terrain.
       </div>
-      <div class="card bottom-card">
-        <div class="bottom-header"><span>✨ AI Insights</span><span class="badge grey">M19+ pending</span></div>
-        <div id="aiBox" class="muted small">AI backend not implemented.</div>
+
+      <div id="twinKpiStrip" class="twin-kpi-strip"></div>
+
+      <div class="twin-main-grid">
+        <div id="twinViewportGrid" class="twin-viewports" data-mode="split">
+          <div class="twin-pane twin-pane-2d">
+            <div class="twin-pane-header">
+              <span>🗺️ Geographical Farm Twin (M07 Coordinates)</span>
+              <div class="twin-pane-controls">
+                <button type="button" class="twin-btn" id="twinMapZoomIn">+</button>
+                <button type="button" class="twin-btn" id="twinMapZoomOut">−</button>
+                <button type="button" class="twin-btn" id="twinMapReset">Reset</button>
+              </div>
+            </div>
+            <div id="twinMapContainer" class="twin-map-host"></div>
+          </div>
+
+          <div class="twin-pane twin-pane-3d">
+            <div class="twin-pane-header">
+              <span>🧊 Interactive 3D Digital Twin</span>
+              <div class="twin-pane-controls">
+                <button type="button" class="twin-btn" id="twin3dZoomIn">+</button>
+                <button type="button" class="twin-btn" id="twin3dZoomOut">−</button>
+                <button type="button" class="twin-btn" id="twin3dReset">Reset</button>
+              </div>
+            </div>
+            <div id="twin3dContainer" class="twin-3d-host"></div>
+          </div>
+        </div>
+
+        <aside class="twin-sidebar">
+          <div class="card">
+            <h2 class="card-title">Component Inspector</h2>
+            <div id="twinInspectorBody">
+              <div class="muted small">Select a robot, component, sensor, or zone to inspect real backend data.</div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Robots</h2>
+            <div id="twinRobotList"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Unpositioned Sensors</h2>
+            <div id="twinUnpositionedBox" class="muted small">Loading…</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Source Module Integration Status</h2>
+        <div id="twinModulesStrip" class="twin-modules-strip"></div>
       </div>
     </section>
+
     <div class="status-bar" id="statusBar">Last update: –</div>
   </div>
 
   <script src="js/api.js"></script>
+  <script src="js/twin_map.js"></script>
+  <script src="js/twin_3d.js"></script>
+  <script src="js/twin_app.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

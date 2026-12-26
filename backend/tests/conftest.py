@@ -49,6 +49,7 @@ os.environ["FT_LOCATION_STALE_TIMEOUT_SECONDS"] = "300"
 os.environ["FT_LOCATION_INGEST_RATE_LIMIT_PER_MINUTE"] = "120"
 os.environ["FT_LOCATION_RATE_LIMIT_PER_MINUTE"] = "120"
 os.environ["FT_LOCATION_TELEMETRY_MAX_REQUEST_BODY_BYTES"] = "4096"
+os.environ["FT_DIGITAL_TWIN_RATE_LIMIT_PER_MINUTE"] = "120"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -59,6 +60,7 @@ from app.core.rate_limit import (
     dashboard_rate_limiter,
     device_auth_rate_limiter,
     device_heartbeat_rate_limiter,
+    digital_twin_read_rate_limiter,
     environment_ingest_rate_limiter,
     environment_read_rate_limiter,
     location_ingest_rate_limiter,
@@ -158,6 +160,7 @@ def client(db_factory):
     movement_user_rate_limiter.reset()
     location_ingest_rate_limiter.reset()
     location_read_rate_limiter.reset()
+    digital_twin_read_rate_limiter.reset()
     reset_location_events()
     with TestClient(app) as test_client:
         yield test_client
@@ -176,6 +179,7 @@ def client(db_factory):
     movement_user_rate_limiter.reset()
     location_ingest_rate_limiter.reset()
     location_read_rate_limiter.reset()
+    digital_twin_read_rate_limiter.reset()
     reset_location_events()
 
 

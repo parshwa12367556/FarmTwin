@@ -11,8 +11,42 @@ function showDashboard() {
   dashboardView.classList.remove("hidden");
 }
 function showLogin() {
+  if (window.FarmTwinApp) window.FarmTwinApp.close();
   dashboardView.classList.add("hidden");
   loginView.classList.remove("hidden");
+}
+window.FarmTwinShowLogin = showLogin;
+
+function switchNav(tab) {
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    a.classList.toggle("active", a.dataset.nav === tab);
+  });
+  const dashSec = el("dashboardSection");
+  const twinSec = el("twinSection");
+  if (tab === "twin") {
+    stopPolling();
+    if (dashSec) dashSec.classList.add("hidden");
+    if (twinSec) twinSec.classList.remove("hidden");
+    if (window.FarmTwinApp) window.FarmTwinApp.open();
+  } else {
+    if (window.FarmTwinApp) window.FarmTwinApp.close();
+    if (twinSec) twinSec.classList.add("hidden");
+    if (dashSec) dashSec.classList.remove("hidden");
+    refreshAll();
+    startPolling();
+  }
+}
+
+document.querySelectorAll("[data-nav]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    switchNav(link.dataset.nav);
+  });
+});
+
+const openTwinQuickBtn = document.getElementById("openTwinQuickBtn");
+if (openTwinQuickBtn) {
+  openTwinQuickBtn.addEventListener("click", () => switchNav("twin"));
 }
 
 async function doLogin(u, p) {
@@ -178,12 +212,17 @@ async function refreshAll() {
     try {
       const loc = await api.locationOverview();
       if (loc.location_available) {
-        locBox.textContent = "Location: " + (loc.farm_latitude || "—") + ", " + (loc.farm_longitude || "—");
+        const latest = loc.latest_robot_location;
+        if (latest && latest.latitude !== null && latest.longitude !== null) {
+          locBox.textContent = `Latest Robot GPS (M07, ${loc.freshness || "unknown"}): ${latest.latitude.toFixed(6)}, ${latest.longitude.toFixed(6)}`;
+        } else {
+          locBox.textContent = `Farm boundary registered (${loc.zone_count || 0} zones, ${loc.sensor_count || 0} sensors). No robot GPS fix yet.`;
+        }
       } else {
-        locBox.textContent = "Location integration not available (M07 pending).";
+        locBox.textContent = "No farm boundary or robot GPS recorded yet (M07 available).";
       }
     } catch (e) {
-      locBox.textContent = "Location integration not available (M07 pending).";
+      locBox.textContent = "Failed to load location overview.";
     }
 
     statusBar.textContent = "Last update: " + new Date().toLocaleTimeString();
