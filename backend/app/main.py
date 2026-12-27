@@ -1,9 +1,9 @@
-"""FarmTwin FastAPI application (M01–M07 baseline).
+"""FarmTwin FastAPI application (M01–M22).
 
 M01 authentication/user management, M02 robot/device management, M03 main
 dashboard, M04 soil monitoring, M05 environmental monitoring, M06 robot
 movement and control, and M07 GPS tracking and farm mapping endpoints are
-mounted. Other modules M08..M22 are not implemented.
+mounted, with M08–M10 and M12–M22 extended API coverage also mounted.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from app.modules.m05_environment.router import router as m05_router
 from app.modules.m06_movement.router import router as m06_router
 from app.modules.m07_location.router import router as m07_router
 from app.modules.m11_digital_twin.router import router as m11_router
+from app.modules.extended.router import router as extended_router
 
 logger = logging.getLogger("farmtwin.api")
 
@@ -244,6 +245,7 @@ def create_app() -> FastAPI:
     app.include_router(m06_router, prefix="/api/v1")
     app.include_router(m07_router, prefix="/api/v1")
     app.include_router(m11_router, prefix="/api/v1")
+    app.include_router(extended_router, prefix="/api/v1")
     return app
 
 

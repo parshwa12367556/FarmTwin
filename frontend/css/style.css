@@ -274,10 +274,104 @@ body {
   background: rgba(240,136,62,0.12); border: 1px solid rgba(240,136,62,0.45); color: #f0883e;
   border-radius: 10px; padding: 10px 14px; font-size: 13px;
 }
+.twin-health-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 14px; font-size: 13px;
+}
+.twin-health-banner.good { border-color: rgba(46,160,67,0.55); }
+.twin-health-banner.warning { border-color: rgba(240,136,62,0.55); }
+.twin-health-banner.critical { border-color: rgba(248,81,73,0.55); }
+.twin-health-banner .health-main { display: flex; align-items: center; gap: 8px; }
+.twin-health-banner strong { font-size: 14px; }
+.twin-health-detail { color: var(--muted); text-align: right; }
+.twin-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; }
+.twin-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.twin-card-heading .card-title { margin-bottom: 8px; }
+.twin-history-chart { height: 180px; border-radius: 10px; overflow: hidden; background: rgba(13,17,23,0.65); }
+.twin-history-chart svg { width: 100%; height: 100%; display: block; }
+.twin-activity-feed { display: flex; flex-direction: column; gap: 7px; max-height: 180px; overflow-y: auto; }
+.twin-event {
+  display: grid; grid-template-columns: 9px 1fr auto; gap: 8px; align-items: start;
+  border-bottom: 1px solid rgba(48,54,61,0.45); padding-bottom: 7px; font-size: 12px;
+}
+.twin-event:last-child { border-bottom: 0; }
+.twin-event-time { color: var(--muted); white-space: nowrap; }
+.twin-equipment-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+  border-bottom: 1px solid rgba(48,54,61,0.45); padding: 7px 0; font-size: 12px;
+}
+.twin-equipment-row:last-child { border-bottom: 0; }
+.twin-equipment-row small { display: block; color: var(--muted); margin-top: 2px; }
+
+/* ---- M08-M10 and M12-M22 Operations Console ---- */
+.operations-workspace { padding: 16px 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+.layout.operations-active { grid-template-columns: 1fr; }
+.layout.operations-active .col { display: none; }
+.layout.operations-active .operations-workspace { grid-column: 1 / -1; width: 100%; }
+.operations-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: linear-gradient(135deg, rgba(31,111,58,0.35), var(--card));
+  border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+}
+.operations-toolbar h1 { font-size: 22px; margin-top: 3px; }
+.operations-eyebrow { color: #57d37a; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 700; }
+.operations-tabs {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+}
+.operations-tab {
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 12px;
+}
+.operations-tab:hover { background: rgba(48,54,61,0.5); color: var(--text); }
+.operations-tab.active { background: var(--green-pill); color: #fff; border-color: var(--green); }
+.operations-panel { display: none; }
+.operations-panel.active { display: block; }
+.operations-message {
+  border-radius: 10px; border: 1px solid rgba(46,160,67,0.55); background: rgba(46,160,67,0.12);
+  color: #57d37a; padding: 10px 14px; font-size: 13px;
+}
+.operations-message.error { border-color: rgba(248,81,73,0.55); background: rgba(248,81,73,0.12); color: #f85149; }
+.operations-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.operations-kpi-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.operations-kpi {
+  min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.operations-kpi span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.operations-kpi strong { font-size: 18px; overflow-wrap: anywhere; }
+.operations-kpi small { color: var(--muted); font-size: 11px; }
+.operations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.operations-grid-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.operations-grid-main .card:last-child:nth-child(odd) { grid-column: span 2; }
+.operations-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(48,54,61,0.45); padding: 8px 0; font-size: 13px;
+}
+.operations-row:last-child { border-bottom: 0; }
+.operations-row div { min-width: 0; }
+.operations-row small { display: block; color: var(--muted); margin-top: 3px; }
+.operations-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: end; }
+.operations-empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+.operations-list { min-height: 40px; max-height: 420px; overflow-y: auto; }
+.operations-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.operations-form label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 12px; }
+.operations-form input,
+.operations-form select,
+.operations-form textarea {
+  width: 100%; background: rgba(48,54,61,0.55); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 9px 10px; font: inherit;
+}
+.operations-form textarea { resize: vertical; }
+.operations-form .primary-btn { align-self: end; }
 
 @media (max-width: 1200px) {
   .twin-kpi-strip { grid-template-columns: repeat(3, 1fr); }
   .twin-main-grid { grid-template-columns: 1fr; }
+  .twin-bottom-grid { grid-template-columns: 1fr; }
+  .operations-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .operations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 780px) {
   .twin-kpi-strip { grid-template-columns: repeat(2, 1fr); }
@@ -285,4 +379,12 @@ body {
   .twin-map-host, .twin-3d-host { height: 320px; }
   .twin-workspace { padding: 12px; }
   .menu { display: flex !important; flex-wrap: wrap; gap: 4px; }
+  .operations-workspace { padding: 12px; }
+  .operations-kpi-grid,
+  .operations-kpi-grid.compact,
+  .operations-grid,
+  .operations-grid-main { grid-template-columns: 1fr; }
+  .operations-grid-main .card:last-child:nth-child(odd) { grid-column: auto; }
+  .operations-form { grid-template-columns: 1fr; }
+  .operations-toolbar { align-items: flex-start; }
 }

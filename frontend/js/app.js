@@ -12,6 +12,8 @@ function showDashboard() {
 }
 function showLogin() {
   if (window.FarmTwinApp) window.FarmTwinApp.close();
+  if (window.FarmMapApp) window.FarmMapApp.close();
+  if (window.FarmOperationsApp) window.FarmOperationsApp.close();
   dashboardView.classList.add("hidden");
   loginView.classList.remove("hidden");
 }
@@ -22,15 +24,51 @@ function switchNav(tab) {
     a.classList.toggle("active", a.dataset.nav === tab);
   });
   const dashSec = el("dashboardSection");
+  const mapSec = el("mapSection");
+  const operationsSec = el("operationsSection");
   const twinSec = el("twinSection");
   if (tab === "twin") {
     stopPolling();
+    if (window.FarmMapApp) window.FarmMapApp.close();
+    if (window.FarmOperationsApp) window.FarmOperationsApp.close();
     if (dashSec) dashSec.classList.add("hidden");
+    if (mapSec) mapSec.classList.add("hidden");
+    if (operationsSec) operationsSec.classList.add("hidden");
     if (twinSec) twinSec.classList.remove("hidden");
     if (window.FarmTwinApp) window.FarmTwinApp.open();
+  } else if (tab === "map") {
+    stopPolling();
+    if (window.FarmTwinApp) window.FarmTwinApp.close();
+    if (window.FarmOperationsApp) window.FarmOperationsApp.close();
+    if (dashSec) dashSec.classList.add("hidden");
+    if (twinSec) twinSec.classList.add("hidden");
+    if (operationsSec) operationsSec.classList.add("hidden");
+    if (mapSec) mapSec.classList.remove("hidden");
+    if (window.FarmMapApp) window.FarmMapApp.open();
+  } else if (tab === "operations") {
+    stopPolling();
+    if (window.FarmTwinApp) window.FarmTwinApp.close();
+    if (window.FarmMapApp) window.FarmMapApp.close();
+    if (dashSec) dashSec.classList.remove("hidden");
+    const dashLayout = dashSec?.querySelector(".layout");
+    dashLayout?.classList.add("operations-active");
+    const bottomRow = dashSec?.querySelector(".bottom-row");
+    if (bottomRow) bottomRow.classList.add("hidden");
+    if (mapSec) mapSec.classList.add("hidden");
+    if (twinSec) twinSec.classList.add("hidden");
+    if (operationsSec) operationsSec.classList.remove("hidden");
+    if (window.FarmOperationsApp) window.FarmOperationsApp.open();
   } else {
     if (window.FarmTwinApp) window.FarmTwinApp.close();
+    if (window.FarmMapApp) window.FarmMapApp.close();
+    if (window.FarmOperationsApp) window.FarmOperationsApp.close();
+    const dashLayout = dashSec?.querySelector(".layout");
+    dashLayout?.classList.remove("operations-active");
+    const bottomRow = dashSec?.querySelector(".bottom-row");
+    if (bottomRow) bottomRow.classList.remove("hidden");
     if (twinSec) twinSec.classList.add("hidden");
+    if (mapSec) mapSec.classList.add("hidden");
+    if (operationsSec) operationsSec.classList.add("hidden");
     if (dashSec) dashSec.classList.remove("hidden");
     refreshAll();
     startPolling();
@@ -47,6 +85,24 @@ document.querySelectorAll("[data-nav]").forEach((link) => {
 const openTwinQuickBtn = document.getElementById("openTwinQuickBtn");
 if (openTwinQuickBtn) {
   openTwinQuickBtn.addEventListener("click", () => switchNav("twin"));
+}
+const openOperationsQuickBtn = document.getElementById("openOperationsQuickBtn");
+if (openOperationsQuickBtn) {
+  openOperationsQuickBtn.addEventListener("click", () => {
+    switchNav("operations");
+    document.querySelector('[data-module-tab="irrigation"]')?.click();
+  });
+}
+const openMapQuickBtn = document.getElementById("openMapQuickBtn");
+if (openMapQuickBtn) {
+  openMapQuickBtn.addEventListener("click", () => switchNav("map"));
+}
+const openAlertsQuickBtn = document.getElementById("openAlertsQuickBtn");
+if (openAlertsQuickBtn) {
+  openAlertsQuickBtn.addEventListener("click", () => {
+    switchNav("operations");
+    document.querySelector('[data-module-tab="alerts"]')?.click();
+  });
 }
 
 async function doLogin(u, p) {
@@ -226,9 +282,9 @@ async function refreshAll() {
       const i = irrigation.value;
       const status = i.irrigation_system_status;
       if (status === null || status === undefined) {
-        irrBox.textContent = "M08/M09 not implemented. No irrigation data available.";
-        irrBadge.textContent = "Not integrated";
-        irrBadge.className = "badge grey";
+        irrBox.textContent = "M08 Irrigation and M09 Water APIs are available in Operations.";
+        irrBadge.textContent = "Available";
+        irrBadge.className = "badge green";
       } else {
         irrBox.textContent = "Status: " + status;
         irrBadge.textContent = "Available";

@@ -28,6 +28,8 @@
       <div class="brand"><span class="brand-icon">🌱</span><span class="brand-text">FarmTwin – Farm Digital Twin</span></div>
       <nav class="menu">
         <a class="menu-item active" href="#dashboard" data-nav="dashboard">Dashboard</a>
+        <a class="menu-item" href="#map" data-nav="map">Farm Map</a>
+        <a class="menu-item" href="#operations" data-nav="operations">Operations</a>
         <a class="menu-item" href="#twin" data-nav="twin">Farm Twin</a>
       </nav>
       <div class="top-actions">
@@ -47,15 +49,231 @@
             <h2 class="card-title">Quick Actions</h2>
             <div class="action-list">
               <button class="action-btn" id="openTwinQuickBtn" type="button"><span>🛰️</span> Open Real-Time Digital Twin (M11)</button>
-              <button class="action-btn" disabled><span>💧</span> Irrigate Now (M08 pending)</button>
-              <button class="action-btn" disabled><span>🤖</span> Send Robot (M06 API available)</button>
-              <button class="action-btn" disabled><span>🧪</span> Soil Test (M04 API available)</button>
-              <button class="action-btn" disabled><span>✨</span> AI Crop Advice (M19 pending)</button>
+              <button class="action-btn" id="openOperationsQuickBtn" type="button"><span>💧</span> Open Irrigation and Water Operations</button>
+              <button class="action-btn" id="openMapQuickBtn" type="button"><span>🗺️</span> Open Farm Map</button>
+              <button class="action-btn" id="openAlertsQuickBtn" type="button"><span>⚠️</span> Open Alerts and Safety</button>
             </div>
           </div>
           <div class="card alert-card">
             <h2 class="card-title"><span class="warn">⚠️</span> Alerts</h2>
             <div id="alertsBox" class="alert-row">Loading…</div>
+          </div>
+        </section>
+
+        <!-- M08-M10 and M12-M22 Operations Console -->
+        <section id="operationsSection" class="operations-workspace hidden" aria-label="Farm Operations Modules">
+          <div class="operations-toolbar">
+            <div>
+              <span class="operations-eyebrow">Farm operations</span>
+              <h1>Module Operations Console</h1>
+            </div>
+            <button type="button" class="twin-btn" id="operationsRefresh">Refresh data</button>
+          </div>
+
+          <nav class="operations-tabs" aria-label="Operations modules">
+            <button type="button" class="operations-tab active" data-module-tab="overview">Overview</button>
+            <button type="button" class="operations-tab" data-module-tab="irrigation">Irrigation M08</button>
+            <button type="button" class="operations-tab" data-module-tab="water">Water M09</button>
+            <button type="button" class="operations-tab" data-module-tab="power">Power M10</button>
+            <button type="button" class="operations-tab" data-module-tab="alerts">Alerts M13/M17</button>
+            <button type="button" class="operations-tab" data-module-tab="reports">Reports M15</button>
+            <button type="button" class="operations-tab" data-module-tab="analytics">Analytics M14</button>
+            <button type="button" class="operations-tab" data-module-tab="settings">Settings M16</button>
+            <button type="button" class="operations-tab" data-module-tab="iot">IoT M12</button>
+            <button type="button" class="operations-tab" data-module-tab="integration">Integration M18</button>
+            <button type="button" class="operations-tab" data-module-tab="ai">AI M19-M22</button>
+          </nav>
+
+          <div id="operationsMessage" class="operations-message hidden"></div>
+
+          <div class="operations-panel active" data-module-panel="overview">
+            <div class="operations-kpi-grid" id="operationsOverviewKpis"></div>
+            <div class="operations-grid">
+              <div class="card"><h2 class="card-title">Module readiness</h2><div id="operationsReadiness"></div></div>
+              <div class="card"><h2 class="card-title">Active alerts</h2><div id="operationsOverviewAlerts"></div></div>
+              <div class="card"><h2 class="card-title">Recent reports</h2><div id="operationsOverviewReports"></div></div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="irrigation">
+            <div class="operations-grid operations-grid-main">
+              <div class="card">
+                <h2 class="card-title">Irrigation command</h2>
+                <form id="irrigationCommandForm" class="operations-form">
+                  <label>Device<select id="irrigationDeviceSelect" required></select></label>
+                  <label>Action<select id="irrigationAction"><option value="start">Start</option><option value="stop">Stop</option><option value="auto_start">Auto start</option><option value="auto_stop">Auto stop</option></select></label>
+                  <label>Mode<select id="irrigationMode"><option value="manual">Manual</option><option value="scheduled">Scheduled</option><option value="auto">Automatic</option></select></label>
+                  <label>Duration (seconds)<input id="irrigationDuration" type="number" min="1" max="3600" value="300" /></label>
+                  <button type="submit" class="primary-btn">Send irrigation command</button>
+                </form>
+              </div>
+              <div class="card"><h2 class="card-title">Irrigation events</h2><div id="irrigationEvents" class="operations-list"></div></div>
+              <div class="card" style="grid-column: span 2;">
+                <h2 class="card-title">Irrigation schedules</h2>
+                <form id="irrigationScheduleForm" class="operations-form">
+                  <label>Device<select id="irrigationScheduleDeviceSelect" required></select></label>
+                  <label>Schedule name<input id="irrigationScheduleName" value="Morning irrigation" required /></label>
+                  <label>Start time (UTC)<input id="irrigationScheduleTime" type="time" value="06:00" required /></label>
+                  <label>Duration (seconds)<input id="irrigationScheduleDuration" type="number" min="1" max="3600" value="600" required /></label>
+                  <label>Days<input id="irrigationScheduleDays" value="mon,tue,wed,thu,fri,sat,sun" /></label>
+                  <button type="submit" class="primary-btn">Create schedule</button>
+                </form>
+                <div id="irrigationSchedules" class="operations-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="water">
+            <div class="operations-grid operations-grid-main">
+              <div class="card"><h2 class="card-title">Live water status</h2><div id="waterStatus" class="operations-kpi-grid compact"></div></div>
+              <div class="card">
+                <h2 class="card-title">Record water telemetry</h2>
+                <form id="waterReadingForm" class="operations-form">
+                  <label>Device<select id="waterDeviceSelect" required></select></label>
+                  <label>Tank level (%)<input id="waterTankLevel" type="number" min="0" max="100" step="0.1" required /></label>
+                  <label>Water liters<input id="waterLiters" type="number" min="0" step="0.1" /></label>
+                  <label>Tank capacity (liters)<input id="waterCapacity" type="number" min="1" step="0.1" /></label>
+                  <label>Flow rate (L/min)<input id="waterFlow" type="number" min="0" step="0.1" required /></label>
+                  <button type="submit" class="primary-btn">Record readings</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="power">
+            <div class="operations-grid operations-grid-main">
+              <div class="card"><h2 class="card-title">Battery and solar</h2><div id="powerStatus" class="operations-kpi-grid compact"></div></div>
+              <div class="card">
+                <h2 class="card-title">Record power telemetry</h2>
+                <form id="powerReadingForm" class="operations-form">
+                  <label>Device<select id="powerDeviceSelect" required></select></label>
+                  <label>Battery (%)<input id="batteryPercent" type="number" min="0" max="100" step="0.1" /></label>
+                  <label>Battery voltage<input id="batteryVoltage" type="number" min="0" step="0.1" /></label>
+                  <label>Solar voltage<input id="solarVoltage" type="number" min="0" step="0.1" /></label>
+                  <label>Solar charging<select id="solarCharging"><option value="true">Charging</option><option value="false">Not charging</option></select></label>
+                  <button type="submit" class="primary-btn">Record power data</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="alerts">
+            <div class="operations-grid operations-grid-main">
+              <div class="card"><h2 class="card-title">Active alerts</h2><div id="alertsList" class="operations-list"></div></div>
+              <div class="card"><h2 class="card-title">Safety faults</h2><div id="faultsList" class="operations-list"></div></div>
+              <div class="card"><h2 class="card-title">Notifications</h2><div id="notificationsList" class="operations-list"></div></div>
+              <div class="card">
+                <h2 class="card-title">Create alert</h2>
+                <form id="alertCreateForm" class="operations-form">
+                  <label>Module<select id="alertModule"><option value="M08">M08 Irrigation</option><option value="M09">M09 Water</option><option value="M10">M10 Power</option><option value="M13">M13 Alerts</option><option value="M17">M17 Safety</option></select></label>
+                  <label>Severity<select id="alertSeverity"><option value="info">Info</option><option value="warning">Warning</option><option value="critical">Critical</option></select></label>
+                  <label>Category<input id="alertCategory" value="system" required /></label>
+                  <label>Message<textarea id="alertMessage" rows="3" required></textarea></label>
+                  <button type="submit" class="primary-btn">Create alert</button>
+                </form>
+              </div>
+              <div class="card" style="grid-column: span 2;">
+                <h2 class="card-title">Alert rules</h2>
+                <form id="alertRuleForm" class="operations-form">
+                  <label>Rule name<input id="alertRuleName" required /></label>
+                  <label>Module<input id="alertRuleModule" value="M10" required /></label>
+                  <label>Metric<input id="alertRuleMetric" value="battery_percent" required /></label>
+                  <label>Operator<select id="alertRuleOperator"><option value="<">&lt;</option><option value="<=">&lt;=</option><option value=">">&gt;</option><option value=">=">&gt;=</option><option value="==">=</option><option value="!=">!=</option></select></label>
+                  <label>Threshold<input id="alertRuleThreshold" type="number" step="0.1" value="20" required /></label>
+                  <label>Severity<select id="alertRuleSeverity"><option value="warning">Warning</option><option value="critical">Critical</option><option value="info">Info</option></select></label>
+                  <button type="submit" class="primary-btn">Create rule</button>
+                </form>
+                <div id="alertRulesList" class="operations-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="reports">
+            <div class="operations-grid operations-grid-main">
+              <div class="card">
+                <h2 class="card-title">Create report</h2>
+                <form id="reportCreateForm" class="operations-form">
+                  <label>Report type<select id="reportType"><option value="farm-summary">Farm summary</option><option value="telemetry">Telemetry</option><option value="alerts">Alerts</option><option value="device-health">Device health</option></select></label>
+                  <label>Format<select id="reportFormat"><option value="json">JSON</option><option value="csv">CSV</option><option value="pdf">PDF</option></select></label>
+                  <label>Filter (JSON)<input id="reportFilter" value="{}" /></label>
+                  <button type="submit" class="primary-btn">Generate report</button>
+                </form>
+              </div>
+              <div class="card"><h2 class="card-title">Report jobs</h2><div id="reportsList" class="operations-list"></div></div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="analytics">
+            <div class="operations-grid operations-grid-main">
+              <div class="card">
+                <div class="operations-row"><h2 class="card-title">Telemetry aggregates</h2><button type="button" class="twin-btn" id="rebuildAnalyticsBtn">Rebuild now</button></div>
+                <div id="analyticsAggregates" class="operations-list"></div>
+              </div>
+              <div class="card"><h2 class="card-title">Retention policies</h2><div id="retentionPolicies" class="operations-list"></div></div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="settings">
+            <div class="operations-grid operations-grid-main">
+              <div class="card">
+                <h2 class="card-title">User settings</h2>
+                <form id="userSettingForm" class="operations-form">
+                  <label>Setting key<input id="userSettingKey" value="dashboard_refresh_seconds" required /></label>
+                  <label>Value<input id="userSettingValue" value="10" required /></label>
+                  <button type="submit" class="primary-btn">Save user setting</button>
+                </form>
+                <div id="userSettingsList" class="operations-list"></div>
+              </div>
+              <div class="card">
+                <h2 class="card-title">System settings</h2>
+                <div id="systemSettingsList" class="operations-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="iot">
+            <div class="operations-grid">
+              <div class="card"><h2 class="card-title">Broker status</h2><div id="iotBrokerStatus"></div></div>
+              <div class="card" style="grid-column: span 2;"><h2 class="card-title">IoT message log</h2><div id="iotMessages" class="operations-list"></div></div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="integration">
+            <div class="operations-grid operations-grid-main">
+              <div class="card"><h2 class="card-title">Integration status</h2><div id="integrationStatus" class="operations-kpi-grid compact"></div></div>
+              <div class="card">
+                <h2 class="card-title">System self-test</h2>
+                <button type="button" class="primary-btn" id="integrationTestBtn">Run self-test</button>
+                <div id="integrationTestResult" class="operations-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="operations-panel" data-module-panel="ai">
+            <div class="operations-grid operations-grid-main">
+              <div class="card">
+                <h2 class="card-title">Create AI inference/advisory</h2>
+                <form id="aiInferenceForm" class="operations-form">
+                  <label>Task<select id="aiTask"><option value="advisory">Advisory</option><option value="crop_disease">Crop disease</option><option value="pest_risk">Pest risk</option><option value="nutrient_deficiency">Nutrient deficiency</option></select></label>
+                  <label>Prediction label<input id="aiPrediction" value="Normal" required /></label>
+                  <label>Confidence (0-1)<input id="aiConfidence" type="number" min="0" max="1" step="0.01" value="0.82" required /></label>
+                  <label>Risk<select id="aiRisk"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+                  <button type="submit" class="primary-btn">Record inference</button>
+                </form>
+              </div>
+              <div class="card"><h2 class="card-title">AI inferences</h2><div id="aiInferences" class="operations-list"></div></div>
+              <div class="card" style="grid-column: span 2;">
+                <h2 class="card-title">Create advisory</h2>
+                <form id="aiAdvisoryForm" class="operations-form">
+                  <label>Category<select id="aiAdvisoryCategory"><option value="general">General</option><option value="disease">Disease</option><option value="pest">Pest</option><option value="nutrient">Nutrient</option><option value="irrigation">Irrigation</option></select></label>
+                  <label>Title<input id="aiAdvisoryTitle" required /></label>
+                  <label>Recommendation<textarea id="aiAdvisoryRecommendation" rows="3" required></textarea></label>
+                  <label>Safety notice<input id="aiAdvisorySafety" /></label>
+                  <button type="submit" class="primary-btn">Create advisory</button>
+                </form>
+              </div>
+              <div class="card" style="grid-column: span 2;"><h2 class="card-title">AI advisories</h2><div id="aiAdvisories" class="operations-list"></div></div>
+            </div>
           </div>
         </section>
 
@@ -97,11 +315,63 @@
           <div id="robotBox" class="muted small">Loading…</div>
         </div>
         <div class="card bottom-card">
-          <div class="bottom-header"><span>✨ AI Insights</span><span class="badge grey">M19+ pending</span></div>
-          <div id="aiBox" class="muted small">AI backend not implemented.</div>
+          <div class="bottom-header"><span>✨ AI Insights</span><span class="badge amber">M19-M22 available</span></div>
+          <div id="aiBox" class="muted small">Open Operations → AI for inference and advisory records.</div>
         </div>
       </section>
     </div>
+
+    <!-- M07 GPS Tracking and Farm Map Section -->
+    <section id="mapSection" class="twin-workspace hidden" aria-label="Farm Map (M07)">
+      <div class="twin-toolbar">
+        <div class="twin-toolbar-group">
+          <span class="muted small" style="margin:0;">M07 GPS Tracking &amp; Farm Map</span>
+          <span id="mapStreamBadge" class="badge grey">Disconnected</span>
+        </div>
+        <div class="twin-toolbar-group">
+          <label class="twin-layer-toggle"><input type="checkbox" id="map_layer_zones" checked /> Zones</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="map_layer_sensors" checked /> Sensors</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="map_layer_robots" checked /> Robots</label>
+          <label class="twin-layer-toggle"><input type="checkbox" id="map_layer_history" checked /> History</label>
+        </div>
+        <div class="twin-toolbar-group">
+          <button type="button" class="twin-btn" id="mapZoomIn">+</button>
+          <button type="button" class="twin-btn" id="mapZoomOut">−</button>
+          <button type="button" class="twin-btn" id="mapReset">Reset</button>
+        </div>
+      </div>
+
+      <div id="mapErrorNotice" class="twin-empty-notice hidden"></div>
+      <div id="mapKpiStrip" class="twin-kpi-strip"></div>
+
+      <div class="twin-main-grid">
+        <div class="twin-pane">
+          <div class="twin-pane-header">
+            <span>🗺️ Geographical Farm Map (M07 Real Coordinates)</span>
+          </div>
+          <div id="mapContainer" class="twin-map-host" style="height:520px;"></div>
+          <div class="muted small" style="padding:8px 14px;">
+            Legend: green = online/fresh, orange = stale, grey = no data/offline. Farm boundary, zones, sensor positions and GPS history come only from M07 records.
+          </div>
+        </div>
+        <aside class="twin-sidebar">
+          <div class="card">
+            <h2 class="card-title">Map Inspector</h2>
+            <div id="mapInspectorBody">
+              <div class="muted small">Click a farm boundary, zone, robot marker or sensor marker to inspect real M07 data.</div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Robots / GPS Status</h2>
+            <div id="mapRobotList">Loading…</div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Sensors and Devices</h2>
+            <div id="mapSensorList">Loading…</div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <!-- M11 Real-Time Digital Twin Section -->
     <section id="twinSection" class="twin-workspace hidden" aria-label="Real-Time Digital Twin">
@@ -129,6 +399,8 @@
       </div>
 
       <div id="twinKpiStrip" class="twin-kpi-strip"></div>
+
+      <div id="twinHealthBanner" class="twin-health-banner"></div>
 
       <div class="twin-main-grid">
         <div id="twinViewportGrid" class="twin-viewports" data-mode="split">
@@ -172,7 +444,29 @@
             <h2 class="card-title">Unpositioned Sensors</h2>
             <div id="twinUnpositionedBox" class="muted small">Loading…</div>
           </div>
+          <div class="card">
+            <h2 class="card-title">Farm Equipment</h2>
+            <div id="twinEquipmentList"></div>
+          </div>
         </aside>
+      </div>
+
+      <div class="twin-bottom-grid">
+        <div class="card">
+          <div class="twin-card-heading">
+            <h2 class="card-title">Robot GPS Trend</h2>
+            <span id="twinHistorySummary" class="muted small"></span>
+          </div>
+          <div id="twinHistoryChart" class="twin-history-chart">
+            <div class="muted small">Loading GPS history…</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Live Activity</h2>
+          <div id="twinActivityFeed" class="twin-activity-feed">
+            <div class="muted small">Waiting for live farm events…</div>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -186,8 +480,10 @@
 
   <script src="js/api.js"></script>
   <script src="js/twin_map.js"></script>
+  <script src="js/map_app.js"></script>
   <script src="js/twin_3d.js"></script>
   <script src="js/twin_app.js"></script>
+  <script src="js/operations_app.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
