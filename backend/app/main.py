@@ -30,8 +30,11 @@ from app.modules.m06_movement.router import router as m06_router
 from app.modules.m07_location.router import router as m07_router
 from app.modules.m11_digital_twin.router import router as m11_router
 from app.modules.extended.router import router as extended_router
+from app.services import movement_transport
+from app.services.mqtt_service import MQTTService
 
 logger = logging.getLogger("farmtwin.api")
+_mqtt_service: MQTTService | None = None
 
 _HTTP_ERROR_MAP = {
     400: "bad_request",
@@ -195,6 +198,19 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def security_and_size_middleware(request: Request, call_next):
         request_id = str(uuid.uuid4())
+        if (
+            settings.environment.lower() == "production"
+            and request.url.scheme != "https"
+            and not request.url.path.startswith("/docs")
+            and not request.url.path.startswith("/openapi")
+        ):
+            response = JSONResponse(
+                status_code=426,
+                content={"error": "https_required"},
+            )
+            _apply_security_headers(response, request.url.path, "http")
+            response.headers["X-Request-ID"] = request_id
+            return response
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
         _apply_security_headers(
@@ -246,6 +262,26 @@ def create_app() -> FastAPI:
     app.include_router(m07_router, prefix="/api/v1")
     app.include_router(m11_router, prefix="/api/v1")
     app.include_router(extended_router, prefix="/api/v1")
+
+    @app.on_event("startup")
+    def start_mqtt_transport() -> None:
+        global _mqtt_service
+        _mqtt_service = MQTTService(settings)
+        try:
+            _mqtt_service.start()
+        except Exception as exc:
+            logger.warning("mqtt_transport_start_failed error=%s", type(exc).__name__)
+        if _mqtt_service.is_available():
+            movement_transport.set_movement_transport(_mqtt_service)
+
+    @app.on_event("shutdown")
+    def stop_mqtt_transport() -> None:
+        global _mqtt_service
+        if _mqtt_service is not None:
+            _mqtt_service.stop()
+            movement_transport.set_movement_transport(
+                movement_transport.NotIntegratedTransport()
+            )
     return app
 
 

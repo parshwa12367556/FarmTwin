@@ -125,6 +125,23 @@ class Settings(BaseSettings):
     # stream so client freshness labels age correctly without extra polling.
     digital_twin_stream_refresh_seconds: int = Field(default=30, ge=5, le=3600)
 
+    # M12 MQTT communication
+    mqtt_enabled: bool = Field(default=False)
+    mqtt_broker_host: str = Field(default="localhost", max_length=255)
+    mqtt_broker_port: int = Field(default=8883, ge=1, le=65535)
+    mqtt_client_id: str = Field(default="farmtwin-backend", min_length=1, max_length=128)
+    mqtt_username: str = Field(default="", max_length=255)
+    mqtt_password: str = Field(default="", max_length=4096)
+    mqtt_tls_enabled: bool = Field(default=True)
+    mqtt_ca_cert_path: str = Field(default="", max_length=1024)
+    mqtt_client_cert_path: str = Field(default="", max_length=1024)
+    mqtt_client_key_path: str = Field(default="", max_length=1024)
+    mqtt_keepalive_seconds: int = Field(default=60, ge=5, le=3600)
+    mqtt_connection_timeout_seconds: int = Field(default=10, ge=1, le=300)
+    mqtt_reconnect_delay_seconds: int = Field(default=5, ge=1, le=3600)
+    mqtt_qos: int = Field(default=1, ge=0, le=2)
+    mqtt_telemetry_max_bytes: int = Field(default=65536, ge=256, le=1048576)
+
     cors_origins: str = Field(
         default="http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000"
     )

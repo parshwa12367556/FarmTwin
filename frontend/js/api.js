@@ -1,5 +1,6 @@
 // FarmTwin API client. Uses M01 bearer token auth.
-const API_BASE = window.FARMTWIN_API_BASE || "http://127.0.0.1:8000/api/v1";
+const API_BASE = window.FARMTWIN_API_BASE ||
+  (window.location.protocol === "https:" ? "/api/v1" : "http://127.0.0.1:8000/api/v1");
 
 function token() { return sessionStorage.getItem("ft_token"); }
 function setToken(t) { sessionStorage.setItem("ft_token", t); }

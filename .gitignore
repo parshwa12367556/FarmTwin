@@ -23,6 +23,9 @@ __pycache__/
 venv/
 *.egg-info/
 
+# ESP32 local credentials
+esp32/include/secrets.h
+
 # Logs and test artefacts
 *.log
 pip_install.log
