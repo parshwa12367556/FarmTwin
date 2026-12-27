@@ -162,6 +162,7 @@ def _active_devices_by_robot(
 
 def _robots_for_farm(
     db: Session,
+    actor: User,
     fb: FarmBoundary,
     robots: list[Robot],
 ) -> list[Robot]:
@@ -169,6 +170,8 @@ def _robots_for_farm(
         return []
     boundary_count = int(db.scalar(select(func.count(FarmBoundary.id))) or 0)
     if boundary_count <= 1:
+        return robots
+    if not robot_service.is_admin(actor) and fb.user_id == actor.id:
         return robots
 
     farm_points = location_service._json_to_points(fb.boundary_json)
@@ -803,7 +806,7 @@ def list_accessible_farms(db: Session, *, actor: User) -> FarmTwinListResponse:
     for fb in boundaries:
         zones = location_repo.list_zones(db, fb.id)
         positions = location_repo.list_sensor_positions_by_farm(db, fb.id)
-        farm_robots = _robots_for_farm(db, fb, robots)
+        farm_robots = _robots_for_farm(db, actor, fb, robots)
         devices = _accessible_devices_for_farm(db, actor, fb, farm_robots, positions)
         items.append(
             FarmSummaryItem(
@@ -836,7 +839,7 @@ def get_farm_twin_state(
     pos_by_device_id = {sp.device_id: sp for sp in positions}
 
     all_robots = _accessible_robots(db, actor)
-    robots = _robots_for_farm(db, fb, all_robots)
+    robots = _robots_for_farm(db, actor, fb, all_robots)
     robot_ids = [r.id for r in robots]
     devices = _accessible_devices_for_farm(db, actor, fb, robots, positions)
     # Farm scoping: a device positioned on a different farm must not appear on
@@ -1040,7 +1043,7 @@ def list_farm_twin_history(
 
     all_robots = _accessible_robots(db, actor)
     fb = _accessible_farm_boundary_by_id(db, actor, farm_id)
-    robots = _robots_for_farm(db, fb, all_robots)
+    robots = _robots_for_farm(db, actor, fb, all_robots)
     if robot_uid is not None:
         target = next((r for r in robots if r.robot_uid == robot_uid), None)
         if target is None:
@@ -1112,6 +1115,7 @@ def authorized_stream_context(
     fb = _accessible_farm_boundary_by_id(db, actor, farm_id)
     farm_robot_ids = {robot.id for robot in _robots_for_farm(
         db,
+        actor,
         fb,
         _accessible_robots(db, actor),
     )}

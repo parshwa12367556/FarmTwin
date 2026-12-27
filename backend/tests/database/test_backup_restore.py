@@ -134,7 +134,7 @@ def test_backup_restore_consistency_and_migration_compatibility(tmp_path):
             "operator",
             "viewer",
         }
-        assert len(restored_data["permissions"]) == 19
+        assert len(restored_data["permissions"]) == 20
         event_types = {row[1] for row in restored_data["audit_events"]}
         assert {"account_created", "login_success"} <= event_types
         # Roles and permissions for the restored users are intact.

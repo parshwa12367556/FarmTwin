@@ -188,7 +188,7 @@ def test_role_and_permission_management(client, seed_users):
     assert names == {"administrator", "operator", "viewer"}
     permissions = client.get("/api/v1/permissions", headers=headers)
     assert permissions.status_code == 200
-    assert permissions.json()["total"] == 19
+    assert permissions.json()["total"] == 20
 
     roles_list = roles.json()["items"]
     viewer_role = next(item for item in roles_list if item["name"] == "viewer")

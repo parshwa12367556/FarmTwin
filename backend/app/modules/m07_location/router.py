@@ -56,9 +56,9 @@ def location_history_access(
 
 
 def location_mutation_access(
-    ctx: AuthContext = Depends(require_permission("settings:manage")),
+    ctx: AuthContext = Depends(require_permission("locations:manage")),
 ) -> AuthContext:
-    """Require settings management permission for M07 configuration mutations."""
+    """Require M07 location management permission for field configuration mutations."""
     enforce_location_read_rate_limit(ctx.user.id)
     return ctx
 

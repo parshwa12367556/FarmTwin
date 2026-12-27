@@ -43,6 +43,7 @@ PERMISSION_ROWS = [
     ("ai:upload", "ai", "upload", "Upload images for AI screening"),
     ("fertilizer:submit", "fertilizer", "submit", "Submit fertilizer input"),
     ("devices:manage", "devices", "manage", "Register, edit and disable devices"),
+    ("locations:manage", "locations", "manage", "Create and update farm boundaries, zones and sensor positions"),
     ("settings:manage", "settings", "manage", "Change settings and thresholds"),
 ]
 
@@ -57,6 +58,7 @@ ROLE_PERMISSIONS = {
         "alerts:manage",
         "ai:upload",
         "fertilizer:submit",
+        "locations:manage",
     ],
     "viewer": ["dashboard:view", "history:view", "advisory:view"],
 }

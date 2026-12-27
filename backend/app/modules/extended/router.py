@@ -276,7 +276,8 @@ def _serialize(row: Any) -> dict[str, Any]:
     for column in row.__table__.columns:
         value = getattr(row, column.name)
         if isinstance(value, datetime):
-            value = _utc(value).isoformat()
+            utc_value = _utc(value)
+            value = utc_value.isoformat() if utc_value is not None else None
         elif isinstance(value, (dict, list)):
             value = json.dumps(value)
         out[column.name] = value

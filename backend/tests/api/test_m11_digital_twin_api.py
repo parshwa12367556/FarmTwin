@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 
 from app.models.device import Device
+from app.models.digital_twin import DigitalTwinSnapshot, DigitalTwinState
 from app.models.location import RobotLocation
 from app.models.robot import Robot
 from tests.conftest import PASSWORD, auth_headers, login
@@ -389,6 +390,38 @@ def test_open_movement_command_only_reported_when_online(client, seed_users, db)
     assert aged["movement_state"] == "offline"
     assert aged["direction"] is None
     assert aged["speed_percent"] is None
+
+
+def test_state_sync_persists_state_and_snapshots(client, seed_users, db):
+    admin = _token(client, "adminuser")
+    farm = _boundary(client, admin)
+    robot = _robot(client, admin)
+    device = _device(client, admin, robot_uid=robot["robot_uid"])
+    _heartbeat(client, device)
+
+    response = client.get(
+        f"/api/v1/digital-twin/farms/{farm['farm_id']}/state",
+        headers=admin,
+    )
+    assert response.status_code == 200, response.text
+
+    robot_row = db.scalars(
+        select(Robot).where(Robot.robot_uid == robot["robot_uid"])
+    ).one()
+    twin_state = db.scalars(
+        select(DigitalTwinState).where(DigitalTwinState.robot_id == robot_row.id)
+    ).one()
+    assert twin_state.farm_boundary_id == farm["farm_id"]
+    assert twin_state.sync_status in ("synced", "stale", "offline", "no_data")
+    assert twin_state.revision >= 1
+
+    snapshots = db.scalars(
+        select(DigitalTwinSnapshot).where(
+            DigitalTwinSnapshot.robot_id == robot_row.id
+        )
+    ).all()
+    assert snapshots
+    assert snapshots[-1].state_json == twin_state.state_json
 
 
 # ---------------------------------------------------------------------------

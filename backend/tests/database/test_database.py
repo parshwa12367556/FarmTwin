@@ -44,8 +44,8 @@ def test_migration_upgrade_downgrade_and_audit_trigger(tmp_path):
     connection = sqlite3.connect(db_file)
     try:
         assert connection.execute("select count(*) from roles").fetchone()[0] == 3
-        assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
-        assert connection.execute("select count(*) from role_permissions").fetchone()[0] == 30
+        assert connection.execute("select count(*) from permissions").fetchone()[0] == 20
+        assert connection.execute("select count(*) from role_permissions").fetchone()[0] == 32
         assert connection.execute("select count(*) from users").fetchone()[0] == 0
         triggers = {
             row[0]

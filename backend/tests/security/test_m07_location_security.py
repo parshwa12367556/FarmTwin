@@ -63,6 +63,8 @@ def test_all_user_endpoints_require_authentication(client, seed_users):
     checks = [
         ("GET", "/api/v1/farms/boundary"),
         ("POST", "/api/v1/farms/boundary"),
+        ("PATCH", "/api/v1/farms/boundary"),
+        ("DELETE", "/api/v1/farms/boundary"),
         ("GET", "/api/v1/farms/boundary/revisions"),
         ("POST", "/api/v1/farms/boundary/verify"),
         ("GET", "/api/v1/farms/zones"),
@@ -98,7 +100,13 @@ def test_location_mutations_require_settings_permission(client, seed_users):
     operator = _token(client, "operatoruser")
     viewer = _token(client, "vieweruser")
 
-    for headers in (operator, viewer):
+    assert client.post(
+        "/api/v1/farms/boundary",
+        headers=operator,
+        json={"farm_name": "Operator Farm", "boundary": BOUNDARY},
+    ).status_code == 201
+
+    for headers in (viewer,):
         assert client.post(
             "/api/v1/farms/boundary",
             headers=headers,
@@ -153,15 +161,15 @@ def test_cross_farmer_idor_blocked_for_zones_positions_and_robots(client, seed_u
     assert r_ing.status_code == 200, r_ing.text
 
     # Operator has NO farm boundary and is NOT assigned to admin's robot.
-    assert client.patch(f"/api/v1/farms/zones/{admin_zone_id}", headers=operator, json={"name": "Hijacked"}).status_code == 403
-    assert client.delete(f"/api/v1/farms/zones/{admin_zone_id}", headers=operator).status_code == 403
+    assert client.patch(f"/api/v1/farms/zones/{admin_zone_id}", headers=operator, json={"name": "Hijacked"}).status_code == 404
+    assert client.delete(f"/api/v1/farms/zones/{admin_zone_id}", headers=operator).status_code == 404
     assert client.get(f"/api/v1/robots/{robot_uid}/location", headers=operator).status_code == 404
     assert client.get(f"/api/v1/robots/{robot_uid}/locations", headers=operator).status_code == 404
     assert client.put(
         f"/api/v1/devices/{device_id}/position",
         headers=operator,
         json={"latitude": 13.081, "longitude": 100.981, "farm_zone_id": admin_zone_id},
-    ).status_code == 403
+    ).status_code == 404
 
     # Assign a separate robot/device to operator, WITHOUT a farm boundary:
     # operator must still NOT be able to attach admin's zone_id.
@@ -177,7 +185,38 @@ def test_cross_farmer_idor_blocked_for_zones_positions_and_robots(client, seed_u
         headers=operator,
         json={"latitude": 13.081, "longitude": 100.981, "farm_zone_id": admin_zone_id},
     )
-    assert r_cross_zone.status_code == 403, r_cross_zone.text
+    assert r_cross_zone.status_code == 404, r_cross_zone.text
+
+
+def test_cross_farmer_boundary_update_and_delete_blocked(client, seed_users):
+    admin = _token(client, "adminuser")
+    operator = _token(client, "operatoruser")
+    assert client.post(
+        "/api/v1/farms/boundary",
+        headers=admin,
+        json={"farm_name": "Admin Farm", "boundary": BOUNDARY},
+    ).status_code == 201
+    assert client.post(
+        "/api/v1/farms/boundary",
+        headers=operator,
+        json={"farm_name": "Operator Farm", "boundary": BOUNDARY},
+    ).status_code == 201
+
+    # Operator can only change their own boundary, never admin's.
+    upd = client.patch(
+        "/api/v1/farms/boundary",
+        headers=operator,
+        json={"farm_name": "Operator Renamed"},
+    )
+    assert upd.status_code == 200, upd.text
+    assert upd.json()["farm_name"] == "Operator Renamed"
+    admin_fb = client.get("/api/v1/farms/boundary", headers=admin).json()
+    assert admin_fb["farm_name"] == "Admin Farm"
+
+    # Deleting as operator removes only operator's boundary.
+    assert client.delete("/api/v1/farms/boundary", headers=operator).status_code == 200
+    assert client.get("/api/v1/farms/boundary", headers=operator).status_code == 404
+    assert client.get("/api/v1/farms/boundary", headers=admin).status_code == 200
 
 
 def test_device_auth_replay_skew_and_body_size_limits(client, seed_users, db):

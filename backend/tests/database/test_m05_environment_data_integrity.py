@@ -86,10 +86,10 @@ def test_m05_migration_upgrade_downgrade_and_reupgrade(tmp_path):
             "select version_num from alembic_version"
         ).fetchone()[0]
         assert version == "a8b4c2d9e1f3"
-        assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
+        assert connection.execute("select count(*) from permissions").fetchone()[0] == 20
         assert (
             connection.execute("select count(*) from role_permissions").fetchone()[0]
-            == 30
+            == 32
         )
         assert (
             connection.execute("select count(*) from soil_crop_profiles").fetchone()[0]

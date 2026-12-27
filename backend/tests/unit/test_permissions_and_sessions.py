@@ -25,7 +25,7 @@ def test_operator_and_viewer_permission_evaluation():
     operator = set(ROLE_PERMISSIONS["operator"])
     viewer = set(ROLE_PERMISSIONS["viewer"])
     assert {"users:create", "roles:manage_permissions", "settings:manage"} <= admin
-    assert {"movement:control", "pump:control", "alerts:manage", "ai:upload"} <= operator
+    assert {"movement:control", "pump:control", "alerts:manage", "ai:upload", "locations:manage"} <= operator
     assert not ({"users:read", "users:create", "roles:create", "settings:manage"} & operator)
     assert viewer == {"dashboard:view", "history:view", "advisory:view"}
     assert viewer < operator < admin

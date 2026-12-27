@@ -19,6 +19,7 @@
   let layers = { zones: true, sensors: true, robots: true, history: true };
   let lastRenderSignature = null;
   let hasConnectedOnce = false;
+  let twinActivity = [];
 
   function el(id) { return document.getElementById(id); }
 
@@ -114,6 +115,136 @@
         .map((m) => `<span class="${badgeClass(m.status)}" title="${esc(m.reason || m.name)}">${esc(m.module)}: ${esc(m.status)}</span>`)
         .join("");
     }
+
+    renderHealthBanner();
+    renderEquipment();
+  }
+
+  function renderHealthBanner() {
+    const banner = el("twinHealthBanner");
+    if (!banner || !currentState) return;
+    const robots = currentState.robots || [];
+    const sensors = currentState.sensors || [];
+    const faults = robots.filter((r) => r.connection_status === "fault" || r.emergency_stop_active || r.obstacle_stop_active).length;
+    const offline = robots.filter((r) => r.connection_status === "offline").length;
+    const stale = sensors.filter((s) => s.freshness === "stale" || s.connection_status === "stale").length;
+    const noData = sensors.filter((s) => s.freshness === "no_data").length;
+
+    let level = "good";
+    let title = "Farm systems healthy";
+    if (faults > 0) {
+      level = "critical";
+      title = `${faults} robot fault${faults === 1 ? "" : "s"} need attention`;
+    } else if (offline > 0 || stale > 0) {
+      level = "warning";
+      title = "Some systems require attention";
+    } else if (robots.length === 0 && sensors.length === 0) {
+      level = "warning";
+      title = "Farm boundary is registered";
+    }
+
+    const detail = [
+      `${robots.filter((r) => r.online).length}/${robots.length} robots online`,
+      `${sensors.filter((s) => s.freshness === "fresh").length}/${sensors.length} sensors fresh`,
+      noData ? `${noData} sensor${noData === 1 ? "" : "s"} without data` : "no sensor gaps",
+    ].join(" · ");
+    banner.className = `twin-health-banner ${level}`;
+    banner.innerHTML = `
+      <div class="health-main"><span class="dot ${level === "good" ? "green" : "orange"}"></span><strong>${esc(title)}</strong></div>
+      <div class="twin-health-detail">${esc(detail)}</div>
+    `;
+  }
+
+  function renderEquipment() {
+    const box = el("twinEquipmentList");
+    if (!box || !currentState) return;
+    const equipment = currentState.equipment || [];
+    if (!equipment.length) {
+      box.innerHTML = `<div class="muted small">No equipment records registered.</div>`;
+      return;
+    }
+    box.innerHTML = equipment.map((item) => `
+      <div class="twin-equipment-row">
+        <div><strong>${esc(item.name)}</strong><small>${esc(item.details)} · ${esc(item.source_module)}</small></div>
+        <span class="${badgeClass(item.status)}">${esc(item.status.replace("_", " "))}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderActivity() {
+    const feed = el("twinActivityFeed");
+    if (!feed) return;
+    if (!twinActivity.length) {
+      feed.innerHTML = `<div class="muted small">Waiting for live farm events…</div>`;
+      return;
+    }
+    feed.innerHTML = twinActivity.slice(0, 12).map((item) => `
+      <div class="twin-event">
+        <span class="dot ${item.level === "error" ? "orange" : "green"}"></span>
+        <div><strong>${esc(item.title)}</strong><div class="muted tiny">${esc(item.detail)}</div></div>
+        <time class="twin-event-time">${esc(item.time)}</time>
+      </div>
+    `).join("");
+  }
+
+  function addActivity(title, detail, level = "info") {
+    twinActivity.unshift({
+      title,
+      detail,
+      level,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    });
+    twinActivity = twinActivity.slice(0, 20);
+    renderActivity();
+  }
+
+  function renderHistoryChart() {
+    const chart = el("twinHistoryChart");
+    const summary = el("twinHistorySummary");
+    if (!chart) return;
+    if (!currentHistory.length) {
+      chart.innerHTML = `<div class="muted small" style="padding:14px;">No GPS history is available yet.</div>`;
+      if (summary) summary.textContent = "0 points";
+      return;
+    }
+    if (summary) summary.textContent = `${currentHistory.length} recorded point${currentHistory.length === 1 ? "" : "s"}`;
+
+    const ordered = currentHistory
+      .filter((p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude))
+      .slice()
+      .sort((a, b) => new Date(a.device_timestamp) - new Date(b.device_timestamp));
+    if (!ordered.length) {
+      chart.innerHTML = `<div class="muted small" style="padding:14px;">No GPS coordinates available.</div>`;
+      return;
+    }
+    const width = 720;
+    const height = 180;
+    const pad = 24;
+    const lats = ordered.map((p) => p.latitude);
+    const lons = ordered.map((p) => p.longitude);
+    const latMin = Math.min(...lats), latMax = Math.max(...lats);
+    const lonMin = Math.min(...lons), lonMax = Math.max(...lons);
+    const spanLat = latMax - latMin || 0.000001;
+    const spanLon = lonMax - lonMin || 0.000001;
+    const points = ordered.map((p, index) => {
+      const x = pad + ((p.longitude - lonMin) / spanLon) * (width - pad * 2);
+      const y = height - pad - ((p.latitude - latMin) / spanLat) * (height - pad * 2);
+      return { x, y, index, point: p };
+    });
+    const polyline = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const circles = points.map((p) => `
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#58a6ff">
+        <title>${esc(fmtTime(p.point.device_timestamp))}: ${esc(p.point.latitude)}, ${esc(p.point.longitude)}</title>
+      </circle>
+    `).join("");
+    chart.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Robot GPS trend">
+        <rect x="0" y="0" width="${width}" height="${height}" fill="#0d1117"/>
+        ${[0,1,2,3].map((n) => `<line x1="${pad}" y1="${pad + n * 40}" x2="${width-pad}" y2="${pad + n * 40}" stroke="#30363d" stroke-width="1"/>`).join("")}
+        <polyline points="${polyline}" fill="none" stroke="#a371f7" stroke-width="2.5"/>
+        ${circles}
+      </svg>
+    `;
   }
 
   function renderUnpositionedSensors() {
@@ -304,6 +435,7 @@
     renderSummaryStrip();
     renderUnpositionedSensors();
     renderQuickLists();
+    renderHistoryChart();
     // Refresh selected item's live data reference
     if (selectedItem) {
       if (selectedItem.kind === "robot") {
@@ -325,6 +457,10 @@
       const res = await api.twinFarmHistory(farmId, { limit: 100 });
       currentHistory = res.items || [];
       if (mapView && currentState) mapView.setData(currentState, currentHistory);
+      renderHistoryChart();
+      if (currentHistory.length) {
+        addActivity("GPS history refreshed", `${currentHistory.length} recent position records available`);
+      }
     } catch (_e) {
       currentHistory = [];
     }
@@ -359,6 +495,8 @@
     currentFarmId = farmId;
     selectedItem = null;
     currentHistory = [];
+    twinActivity = [];
+    renderActivity();
     lastRenderSignature = null;
     hasConnectedOnce = false;
     renderInspector();
@@ -367,7 +505,18 @@
     activeStream = api.streamTwinFarm(farmId, {
       onStatus: (state, label) => setStreamBadge(state, label),
       onSnapshot: (snap) => applyState(snap),
-      onEvent: () => scheduleIncrementalRefresh(),
+      onEvent: (eventType, payload) => {
+        const labels = {
+          "location.updated": "Robot location updated",
+          "boundary.updated": "Farm boundary updated",
+          "zone.updated": "Farm zone updated",
+          "sensor_position.updated": "Sensor position updated",
+          "soil.updated": "Soil telemetry received",
+          "environment.updated": "Environmental telemetry received",
+        };
+        addActivity(labels[eventType] || "Digital Twin updated", payload.device_id || payload.robot_uid || payload.farm_id ? `Record: ${payload.device_id || payload.robot_uid || `Farm ${payload.farm_id}`}` : "Live backend event");
+        scheduleIncrementalRefresh();
+      },
       onSync: () => scheduleIncrementalRefresh(),
       onConnected: () => {
         // Reconnected: resync so a backend restart or dropped events cannot

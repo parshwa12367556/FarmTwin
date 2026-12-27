@@ -42,6 +42,7 @@ PERMISSION_DEFINITIONS: list[dict[str, str]] = [
     {"name": "ai:upload", "resource": "ai", "action": "upload", "description": "Upload images for AI screening"},
     {"name": "fertilizer:submit", "resource": "fertilizer", "action": "submit", "description": "Submit fertilizer input"},
     {"name": "devices:manage", "resource": "devices", "action": "manage", "description": "Register, edit and disable devices"},
+    {"name": "locations:manage", "resource": "locations", "action": "manage", "description": "Create and update farm boundaries, zones and sensor positions"},
     {"name": "settings:manage", "resource": "settings", "action": "manage", "description": "Change settings and thresholds"},
 ]
 
@@ -58,6 +59,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
         "alerts:manage",
         "ai:upload",
         "fertilizer:submit",
+        "locations:manage",
     ],
     "viewer": ["dashboard:view", "history:view", "advisory:view"],
 }

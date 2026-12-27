@@ -53,14 +53,18 @@
       this.svg.addEventListener("pointerdown", (e) => {
         if (e.target.closest("[data-selectable]")) return;
         this._dragging = true;
+        this._dragMoved = false;
         this._dragStart = { x: e.clientX, y: e.clientY, px: this.panX, py: this.panY };
         this.svg.setPointerCapture(e.pointerId);
       });
 
       this.svg.addEventListener("pointermove", (e) => {
         if (!this._dragging || !this._dragStart) return;
-        this.panX = this._dragStart.px + (e.clientX - this._dragStart.x);
-        this.panY = this._dragStart.py + (e.clientY - this._dragStart.y);
+        const dx = e.clientX - this._dragStart.x;
+        const dy = e.clientY - this._dragStart.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this._dragMoved = true;
+        this.panX = this._dragStart.px + dx;
+        this.panY = this._dragStart.py + dy;
         this.render();
       });
 
@@ -194,14 +198,17 @@
         .map((p) => proj.toScreen(p.latitude, p.longitude))
         .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
         .join(" ");
-      this.svg.appendChild(
-        svgEl("polygon", {
-          points: boundaryPts,
-          fill: "rgba(46, 160, 67, 0.14)",
-          stroke: this.state.farm.status === "verified" ? "#3fb950" : "#58a6ff",
-          "stroke-width": 2.5,
-        })
-      );
+      const farmPoly = svgEl("polygon", {
+        points: boundaryPts,
+        fill: "rgba(46, 160, 67, 0.14)",
+        stroke: this.state.farm.status === "verified" ? "#3fb950" : "#58a6ff",
+        "stroke-width": 2.5,
+      });
+      farmPoly.addEventListener("click", () => {
+        if (this._dragMoved) return;
+        this.onSelect({ kind: "farm", id: this.state.farm.farm_boundary_id, data: this.state.farm });
+      });
+      this.svg.appendChild(farmPoly);
 
       // Zones
       if (this.layers.zones && this.state.zones) {

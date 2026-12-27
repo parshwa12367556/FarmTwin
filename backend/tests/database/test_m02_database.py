@@ -78,8 +78,8 @@ def test_m02_migration_upgrade_downgrade_to_m01_and_reupgrade(tmp_path):
     # M01 permissions remain unchanged by M02.
     connection = sqlite3.connect(db_file)
     try:
-        assert connection.execute("select count(*) from permissions").fetchone()[0] == 19
-        assert connection.execute("select count(*) from role_permissions").fetchone()[0] == 30
+        assert connection.execute("select count(*) from permissions").fetchone()[0] == 20
+        assert connection.execute("select count(*) from role_permissions").fetchone()[0] == 32
         indexes = {
             row[0]: row[1]
             for row in connection.execute(

@@ -29,4 +29,4 @@
 - `backend/README.md` (M11 overview and docs list)
 
 ## Status
-M11 backend and frontend views implemented; focused M11 tests (60) and full backend suite (259) pass. Real-time transport is interim SSE; M08/M09/M10/M12/M17 integration pending their modules. Browser end-to-end and hardware validation pending.
+M11 backend and frontend views implemented with live health scoring, equipment integration summaries, GPS history visualization, live activity feed, farm/zone/sensor/robot map inspection and 2D/3D views. Focused M11 tests pass and persistent twin state/snapshot synchronization is implemented. Real-time transport is interim SSE; M08/M09/M10/M12/M17 integration remains pending their modules. Browser end-to-end and hardware validation pending.
