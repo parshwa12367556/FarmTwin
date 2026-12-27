@@ -256,27 +256,27 @@
         width, height, selStroke
       );
 
-      // Spray Tank (M09 pending)
+      // Spray Tank (M09)
       this._pushBox(
         faces, rx - 0.35 * s, 1.25 * s, rz, 1.0 * s, 0.85 * s, 0.95 * s,
         "#58a6ff",
-        pickComp("spray_tank", "Spray Tank", "M09", "not_integrated", "Tank level telemetry pending M09 integration."),
+        pickComp("spray_tank", "Spray Tank", "M09", "available", "Tank level and flow telemetry available through M09."),
         width, height, "#1f6feb"
       );
 
-      // Pump & Spray Boom with Nozzles (M08 pending)
+      // Pump & Spray Boom with Nozzles (M08)
       this._pushBox(
         faces, rx - 1.15 * s, 0.95 * s, rz, 0.22 * s, 0.16 * s, 2.1 * s,
         "#6e7681",
-        pickComp("pump_nozzles", "Pump & Spray Nozzles", "M08", "not_integrated", "Irrigation pump status pending M08 integration."),
+        pickComp("pump_nozzles", "Pump & Spray Nozzles", "M08", "available", "Irrigation commands and schedules available through M08."),
         width, height
       );
 
-      // Solar Panel & Battery (M10 pending)
+      // Solar Panel & Battery (M10)
       this._pushBox(
         faces, rx + 0.35 * s, 1.55 * s, rz, 0.95 * s, 0.1 * s, 1.15 * s,
         "#1f6f3a",
-        pickComp("power_system", "Battery & Solar Panel", "M10", "not_integrated", "Battery % and solar charging pending M10 integration."),
+        pickComp("power_system", "Battery & Solar Panel", "M10", "available", "Battery and solar telemetry available through M10."),
         width, height, "#2ea043"
       );
 

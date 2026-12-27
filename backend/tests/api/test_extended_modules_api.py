@@ -78,6 +78,16 @@ def test_water_power_irrigation_and_ai_routes(client, seed_users):
     device = _device(client, admin)
     public_id = device["device_id"]
 
+    heartbeat = client.post(
+        f"/api/v1/devices/{public_id}/heartbeat",
+        headers={
+            "X-Device-Id": public_id,
+            "X-Device-Secret": device["device_secret"],
+        },
+        json={"message_id": "heartbeat-irrigation-001"},
+    )
+    assert heartbeat.status_code == 200, heartbeat.text
+
     tank = client.post(
         f"/api/v1/water/devices/{public_id}/tank-readings",
         headers=admin,
@@ -218,3 +228,53 @@ def test_extended_mutations_and_reads_are_user_scoped(client, seed_users):
 
     operator_alerts = client.get("/api/v1/alerts", headers=operator)
     assert operator_alerts.status_code == 200, operator_alerts.text
+
+
+def test_irrigation_offline_and_duplicate_interlocks(client, seed_users):
+    admin = _token(client, "adminuser")
+    device = _device(client, admin)
+
+    offline = client.post(
+        f"/api/v1/irrigation/devices/{device['device_id']}/events",
+        headers=admin,
+        json={"action": "start", "mode": "manual", "duration_seconds": 60},
+    )
+    assert offline.status_code == 409
+    assert offline.json()["error"] in ("device_offline", "stale_water_reading")
+
+    heartbeat = client.post(
+        f"/api/v1/devices/{device['device_id']}/heartbeat",
+        headers={
+            "X-Device-Id": device["device_id"],
+            "X-Device-Secret": device["device_secret"],
+        },
+        json={"message_id": "heartbeat-irrigation-interlock"},
+    )
+    assert heartbeat.status_code == 200, heartbeat.text
+
+    started = client.post(
+        f"/api/v1/irrigation/devices/{device['device_id']}/events",
+        headers=admin,
+        json={"action": "start", "mode": "manual", "duration_seconds": 60},
+    )
+    assert started.status_code == 200, started.text
+
+    duplicate = client.post(
+        f"/api/v1/irrigation/devices/{device['device_id']}/events",
+        headers=admin,
+        json={"action": "start", "mode": "manual", "duration_seconds": 60},
+    )
+    assert duplicate.status_code == 409
+    assert duplicate.json()["error"] == "duplicate_irrigation_request"
+
+    invalid_schedule = client.post(
+        f"/api/v1/irrigation/devices/{device['device_id']}/schedules",
+        headers=admin,
+        json={
+            "name": "Invalid schedule",
+            "start_time_utc": "25:99",
+            "days_of_week": "mon,mon",
+            "duration_seconds": 600,
+        },
+    )
+    assert invalid_schedule.status_code == 422

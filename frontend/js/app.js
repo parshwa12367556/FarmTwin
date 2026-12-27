@@ -299,7 +299,7 @@ async function refreshAll() {
     if (alerts.status === "fulfilled") {
       const a = alerts.value;
       if (!a.items || a.items.length === 0) {
-        alertsBox.textContent = "No alerts (M13 not implemented).";
+        alertsBox.textContent = "No alerts.";
       } else {
         alertsBox.replaceChildren();
         a.items.forEach((x) => {

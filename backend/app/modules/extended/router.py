@@ -7,17 +7,18 @@ import hashlib
 import json
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path as FsPath
 from typing import Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import AppError
+from app.core.config import get_settings
 from app.database.base import utcnow
 from app.database.session import get_db
 from app.models.ai import AiAdvisory, AiInferenceResult, AiModelRegistry
@@ -31,6 +32,7 @@ from app.models.environment import EnvironmentReading
 from app.models.soil import SoilReading
 from app.models.location import RobotLocation
 from app.models.device import Device, RobotDeviceAssociation
+from app.models.movement import RobotControlState
 from app.permissions.dependencies import AuthContext, require_permission
 from app.repositories import device_repo
 from app.services import robot_service
@@ -52,12 +54,21 @@ class IrrigationEventRequest(StrictModel):
 
 class IrrigationScheduleRequest(StrictModel):
     name: str = Field(min_length=1, max_length=80)
-    start_time_utc: str = Field(min_length=5, max_length=8)
+    start_time_utc: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     days_of_week: str = Field(default="mon,tue,wed,thu,fri,sat,sun", max_length=32)
     duration_seconds: int = Field(ge=1, le=3600)
     min_moisture_percent: float | None = Field(default=None, ge=0, le=100)
     max_moisture_percent: float | None = Field(default=None, ge=0, le=100)
     enabled: bool = True
+
+    @field_validator("days_of_week")
+    @classmethod
+    def validate_days(cls, value: str) -> str:
+        allowed = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
+        days = [day.strip().lower() for day in value.split(",") if day.strip()]
+        if not days or any(day not in allowed for day in days) or len(set(days)) != len(days):
+            raise ValueError("days_of_week must contain unique valid weekday codes")
+        return ",".join(days)
 
 
 class IrrigationSettingRequest(StrictModel):
@@ -209,6 +220,74 @@ def _device(db: Session, ctx: AuthContext, device_id: str):
     return device
 
 
+def _enforce_irrigation_start_safety(
+    db: Session,
+    *,
+    device: Device,
+    payload: "IrrigationEventRequest",
+) -> None:
+    if payload.action == "stop":
+        return
+    if payload.action not in ("start", "auto_start"):
+        return
+
+    settings = get_settings()
+    now = utcnow()
+    if device.status != "active":
+        raise AppError(409, "device_offline")
+    seen = _utc(device.last_seen_at)
+    if seen is None or seen < now - timedelta(seconds=settings.heartbeat_timeout_seconds):
+        raise AppError(409, "device_offline")
+
+    association = getattr(device, "active_association", None)
+    if association is not None:
+        control = db.scalars(
+            select(RobotControlState).where(RobotControlState.robot_id == association.robot_id)
+        ).first()
+        if control is not None and (
+            control.emergency_stop_active or control.obstacle_stop_active
+        ):
+            raise AppError(409, "stopped_safety")
+        active_fault = db.scalars(
+            select(SafetyFault).where(
+                SafetyFault.robot_id == association.robot_id,
+                SafetyFault.status == "active",
+            )
+        ).first()
+        if active_fault is not None:
+            raise AppError(409, "stopped_safety")
+
+    setting = db.scalars(
+        select(IrrigationSetting).where(IrrigationSetting.device_id == device.id)
+    ).first()
+    min_tank = setting.min_tank_level_percent if setting is not None else 15.0
+    rain_lockout = setting.rain_lockout_enabled if setting is not None else True
+
+    tank = db.scalars(
+        select(WaterTankReading)
+        .where(WaterTankReading.device_id == device.id)
+        .order_by(WaterTankReading.recorded_at.desc())
+    ).first()
+    if tank is not None:
+        recorded = _utc(tank.recorded_at)
+        if recorded is None or recorded < now - timedelta(seconds=settings.water_stale_timeout_seconds if hasattr(settings, "water_stale_timeout_seconds") else 300):
+            raise AppError(409, "stale_water_reading")
+        if tank.tank_level_percent < min_tank:
+            raise AppError(409, "low_tank_level")
+
+    if rain_lockout:
+        rain = db.scalars(
+            select(EnvironmentReading)
+            .where(EnvironmentReading.device_id == device.id)
+            .order_by(EnvironmentReading.recorded_at.desc())
+        ).first()
+        if rain is not None:
+            recorded = _utc(rain.recorded_at)
+            if recorded is not None and recorded >= now - timedelta(seconds=settings.environment_stale_timeout_seconds):
+                if rain.rain_status == "rain":
+                    raise AppError(409, "rain_lockout")
+
+
 def _authorized_object_scope(db: Session, ctx: AuthContext) -> set[int] | None:
     allowed = robot_service.accessible_robot_ids(db, ctx.user)
     if allowed is None:
@@ -288,6 +367,17 @@ def _serialize(row: Any) -> dict[str, Any]:
 @router.post("/irrigation/devices/{device_id}/events")
 def irrigation_event(device_id: str, payload: IrrigationEventRequest, ctx: AuthContext = Depends(require_permission("pump:control")), db: Session = Depends(get_db)):
     device = _device(db, ctx, device_id)
+    _enforce_irrigation_start_safety(db, device=device, payload=payload)
+    if payload.action in ("start", "auto_start"):
+        active = db.scalars(
+            select(IrrigationEvent).where(
+                IrrigationEvent.device_id == device.id,
+                IrrigationEvent.action.in_(("start", "auto_start")),
+                IrrigationEvent.status.in_(("accepted", "dispatched", "acknowledged")),
+            )
+        ).first()
+        if active is not None:
+            raise AppError(409, "duplicate_irrigation_request")
     event = IrrigationEvent(
         command_id=f"irr-{uuid.uuid4().hex}",
         device_id=device.id,
@@ -316,7 +406,11 @@ def create_irrigation_schedule(device_id: str, payload: IrrigationScheduleReques
     device = _device(db, ctx, device_id)
     row = IrrigationSchedule(device_id=device.id, created_by_user_id=ctx.user.id, **payload.model_dump())
     db.add(row)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise AppError(409, "schedule_name_conflict")
     db.refresh(row)
     return _serialize(row)
 
@@ -484,6 +578,13 @@ def create_alert(payload: AlertRequest, ctx: AuthContext = Depends(require_permi
     _ensure_mutation_object_access(db, ctx, robot_id=payload.robot_id, device_id=payload.device_id)
     row = Alert(alert_uid=f"alert-{uuid.uuid4().hex}", status="open", **payload.model_dump())
     db.add(row)
+    db.flush()
+    db.add(Notification(
+        alert_id=row.id,
+        user_id=ctx.user.id,
+        channel="in_app",
+        status="pending",
+    ))
     db.commit()
     db.refresh(row)
     return _serialize(row)

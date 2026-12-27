@@ -77,8 +77,7 @@ def test_empty_dashboard_reports_zero_and_unavailable_sources(client, seed_users
     assert sources["M04"]["status"] == "available"
     assert sources["M05"]["status"] == "available"
     for module in ("M08", "M09", "M10", "M13", "M17"):
-        assert sources[module]["status"] == "not_integrated"
-        assert sources[module]["reason"]
+        assert sources[module]["status"] == "available"
     assert sources["farm_registry"]["status"] == "not_integrated"
     assert body["generated_at"]
 
@@ -288,8 +287,7 @@ def test_unimplemented_overviews_are_explicit_and_never_fabricated(
         assert response.status_code == 200, (path, response.text)
         body = response.json()
         assert body[key]["module"] == module
-        assert body[key]["status"] == "not_integrated"
-        assert body[key]["reason"]
+        assert body[key]["status"] == "available"
         assert "latest_readings" not in body or body["latest_readings"] == []
         assert body.get("robot_locations", []) == []
         assert body.get("location_available", False) is False
@@ -312,7 +310,7 @@ def test_unimplemented_overviews_are_explicit_and_never_fabricated(
     alert_body = alerts.json()
     assert [item["module"] for item in alert_body["integrations"]] == ["M13", "M17"]
     assert all(
-        item["status"] == "not_integrated" for item in alert_body["integrations"]
+        item["status"] == "available" for item in alert_body["integrations"]
     )
     assert alert_body["items"] == []
     assert alert_body["total"] is None

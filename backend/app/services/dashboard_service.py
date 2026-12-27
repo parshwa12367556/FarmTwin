@@ -75,20 +75,20 @@ FARM_REGISTRY = ModuleAvailability(
 IRRIGATION_MODULE = ModuleAvailability(
     module="M08",
     name="Smart irrigation management",
-    status="not_integrated",
-    reason="M08 smart irrigation management is not implemented yet.",
+    status="available",
+    reason="Irrigation commands, history and schedules are implemented.",
 )
 WATER_MODULE = ModuleAvailability(
     module="M09",
     name="Water tank and flow management",
-    status="not_integrated",
-    reason="M09 water tank and flow management is not implemented yet.",
+    status="available",
+    reason="Tank, flow and threshold APIs are implemented.",
 )
 POWER_MODULE = ModuleAvailability(
     module="M10",
     name="Battery and solar management",
-    status="not_integrated",
-    reason="M10 battery and solar management is not implemented yet.",
+    status="available",
+    reason="Battery and solar telemetry APIs are implemented.",
 )
 LOCATION_MODULE = ModuleAvailability(
     module="M07",
@@ -100,14 +100,14 @@ ALERT_INTEGRATIONS = [
     ModuleAvailability(
         module="M13",
         name="Alert and notification management",
-        status="not_integrated",
-        reason="M13 alert and notification management is not implemented yet.",
+        status="available",
+        reason="Alerts and in-app notifications are implemented.",
     ),
     ModuleAvailability(
         module="M17",
         name="Fault and safety management",
-        status="not_integrated",
-        reason="M17 fault and safety management is not implemented yet.",
+        status="available",
+        reason="Fault creation, resolution and safety state APIs are implemented.",
     ),
 ]
 

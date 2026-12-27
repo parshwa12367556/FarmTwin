@@ -11,7 +11,8 @@ FastAPI backend for FarmTwin. Implemented modules:
 - M07 GPS Tracking and Farm Mapping under `app/modules/m07_location/`.
 - M11 Real-Time Digital Twin under `app/modules/m11_digital_twin/`.
 
-Other modules (M08..M10, M12..M22) are not implemented.
+M08-M10 and M12-M22 now expose implemented software APIs and database persistence.
+M12 MQTT transport and M19-M22 trained production AI models remain external or hardware-dependent integrations.
 
 ## Setup
 
@@ -103,9 +104,10 @@ python -m uvicorn app.main:app --port 8000
   token. Non-admin users see only assigned robots and their active devices.
 - M03 adds no tables and no migration; soil-overview reads M04 data and
   environment-overview reads M05 data.
-- Farm registry and modules M08/M09/M10/M13/M17 are not implemented yet;
-  their overview endpoints return status `not_integrated` with null or empty
-  data, never fabricated readings. `location-overview` integrates M07 data.
+- M08/M09/M10/M13/M17 overview endpoints use implemented database-backed APIs.
+  `location-overview` integrates M07 data. M12 MQTT remains an external
+  transport integration and M19-M22 use a bounded rule-engine workflow rather
+  than a trained production AI model.
 - Activity feed uses whitelisted M01/M02 audit events, pagination and safe
   summaries without secrets or raw metadata.
 

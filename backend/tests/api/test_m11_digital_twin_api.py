@@ -506,7 +506,7 @@ def test_missing_readings_are_null_not_zero(client, seed_users):
     assert robot["subsystems"]["water_source_status"] == "not_integrated"
     assert robot["subsystems"]["fault_source_status"] == "not_integrated"
     for item in state["equipment"]:
-        assert item["status"] == "not_integrated"
+        assert item["status"] == "available"
 
 
 def test_state_module_statuses_and_transport(client, seed_users):
@@ -521,8 +521,9 @@ def test_state_module_statuses_and_transport(client, seed_users):
     assert statuses["M05"] == "available"
     assert statuses["M06"] == "available"
     assert statuses["M07"] == "available"
-    for module in ("M08", "M09", "M10", "M12", "M17"):
-        assert statuses[module] == "not_integrated"
+    for module in ("M08", "M09", "M10", "M17"):
+        assert statuses[module] == "available"
+    assert statuses["M12"] == "not_integrated"
     transport = state["transport"]
     assert transport["mode"] == "interim_sse"
     assert transport["mqtt_integrated"] is False
