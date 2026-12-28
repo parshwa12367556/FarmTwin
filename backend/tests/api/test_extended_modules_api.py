@@ -1,5 +1,7 @@
 """API smoke tests for M08-M10 and M12-M22."""
 
+from datetime import datetime, timezone
+
 from tests.conftest import PASSWORD, auth_headers, login
 
 
@@ -77,6 +79,7 @@ def test_water_power_irrigation_and_ai_routes(client, seed_users):
     admin = _token(client, "adminuser")
     device = _device(client, admin)
     public_id = device["device_id"]
+    now = datetime.now(timezone.utc).isoformat()
 
     heartbeat = client.post(
         f"/api/v1/devices/{public_id}/heartbeat",
@@ -93,7 +96,7 @@ def test_water_power_irrigation_and_ai_routes(client, seed_users):
         headers=admin,
         json={
             "message_id": "tank-001",
-            "recorded_at": "2026-12-27T08:00:00Z",
+            "recorded_at": now,
             "tank_level_percent": 72.5,
             "water_liters": 725,
             "tank_capacity_liters": 1000,
@@ -106,7 +109,7 @@ def test_water_power_irrigation_and_ai_routes(client, seed_users):
         headers=admin,
         json={
             "message_id": "power-001",
-            "recorded_at": "2026-12-27T08:00:00Z",
+            "recorded_at": now,
             "battery_percent": 91,
             "battery_voltage": 12.6,
             "solar_charging": True,

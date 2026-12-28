@@ -154,12 +154,52 @@ def generate_password_reset_token() -> str:
     return secrets.token_urlsafe(40)
 
 
-def hash_token(token: str) -> str:
+def _token_digest_key(settings: Settings | None = None) -> bytes:
+    cfg = settings or get_settings()
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=b"farmtwin-high-entropy-token-digest",
+        info=b"token-digest-hmac-sha256-v1",
+    ).derive(cfg.secret_key.encode("utf-8"))
+
+
+def hash_token(token: str, settings: Settings | None = None) -> str:
+    """Hash a high-entropy random token with HMAC-SHA-256.
+
+    This is intentionally not password hashing: these values are generated
+    with secrets.token_urlsafe and require fast lookup, while HMAC protects
+    digest values if the database is copied or disclosed.
+    """
+    digest = hmac.new(
+        _token_digest_key(settings),
+        token.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return digest
+
+
+def hash_token_legacy(token: str) -> str:
+    # Legacy compatibility only. Existing records use SHA-256 digests of
+    # 256-bit/stronger random tokens; new records use keyed HMAC-SHA-256.
+    # codeql[py/weak-sensitive-data-hashing]
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def constant_time_equal(left: str, right: str) -> bool:
     return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
+
+
+def verify_token_digest(
+    token: str,
+    stored_digest: str,
+    settings: Settings | None = None,
+) -> bool:
+    candidate = hash_token(token, settings)
+    if constant_time_equal(candidate, stored_digest):
+        return True
+    legacy_candidate = hash_token_legacy(token)
+    return constant_time_equal(legacy_candidate, stored_digest)
 
 
 def _fernet(secret_key: str) -> Fernet:

@@ -354,8 +354,12 @@ class MQTTService:
                     "rejected",
                     type(exc).__name__,
                 )
-            except Exception:
-                pass
+            except Exception as record_exc:
+                logger.warning(
+                    "mqtt_rejection_record_failed topic=%s error=%s",
+                    getattr(message, "topic", ""),
+                    type(record_exc).__name__,
+                )
 
     def _parse_topic(self, topic: str) -> tuple[str, str]:
         parts = topic.split("/")

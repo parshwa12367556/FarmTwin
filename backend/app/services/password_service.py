@@ -13,6 +13,7 @@ from app.core.security import (
     generate_password_reset_token,
     hash_password,
     hash_token,
+    hash_token_legacy,
     validate_password_strength,
     verify_password,
 )
@@ -145,7 +146,11 @@ def reset_password(
     user_agent: str | None = None,
 ) -> None:
     settings = get_settings()
-    token_row = reset_repo.get_by_hash(db, hash_token(token))
+    token_hash = hash_token(token, settings)
+    legacy_hash = hash_token_legacy(token)
+    token_row = reset_repo.get_by_hash(db, token_hash)
+    if token_row is None and legacy_hash != token_hash:
+        token_row = reset_repo.get_by_hash(db, legacy_hash)
     now = utcnow()
     if (
         token_row is None
@@ -153,6 +158,8 @@ def reset_password(
         or (ensure_utc(token_row.expires_at) or now) <= now
     ):
         raise AppError(401, "invalid_reset_token")
+    if token_row.token_hash == legacy_hash and token_hash != legacy_hash:
+        token_row.token_hash = token_hash
     user = user_repo.get_user(db, token_row.user_id)
     if user is None or user.status != "active":
         raise AppError(401, "invalid_reset_token")

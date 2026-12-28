@@ -36,7 +36,7 @@ The router is mounted in `app/main.py` under `/api/v1` beside M01.
 | Re-authentication | Every M02 administrative write requires the administrator's current password | SEC-305; reuses M01 password verification |
 | Public identifiers | `robot_uid` (`rb-` + 16 hex) and `device_id` (`dev-` + 16 hex) generated server-side | Does not expose internal numeric primary keys |
 | Object access | Administrator sees all; other roles see only robots assigned to them and devices on those robots | SEC-327; prevents IDOR |
-| Credential storage | Random 256-bit secret; SHA-256 hash stored in `device_credentials`; constant-time compare | High entropy permits fast hash; heartbeats need low latency |
+| Credential storage | Random 256-bit secret; HMAC-SHA-256 stored in `device_credentials`; legacy SHA-256 compatibility; constant-time compare | High entropy permits keyed fast digest; heartbeats need low latency |
 | One active credential per device | Partial unique index where `revoked_at IS NULL`; rotation revokes old row and inserts new row in one transaction | Prevents multiple live credentials; preserves metadata history |
 | One active robot per device | Partial unique index where `released_at IS NULL`; robots may have multiple devices | Prevents duplicate active association; keeps history rows |
 | Replay protection | Heartbeat `message_id` required, unique per device | Repeated or replayed heartbeat gets `409 replay_detected` before state change |

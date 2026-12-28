@@ -15,6 +15,7 @@ from app.core.security import (
     decode_access_token,
     generate_refresh_token,
     hash_token,
+    hash_token_legacy,
     verify_dummy_password,
     verify_password,
 )
@@ -301,8 +302,13 @@ def refresh(
     settings: Settings | None = None,
 ) -> TokenResponse:
     cfg = settings or get_settings()
-    token_hash = hash_token(refresh_token)
+    token_hash = hash_token(refresh_token, cfg)
+    legacy_hash = hash_token_legacy(refresh_token)
     auth_session = session_repo.get_by_refresh_hash(db, token_hash)
+    if auth_session is None and legacy_hash != token_hash:
+        auth_session = session_repo.get_by_refresh_hash(db, legacy_hash)
+        if auth_session is not None:
+            token_hash = legacy_hash
     if auth_session is None:
         raise AppError(401, "unauthorized")
     now = utcnow()

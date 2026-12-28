@@ -13,7 +13,9 @@
 1. Administrator calls `POST /api/v1/devices` with `current_password`.
 2. The service generates `device_id` (`dev-` + 16 random hex characters) and a
    random 256-bit secret (`secrets.token_urlsafe(32)`).
-3. Only the SHA-256 hash of the secret is stored in `device_credentials`.
+3. Only the HMAC-SHA-256 digest of the secret is stored in `device_credentials`.
+   Existing SHA-256 digests remain accepted for compatibility, and new and
+   rotated credentials use keyed digests.
 4. The plaintext secret is returned once in the registration response. It is
    never stored, logged, placed in audit metadata, or returned by any later
    endpoint.

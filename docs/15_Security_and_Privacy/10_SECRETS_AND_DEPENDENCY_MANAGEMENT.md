@@ -97,6 +97,27 @@ Do not install every available tool. Selected set and reasons: `05_SECURITY_ARCH
 
 Tests: ST-SECRET-01..03, ST-SAST-01, ST-DEP-01. Status: NOT STARTED. Evidence format: `15_SECURITY_TEST_PLAN.md`.
 
+## 8.1 Password and high-entropy token digests
+
+Passwords are hashed with Argon2id and retain per-password salts. They must
+not use HMAC-SHA-256 or plain SHA-256.
+
+High-entropy refresh, password-reset, MFA recovery and device credentials are
+stored only as digests. New values use HMAC-SHA-256 with a key derived from
+`FT_SECRET_KEY` in separate security domains. The server secret remains outside
+the database and must never be committed. A rotated server secret invalidates
+existing keyed digests and sessions as an intentional key-rotation effect.
+
+Existing SHA-256 records remain readable through a narrow compatibility path.
+Successful refresh and password-reset operations migrate the relevant record to
+HMAC-SHA-256. MFA recovery codes remain single-use; legacy entries are accepted
+once and removed after use. No database migration is required because the
+stored column width remains 64 hexadecimal characters.
+
+All random token values use `secrets`-based generation. Stored digest
+comparisons use `hmac.compare_digest`; refresh, reset and MFA lifecycles retain
+expiry, revocation or single-use checks.
+
 ## 9. Open items
 
 | Ref | Item |

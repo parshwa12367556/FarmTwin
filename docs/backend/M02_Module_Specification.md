@@ -71,7 +71,7 @@ return `404 not_found`.
 | Firmware and registration/activity information | Firmware stored on device and updated from heartbeat; heartbeat history table; last seen/IP stored |
 | Association and replacement | Associate active device to active robot; one active association per device; atomic replace; release; full history |
 | Connectivity and heartbeat | Device-authenticated heartbeat; online only after accepted heartbeat within configurable timeout; last-seen/status endpoints; replay rejection |
-| Device authentication and credentials | 256-bit random secret; SHA-256 hash only stored; custom headers; constant-time comparison; rotation/revocation; secrets never returned after creation or logged |
+| Device authentication and credentials | 256-bit random secret; HMAC-SHA-256 digest stored with legacy SHA-256 compatibility; custom headers; constant-time comparison; rotation/revocation; secrets never returned after creation or logged |
 | Audit | Robot/device/user-assignment/credential/association/auth-failure events in append-only `auth_audit_events` |
 
 ## 5. Approved functional requirement IDs

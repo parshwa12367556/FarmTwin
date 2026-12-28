@@ -18,6 +18,8 @@ from app.core.security import (
     generate_refresh_token,
     hash_password,
     hash_token,
+    hash_token_legacy,
+    verify_token_digest,
     validate_password_strength,
     verify_password,
 )
@@ -117,6 +119,34 @@ def test_token_generation_and_hashing():
     assert hash_token(raw) == hash_token(raw)
     assert len(hash_token(raw)) == 64
     assert raw not in hash_token(raw)
+
+
+def test_token_digest_supports_legacy_sha256_and_hmac():
+    settings = get_settings()
+    raw = generate_refresh_token()
+    current = hash_token(raw, settings)
+    legacy = hash_token_legacy(raw)
+
+    assert verify_token_digest(raw, current, settings) is True
+    assert verify_token_digest(raw, legacy, settings) is True
+    assert verify_token_digest("wrong-token", current, settings) is False
+    assert verify_token_digest("wrong-token", legacy, settings) is False
+
+
+def test_device_secret_supports_legacy_sha256_and_hmac():
+    from app.core.device_security import (
+        generate_device_secret,
+        hash_device_secret,
+        hash_device_secret_legacy,
+        verify_device_secret,
+    )
+
+    secret = generate_device_secret()
+    current = hash_device_secret(secret)
+    legacy = hash_device_secret_legacy(secret)
+    assert verify_device_secret(secret, current) is True
+    assert verify_device_secret(secret, legacy) is True
+    assert verify_device_secret("wrong-secret", current) is False
 
 
 def test_mfa_secret_encryption_roundtrip():

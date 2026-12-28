@@ -17,7 +17,7 @@
   same for known and unknown users).
 - Generates a random token with `secrets.token_urlsafe(32)` (at least 256
   bits of entropy).
-- Stores only the SHA-256 hash of the token in `password_reset_tokens` with an
+- Stores only the HMAC-SHA-256 digest of the token in `password_reset_tokens` with an
   expiry (default 15 minutes) and a single-use `used_at` marker.
 - Returns the same generic message for known and unknown users.
 - Returns the plaintext token only when `FT_EXPOSE_RESET_TOKEN=true`. The
@@ -81,7 +81,7 @@ Any email or SMS integration added in a later task must meet all of these:
 
 Test file: `backend/tests/security/test_password_reset_security.py` (5 tests):
 
-- token stored as SHA-256 hash, not plaintext, with expiry and `used_at=null`;
+- token stored as HMAC-SHA-256 digest with legacy SHA-256 compatibility, not plaintext, with expiry and `used_at=null`;
 - reset succeeds once; second use returns 401 `invalid_reset_token`;
 - expired token returns 401; invalid tokens are rejected;
 - response hides `reset_token` when `FT_EXPOSE_RESET_TOKEN=false` and the

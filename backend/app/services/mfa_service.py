@@ -20,6 +20,7 @@ from app.core.security import (
     decrypt_mfa_secret,
     encrypt_mfa_secret,
     hash_token,
+    hash_token_legacy,
     verify_password,
 )
 from app.database.base import utcnow
@@ -64,10 +65,15 @@ def verify_code(db: Session, user: User, code: str) -> bool:
     cleaned = code.strip()
     if _totp_valid(credential, cleaned, settings):
         return True
-    candidate_hash = hash_token(_normalize_recovery_code(cleaned))
+    settings = get_settings()
+    candidate_hash = hash_token(_normalize_recovery_code(cleaned), settings)
+    legacy_candidate_hash = hash_token_legacy(_normalize_recovery_code(cleaned))
     hashes = _load_hashes(credential)
     for index, stored in enumerate(hashes):
-        if constant_time_equal(stored, candidate_hash):
+        if (
+            constant_time_equal(stored, candidate_hash)
+            or constant_time_equal(stored, legacy_candidate_hash)
+        ):
             del hashes[index]
             credential.recovery_codes_hashed = json.dumps(hashes)
             db.flush()

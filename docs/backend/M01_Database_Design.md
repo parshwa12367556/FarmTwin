@@ -95,7 +95,7 @@ Unique (`role_id`, `permission_id`).
 | id | Integer PK | |
 | session_key | String(36), unique, not null | UUID in access token `sid` |
 | user_id | Integer, FK users.id ON DELETE CASCADE, indexed | |
-| refresh_token_hash | String(64), unique, not null | SHA-256 of opaque refresh token |
+| refresh_token_hash | String(64), unique, not null | HMAC-SHA-256 of opaque refresh token; legacy SHA-256 accepted during migration |
 | refresh_expires_at | DateTime, not null | |
 | created_at, last_used_at, revoked_at | DateTime | |
 | revoked_reason | String(50) nullable | logout, password_changed, etc. |
@@ -110,7 +110,7 @@ Index: `ix_auth_sessions_user_revoked` (`user_id`, `revoked_at`).
 |---|---|---|
 | id | Integer PK | |
 | user_id | Integer, FK users.id ON DELETE CASCADE, indexed | |
-| token_hash | String(64), unique, not null | SHA-256 of token |
+| token_hash | String(64), unique, not null | HMAC-SHA-256 of token; legacy SHA-256 accepted during migration |
 | expires_at | DateTime, not null | |
 | used_at | DateTime nullable | single use |
 | requested_ip | String(64) nullable | |
@@ -125,7 +125,7 @@ Index: `ix_password_reset_user_used` (`user_id`, `used_at`).
 | id | Integer PK | |
 | user_id | Integer, FK users.id ON DELETE CASCADE, unique | one per user |
 | secret_encrypted | String(512), not null | Fernet-encrypted TOTP secret |
-| recovery_codes_hashed | Text, not null | JSON list of SHA-256 hashes |
+| recovery_codes_hashed | Text, not null | JSON list of HMAC-SHA-256 hashes; legacy SHA-256 entries accepted once |
 | is_enabled | Boolean, not null | false until verify |
 | confirmed_at | DateTime nullable | |
 | created_at, updated_at | DateTime | |

@@ -9,7 +9,7 @@ from datetime import timedelta
 from sqlalchemy import select, func
 
 from app.core.config import Settings, get_settings
-from app.core.security import hash_token
+from app.core.security import hash_token, hash_token_legacy
 from app.database.base import utcnow
 from app.models.audit import AuthAuditEvent
 from app.models.password_reset import PasswordResetToken
@@ -64,6 +64,37 @@ def test_reset_token_stored_hashed_with_expiry_and_single_use(
     )
     assert reused.status_code == 401
     assert reused.json() == {"error": "invalid_reset_token"}
+
+
+def test_legacy_reset_digest_is_accepted_and_migrated(
+    client, seed_users, db_factory
+):
+    token = client.post(
+        "/api/v1/auth/password/forgot", json={"username": "vieweruser"}
+    ).json()["reset_token"]
+    with db_factory() as session:
+        row = session.scalars(
+            select(PasswordResetToken).where(
+                PasswordResetToken.token_hash == hash_token(token)
+            )
+        ).first()
+        assert row is not None
+        row.token_hash = hash_token_legacy(token)
+        session.commit()
+
+    reset = client.post(
+        "/api/v1/auth/password/reset",
+        json={"token": token, "new_password": "LegacyReset!2028"},
+    )
+    assert reset.status_code == 200
+    with db_factory() as session:
+        row = session.scalars(
+            select(PasswordResetToken).where(
+                PasswordResetToken.token_hash == hash_token(token)
+            )
+        ).first()
+        assert row is not None
+        assert row.used_at is not None
 
 
 def test_expired_and_invalid_reset_tokens_rejected(client, seed_users, db_factory):

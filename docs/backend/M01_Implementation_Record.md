@@ -166,8 +166,9 @@ Command: `cd backend && python -m pytest tests/security/test_password_reset_secu
 → **5 passed**.
 
 Verified:
-- Token uses `secrets.token_urlsafe(32)` (256-bit random); stored only as
-  64-character SHA-256 hash; plaintext token is not stored.
+- Token uses `secrets.token_urlsafe(32)` (256-bit random); stored only as a
+  64-character HMAC-SHA-256 digest; legacy SHA-256 records remain readable
+  through compatibility and are migrated on use; plaintext token is not stored.
 - Token row has an expiry (default 15 minutes) and `used_at` starts null.
 - First reset succeeds and marks `used_at`; second use returns 401
   `invalid_reset_token`.
