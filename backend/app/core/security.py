@@ -155,7 +155,12 @@ def generate_password_reset_token() -> str:
 
 
 def hash_token(token: str) -> str:
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cfg = get_settings()
+    return hmac.new(
+        cfg.secret_key.encode("utf-8"),
+        token.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def constant_time_equal(left: str, right: str) -> bool:
