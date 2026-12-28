@@ -36,7 +36,7 @@ Digest comparisons use `hmac.compare_digest`. Token generation uses `secrets`; r
 - Python compilation passed.
 - `pip-audit`: no known vulnerabilities.
 - Bandit: exit 0 with no findings.
-- Gitleaks: no leaks found after removing vendor README false-positive text.
+- Gitleaks 8.30.1 worktree scan: no leaks found after removing the tracked Gitleaks executable and vendor README.
 
 ## CodeQL status
 

@@ -24,9 +24,9 @@ python -m pytest --tb=short
 python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m05_report.json
 python -m pip_audit -r ../requirements.txt --timeout 5 --progress-spinner off \
   -f json -o ../docs/backend/evidence/pip_audit_m05_report.json
-./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml \
+gitleaks dir . \
   --report-format json --report-path docs/backend/evidence/gitleaks_m05_report.json --no-banner
-./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml \
+gitleaks git . \
   --report-format json --report-path docs/backend/evidence/gitleaks_m05_history_report.json --no-banner
 ```
 

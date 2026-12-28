@@ -53,7 +53,8 @@ def hash_device_secret(secret: str, settings: Settings | None = None) -> str:
 
 def hash_device_secret_legacy(secret: str) -> str:
     # Legacy compatibility for credentials created before keyed device digests.
-    # codeql[py/weak-sensitive-data-hashing]
+    # lgtm[py/weak-sensitive-data-hashing] - device secrets are
+    # high-entropy random values, and SHA-256 is only used for legacy lookup.
     return hashlib.sha256(secret.encode("utf-8")).hexdigest()
 
 

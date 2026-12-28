@@ -104,8 +104,8 @@ M03 soil-overview integration is tested in:
 |---|---|---|---|---|
 | Bandit | 1.9.4 | `python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m03_report.json` | 0 issues (7121 LOC scanned), exit 0 | `evidence/bandit_m03_report.json` |
 | pip-audit | 2.10.1 | `python -m pip_audit -r ../requirements.txt --disable-pip --no-deps --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m03_report.json` | 14 pinned requirements, 0 known vulnerabilities, exit 0 | `evidence/pip_audit_m03_report.json` |
-| Gitleaks (worktree) | 8.30.1 | `./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m03_report.json --no-banner` | 0 findings (~2.98 MB scanned), exit 0 | `evidence/gitleaks_m03_report.json` |
-| Gitleaks (git history) | 8.30.1 | `./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m03_history_report.json --no-banner` | 0 findings (~1.88 MB scanned), exit 0 | `evidence/gitleaks_m03_history_report.json` |
+| Gitleaks (worktree) | Install externally | `gitleaks dir . --report-format json --report-path docs/backend/evidence/gitleaks_m03_report.json --no-banner` | Historical result: 0 findings | `evidence/gitleaks_m03_report.json` |
+| Gitleaks (git history) | Install externally | `gitleaks git . --report-format json --report-path docs/backend/evidence/gitleaks_m03_history_report.json --no-banner` | Historical result: 0 findings | `evidence/gitleaks_m03_history_report.json` |
 
 No new Python dependency was added; `requirements.txt` is unchanged from the
 M02/M01 verified pin set. The Gitleaks config and evidence folder were not

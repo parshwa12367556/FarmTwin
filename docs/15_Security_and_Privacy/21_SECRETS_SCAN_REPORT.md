@@ -21,9 +21,9 @@
 
 | Item | Value |
 |---|---|
-| Tool | Gitleaks 8.30.1 (`.tools/gitleaks.exe`), config `docs/backend/evidence/gitleaks.toml` |
-| Worktree command | `./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` |
-| History command | `./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` |
+| Tool | Gitleaks (install or download externally; `.tools/gitleaks.exe` is not tracked) |
+| Worktree command | `gitleaks dir . --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` |
+| History command | `gitleaks git . --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` |
 | Scope | Repository files, docs, tests, config, scripts and Git history |
 | Preconditions | `.env` and database files are in `.gitignore`; `.env.example` holds placeholders only; no `.env` file is tracked |
 

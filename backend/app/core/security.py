@@ -182,7 +182,8 @@ def hash_token(token: str, settings: Settings | None = None) -> str:
 def hash_token_legacy(token: str) -> str:
     # Legacy compatibility only. Existing records use SHA-256 digests of
     # 256-bit/stronger random tokens; new records use keyed HMAC-SHA-256.
-    # codeql[py/weak-sensitive-data-hashing]
+    # lgtm[py/weak-sensitive-data-hashing] - SHA-256 is appropriate here
+    # only for high-entropy legacy token digests, never passwords.
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 

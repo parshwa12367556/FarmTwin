@@ -90,8 +90,8 @@ migration head.
 |---|---|---|---|---|
 | Bandit | 1.9.4 | `python -m bandit -r app -f json -o ../docs/backend/evidence/bandit_m04_report.json` | 0 issues (8763 LOC scanned), exit 0 | `evidence/bandit_m04_report.json` |
 | pip-audit | 2.10.1 | `python -m pip_audit -r ../requirements.txt --timeout 5 --progress-spinner off -f json -o ../docs/backend/evidence/pip_audit_m04_report.json` | 38 resolved dependencies (14 pinned direct + transitive), 0 known vulnerabilities, exit 0 | `evidence/pip_audit_m04_report.json` |
-| Gitleaks (worktree) | 8.30.1 | `./.tools/gitleaks.exe dir . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` | 0 findings (~3.86 MB scanned), exit 0 | `evidence/gitleaks_m04_report.json` |
-| Gitleaks (git history) | 8.30.1 | `./.tools/gitleaks.exe git . --config docs/backend/evidence/gitleaks.toml --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` | 0 findings (~2.20 MB, 19 commits scanned), exit 0 | `evidence/gitleaks_m04_history_report.json` |
+| Gitleaks (worktree) | Install externally | `gitleaks dir . --report-format json --report-path docs/backend/evidence/gitleaks_m04_report.json --no-banner` | Historical result: 0 findings | `evidence/gitleaks_m04_report.json` |
+| Gitleaks (git history) | Install externally | `gitleaks git . --report-format json --report-path docs/backend/evidence/gitleaks_m04_history_report.json --no-banner` | Historical result: 0 findings | `evidence/gitleaks_m04_history_report.json` |
 
 No new Python dependency was added; `requirements.txt` is unchanged from the
 M01/M02/M03 verified pin set.
