@@ -26,6 +26,10 @@ venv/
 # ESP32 local credentials
 esp32/include/secrets.h
 
+# Local secret-scanner binaries
+.tools/gitleaks.exe
+.tools/gitleaks.zip
+
 # Logs and test artefacts
 *.log
 pip_install.log
