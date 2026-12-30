@@ -142,6 +142,7 @@ def upgrade() -> None:
             ["robot_id", "user_id"],
             unique=True,
             sqlite_where=sa.text("removed_at IS NULL"),
+            postgresql_where=sa.text("removed_at IS NULL"),
         )
         batch_op.create_index(
             "ix_robot_user_assignments_user_active",
@@ -199,6 +200,7 @@ def upgrade() -> None:
             ["device_id"],
             unique=True,
             sqlite_where=sa.text("released_at IS NULL"),
+            postgresql_where=sa.text("released_at IS NULL"),
         )
         batch_op.create_index(
             "ix_robot_device_assoc_robot",
@@ -254,6 +256,7 @@ def upgrade() -> None:
             ["device_id"],
             unique=True,
             sqlite_where=sa.text("revoked_at IS NULL"),
+            postgresql_where=sa.text("revoked_at IS NULL"),
         )
         batch_op.create_index(
             "ix_device_credentials_device_created",

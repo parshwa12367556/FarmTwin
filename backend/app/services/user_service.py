@@ -108,7 +108,7 @@ def list_users(
 
 def get_user(db: Session, user_id: int) -> User:
     user = user_repo.get_user(db, user_id)
-    if user is None or user.status == "deleted":
+    if user is None or user.status == "deleted" or not user.role:
         raise AppError(404, "not_found")
     return user
 

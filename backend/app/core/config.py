@@ -21,7 +21,13 @@ class Settings(BaseSettings):
     )
 
     environment: str = Field(default="development")
-    database_url: str = Field(default="sqlite:///./FarmTwin.db")
+    # PostgreSQL is the active database target. SQLite remains supported only
+    # for documented historical migration tooling and the isolated test suite.
+    database_url: str = Field(default="postgresql+psycopg://localhost:5432/farmtwin")
+    db_pool_size: int = Field(default=5, ge=1, le=100)
+    db_pool_max_overflow: int = Field(default=10, ge=0, le=100)
+    db_pool_timeout: int = Field(default=30, ge=1, le=300)
+    db_pool_recycle: int = Field(default=1800, ge=0, le=86400)
     secret_key: str = Field(default="")
 
     access_token_minutes: int = Field(default=30, ge=1, le=1440)

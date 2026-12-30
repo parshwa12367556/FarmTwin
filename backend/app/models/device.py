@@ -94,6 +94,7 @@ class RobotDeviceAssociation(Base):
             "device_id",
             unique=True,
             sqlite_where=text("released_at IS NULL"),
+            postgresql_where=text("released_at IS NULL"),
         ),
         Index(
             "ix_robot_device_assoc_robot",
@@ -141,6 +142,7 @@ class DeviceCredential(Base):
             "device_id",
             unique=True,
             sqlite_where=text("revoked_at IS NULL"),
+            postgresql_where=text("revoked_at IS NULL"),
         ),
         Index(
             "ix_device_credentials_device_created",

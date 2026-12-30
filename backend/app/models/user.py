@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, TimestampMixin, utcnow
+from app.database.types import CaseInsensitiveString
 
 USER_STATUSES = ("active", "disabled", "suspended", "deleted")
 
@@ -32,10 +33,10 @@ class User(TimestampMixin, Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     username: Mapped[str] = mapped_column(
-        String(50, collation="NOCASE"), unique=True, nullable=False, index=True
+        CaseInsensitiveString(50), unique=True, nullable=False, index=True
     )
     email: Mapped[str | None] = mapped_column(
-        String(255, collation="NOCASE"), unique=True, nullable=True, index=True
+        CaseInsensitiveString(255), unique=True, nullable=True, index=True
     )
     full_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)

@@ -19,7 +19,9 @@
 
 ## Database architecture
 
-- Engine: SQLite only. Single project database: `FarmTwin.db`. MongoDB, PostgreSQL, MySQL and others are excluded (ADR-001).
+> **Amendment (2026-12-30):** ADR-002 makes PostgreSQL the active database target. This document describes the historical SQLite baseline (`FarmTwin.db`), which is now the legacy cutover source and isolated-test engine. See `docs/03_System_Architecture/ADR-002-PostgreSQL-Database-Target.md` and `backend/scripts/migrate_sqlite_to_postgres.py`.
+
+- Engine (historical): SQLite single project database: `FarmTwin.db`. MongoDB, MySQL and others remain excluded. Active engine: PostgreSQL via `FT_DATABASE_URL` and `psycopg[binary]`.
 - ORM: SQLAlchemy. No raw SQL built from strings.
 - SQLite pragmas: `PRAGMA foreign_keys=ON` on every connection; WAL journal mode and busy timeout where suitable (value to be set and tested).
 - One backend process owns the database. The browser, AI service and firmware never open it.
@@ -33,7 +35,7 @@ Users and authentication; robot and device records; sensor telemetry; GPS histor
 
 | Rule | Requirement |
 |---|---|
-| DBR-01 | SQLite only |
+| DBR-01 | Amended by ADR-002: PostgreSQL active; SQLite for legacy cutover and isolated tests |
 | DBR-02 | SQLAlchemy for all operations |
 | DBR-03 | Foreign keys, indexes, constraints, transactions |
 | DBR-04 | Enable SQLite foreign-key enforcement |

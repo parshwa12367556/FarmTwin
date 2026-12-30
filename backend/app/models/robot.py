@@ -74,6 +74,7 @@ class RobotUserAssignment(Base):
             "user_id",
             unique=True,
             sqlite_where=text("removed_at IS NULL"),
+            postgresql_where=text("removed_at IS NULL"),
         ),
         Index(
             "ix_robot_user_assignments_user_active",

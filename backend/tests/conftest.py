@@ -87,16 +87,49 @@ PASSWORD = "StrongPass!2026"
 
 @pytest.fixture()
 def db_factory(tmp_path):
-    db_path = (tmp_path / "m01_test.db").as_posix()
-    engine = make_engine(f"sqlite:///{db_path}")
-    Base.metadata.create_all(engine)
+    # Set FT_TEST_DATABASE_URL to a PostgreSQL URL to run the entire regression
+    # suite on PostgreSQL, with one isolated schema per test.
+    pg_test_url = os.environ.get("FT_TEST_DATABASE_URL", "")
+    if pg_test_url.startswith("postgresql"):
+        import uuid
+
+        import sqlalchemy as sa
+
+        schema = "ft_test_" + uuid.uuid4().hex[:12]
+        admin_engine = make_engine(pg_test_url)
+        with admin_engine.begin() as conn:
+            conn.execute(sa.text(f'CREATE SCHEMA "{schema}"'))
+        engine = make_engine(pg_test_url, schema=schema)
+    else:
+        schema = None
+        db_path = (tmp_path / "m01_test.db").as_posix()
+        engine = make_engine(f"sqlite:///{db_path}")
+    if schema:
+        # Qualify DDL with the isolated schema; leaving it unqualified would let
+        # SQLAlchemy see seeded tables in public and skip creation altogether.
+        tables = list(Base.metadata.tables.values())
+        for table in tables:
+            table.schema = schema
+        try:
+            Base.metadata.create_all(engine)
+        finally:
+            for table in tables:
+                table.schema = None
+    else:
+        Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with factory() as db:
         seed_roles_and_permissions(db)
         ensure_crop_profiles(db)
         db.commit()
-    yield factory
-    engine.dispose()
+    try:
+        yield factory
+    finally:
+        engine.dispose()
+        if pg_test_url.startswith("postgresql"):
+            with admin_engine.begin() as conn:
+                conn.execute(sa.text(f'DROP SCHEMA "{schema}" CASCADE'))
+            admin_engine.dispose()
 
 
 @pytest.fixture()

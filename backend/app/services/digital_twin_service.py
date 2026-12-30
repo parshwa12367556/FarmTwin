@@ -732,9 +732,18 @@ def _sync_persistent_twin_state(
             sort_keys=True,
             separators=(",", ":"),
         )
+        # Lock the state row on PostgreSQL so concurrent state reads / SSE
+        # snapshots cannot derive the same snapshot revision twice.
         twin_state = db.scalars(
-            select(DigitalTwinState).where(DigitalTwinState.robot_id == robot.id)
+            select(DigitalTwinState)
+            .where(DigitalTwinState.robot_id == robot.id)
+            .with_for_update()
         ).first()
+        max_snapshot_revision = db.scalar(
+            select(func.coalesce(func.max(DigitalTwinSnapshot.revision), 0)).where(
+                DigitalTwinSnapshot.robot_id == robot.id
+            )
+        ) or 0
         if twin_state is None:
             twin_state = DigitalTwinState(
                 robot_id=robot.id,
@@ -751,13 +760,13 @@ def _sync_persistent_twin_state(
                 ),
                 source="derived",
                 state_json=state_json,
-                revision=1,
+                revision=max_snapshot_revision + 1,
                 last_synced_at=now,
             )
             db.add(twin_state)
             db.flush()
         elif twin_state.state_json != state_json:
-            twin_state.revision += 1
+            twin_state.revision = max(twin_state.revision, max_snapshot_revision) + 1
             twin_state.farm_boundary_id = fb.id
             twin_state.operational_mode = state.movement_state
             twin_state.sync_status = (

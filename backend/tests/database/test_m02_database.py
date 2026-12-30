@@ -373,4 +373,5 @@ def test_concurrent_association_keeps_one_active_link(db_factory):
             )
         ).all()
         assert len(active) == 1
-        assert session.execute(text("PRAGMA foreign_keys")).scalar() == 1
+        if session.get_bind().dialect.name == "sqlite":
+            assert session.execute(text("PRAGMA foreign_keys")).scalar() == 1

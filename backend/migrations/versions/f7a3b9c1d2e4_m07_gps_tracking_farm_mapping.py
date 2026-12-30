@@ -136,7 +136,7 @@ def upgrade() -> None:
         sa.CheckConstraint("longitude >= -180 AND longitude <= 180", name="sp_lon_range"),
         sa.CheckConstraint("status IN ('draft','verified')", name="sp_status_valid"),
     )
-    op.create_index("ix_sensor_positions_device_id", "sensor_positions", ["device_id"])
+    op.create_index("ix_sensor_positions_device_id", "sensor_positions", ["device_id"], unique=True)
     op.create_index("ix_sensor_positions_farm_boundary_id", "sensor_positions", ["farm_boundary_id"])
     op.create_index("ix_sensor_positions_farm_zone_id", "sensor_positions", ["farm_zone_id"])
 

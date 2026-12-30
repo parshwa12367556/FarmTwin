@@ -42,6 +42,8 @@ def _create_user(db_factory, username: str, role_name: str):
 
 
 def test_sqlite_pragmas(db):
+    if db.get_bind().dialect.name != "sqlite":
+        pytest.skip("SQLite PRAGMA test")
     assert db.execute(text("PRAGMA foreign_keys")).scalar() == 1
     assert db.execute(text("PRAGMA busy_timeout")).scalar() == 5000
     assert db.execute(text("PRAGMA journal_mode")).scalar().lower() == "wal"
@@ -245,7 +247,10 @@ def test_simultaneous_audit_writes(db_factory):
 def test_busy_timeout_waits_for_released_lock(db_factory, tmp_path):
     # Find the temporary database path from the session's engine.
     with db_factory() as session:
-        db_path = session.get_bind().url.database
+        bind = session.get_bind()
+        if bind.dialect.name != "sqlite":
+            pytest.skip("SQLite busy_timeout / file-lock test")
+        db_path = bind.url.database
     assert db_path and db_path != ":memory:"
 
     holder = sqlite3.connect(db_path, timeout=5, check_same_thread=False)

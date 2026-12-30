@@ -1,4 +1,4 @@
-"""Alembic environment for FarmTwin SQLite database."""
+"""Alembic environment for FarmTwin PostgreSQL (legacy SQLite supported for migration tooling)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        render_as_batch=True,
+        render_as_batch=url.startswith("sqlite"),
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -39,12 +39,14 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        connection.exec_driver_sql("PRAGMA foreign_keys=ON")
-        connection.commit()
+        if connection.dialect.name == "sqlite":
+            cursor = connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+            cursor.close()
+            connection.commit()
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            render_as_batch=True,
+            render_as_batch=connection.dialect.name == "sqlite",
         )
         with context.begin_transaction():
             context.run_migrations()

@@ -129,6 +129,10 @@ def upgrade() -> None:
                 "action IN ('forward','backward','left','right') "
                 "AND status IN ('accepted','dispatched')"
             ),
+            postgresql_where=sa.text(
+                "action IN ('forward','backward','left','right') "
+                "AND status IN ('accepted','dispatched')"
+            ),
         )
 
     op.create_table(
@@ -139,7 +143,7 @@ def upgrade() -> None:
             "emergency_stop_active",
             sa.Boolean(),
             nullable=False,
-            server_default=sa.text("0"),
+            server_default=sa.false(),
         ),
         sa.Column("emergency_stop_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("emergency_stop_by_user_id", sa.Integer(), nullable=True),
@@ -148,17 +152,17 @@ def upgrade() -> None:
             "obstacle_stop_active",
             sa.Boolean(),
             nullable=False,
-            server_default=sa.text("0"),
+            server_default=sa.false(),
         ),
         sa.Column("obstacle_stop_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.CheckConstraint(
-            "emergency_stop_active IN (0,1)",
+            "emergency_stop_active IN (true, false)",
             name=op.f("ck_robot_control_states_emergency_stop_active_valid"),
         ),
         sa.CheckConstraint(
-            "obstacle_stop_active IN (0,1)",
+            "obstacle_stop_active IN (true, false)",
             name=op.f("ck_robot_control_states_obstacle_stop_active_valid"),
         ),
         sa.ForeignKeyConstraint(

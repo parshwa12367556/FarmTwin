@@ -6,8 +6,8 @@
 **ORM:** SQLAlchemy  
 **Database Migrations:** Alembic  
 **API Style:** REST API  
-**Current API Version:** 0.4.0  
-**Current Alembic Revision:** `c4d9a7e1f2b3`
+**Current API Version:** 0.7.0  
+**Current Alembic Revision:** `a8b4c2d9e1f3`
 
 ---
 
@@ -38,7 +38,7 @@ The backend is designed with modular architecture, security controls, data integ
 |---|---|
 | Programming Language | Python |
 | Backend Framework | FastAPI |
-| Database | Existing configured project database |
+| Database | PostgreSQL (active target; SQLite retained for legacy data and isolated test fixtures) |
 | ORM | SQLAlchemy |
 | Database Migration | Alembic |
 | API Format | REST / JSON |
@@ -48,7 +48,7 @@ The backend is designed with modular architecture, security controls, data integ
 | Dependency Audit | pip-audit |
 | Secret Detection | Gitleaks |
 
-The backend must use the existing approved database configuration. Modules must not introduce separate databases without an approved architectural decision.
+The backend uses one SQLAlchemy-configured PostgreSQL database at a time (development, test and production separated by environment settings). Modules must not introduce separate databases without an approved architectural decision.
 
 ---
 
@@ -134,13 +134,16 @@ FarmTwin backend development is divided into 22 independent functional modules.
 |---|---|
 | M01 – Authentication | VERIFIED PASS |
 | M02 – Robot and Device Management | VERIFIED PASS |
-| M03 – Main Dashboard | VERIFIED PASS |
-| M04 – Soil Monitoring | Completion verification reported; final integration evidence to be confirmed |
-| M05 – Environmental Monitoring | Not yet verified |
+| M03 – Main Dashboard | VERIFIED PASS (soil overview integrated; irrigation/water/power/alerts/dashboard overviews return explicit unavailable states) |
+| M04 – Soil Monitoring | VERIFIED PASS |
+| M05 – Environmental Monitoring | VERIFIED PASS (integration/API scope) |
 | M06 – Robot Movement and Control | VERIFIED PASS |
-| M07–M22 | Not yet verified |
+| M07 – GPS Tracking and Mapping | VERIFIED PASS (API and data integrity; admin verification 404 and operator `verify=False` overwrite remain documented) |
+| M08 – M10, M12, M13 – M18 | VERIFIED PASS for implemented database/API contracts; several endpoints remain documented stubs or return explicit unavailable states |
+| M11 – Real-Time Digital Twin | VERIFIED PASS (REST state + SSE; 3D viewport is a 2D canvas projection, no WebGL/three.js) |
+| M19 – M22 – AI Models & Advisory | VERIFIED PASS for model registration, inference recording and advisory CRUD contracts; model training/inference execution deferred |
 
-A module status applies only to its documented and tested scope. It does not represent completion of the entire FarmTwin system.
+A module status applies only to its documented and tested scope. It does not represent completion of the entire FarmTwin system; see `docs/14_Final_Report_and_Delivery/01_Project_Final_Report.md` for the full 12-item delivery status and known limitations.
 
 ---
 
@@ -230,11 +233,21 @@ Refer to individual module API documentation for endpoint details.
 
 ## 7. Database and Migrations
 
-FarmTwin uses SQLAlchemy for database operations and Alembic for schema migrations.
+FarmTwin uses SQLAlchemy for database operations and Alembic for schema migrations. PostgreSQL is the active target; SQLite remains supported only for legacy data migration and isolated regression fixtures.
+
+### Environment Configuration
+
+Copy `.env.example` to `backend/.env` and generate a strong `FT_SECRET_KEY`. Configure:
+
+- `FT_DATABASE_URL` — PostgreSQL DSN, e.g. `postgresql+psycopg://user:password@127.0.0.1:5432/farmtwin`
+- `FT_DB_POOL_SIZE`, `FT_DB_POOL_MAX_OVERFLOW`, `FT_DB_POOL_TIMEOUT`, `FT_DB_POOL_RECYCLE` — QueuePool settings for PostgreSQL
+- `FT_ENVIRONMENT` — `development`, `test` or `production`
+
+Use separate databases for development, test and production. Never commit `backend/.env`.
 
 ### Current Migration Revision
 
-`c4d9a7e1f2b3`
+`a8b4c2d9e1f3`
 
 ### Migration Responsibilities
 
@@ -272,6 +285,28 @@ alembic upgrade head
 ```
 
 **Important:** Run migrations only with the correct environment and database configuration. Protect existing data and follow the project's backup and recovery procedures.
+
+### Migrating Legacy SQLite Data to PostgreSQL
+
+The lossless cutover utility `backend/scripts/migrate_sqlite_to_postgres.py` copies all source rows in FK dependency order, preserves primary keys, UTC timestamps, booleans and nulls, reconciles approved seed permissions, verifies every foreign key and unique constraint/index, and aligns PostgreSQL sequences:
+
+```bash
+alembic upgrade head
+python scripts/migrate_sqlite_to_postgres.py --sqlite FarmTwin.db --database farmtwin --replace
+```
+
+The utility creates a timestamped backup of the SQLite source under `backend/backups/sqlite_pre_migration/` before writing to PostgreSQL. `--replace` truncates and reloads the target tables only; one test run on `farmtwin_test` uses `--replace` without touching production data.
+
+### PostgreSQL Test Execution
+
+The default pytest fixtures create isolated SQLite databases. To run the full regression suite against PostgreSQL, set `FT_TEST_DATABASE_URL` to a dedicated test database; each test then receives its own temporary PostgreSQL schema:
+
+```bash
+$env:FT_TEST_DATABASE_URL = "postgresql+psycopg://user:password@127.0.0.1:5432/farmtwin_test"
+python -m pytest -q
+```
+
+The `citext` extension must exist in the test database (created automatically by `alembic upgrade head`).
 
 ---
 
@@ -381,11 +416,8 @@ Never use production data for ordinary automated testing.
 
 ### Latest Reported Regression Evidence
 
-After M04 completion work:
-
-- M04 focused tests: 18 passed.
-- Full backend regression: 117 passed.
-- Failed tests: 0.
+- Full SQLite backend regression: 288 passed, 0 failed (`python -m pytest -q --durations=10`).
+- Full PostgreSQL backend regression (`FT_TEST_DATABASE_URL` → `farmtwin_test`, temporary per-test schemas): 288 passed, 0 failed.
 - Existing Starlette/httpx deprecation warning: documented.
 
 These results describe the reported verification run, not a guarantee that every future code revision passes.

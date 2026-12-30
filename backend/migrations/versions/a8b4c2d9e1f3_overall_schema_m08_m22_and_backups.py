@@ -668,15 +668,29 @@ def upgrade() -> None:
 
     # ---- Seed non-secret baseline defaults ----
     now = datetime.now(timezone.utc)
-    conn = op.get_bind()
-
-    conn.execute(
-        sa.text(
-            "INSERT INTO iot_broker_status "
-            "(broker_name, host, port, tls_enabled, status, checked_at, created_at, updated_at) "
-            "VALUES (:name, NULL, 8883, 1, 'not_integrated', :now, :now, :now)"
-        ),
-        {"name": "default_mqtt", "now": now},
+    broker_table = sa.table(
+        "iot_broker_status",
+        sa.column("broker_name", sa.String),
+        sa.column("host", sa.String),
+        sa.column("port", sa.Integer),
+        sa.column("tls_enabled", sa.Boolean),
+        sa.column("status", sa.String),
+        sa.column("checked_at", sa.DateTime(timezone=True)),
+        sa.column("created_at", sa.DateTime(timezone=True)),
+        sa.column("updated_at", sa.DateTime(timezone=True)),
+    )
+    op.bulk_insert(
+        broker_table,
+        [{
+            "broker_name": "default_mqtt",
+            "host": None,
+            "port": 8883,
+            "tls_enabled": True,
+            "status": "not_integrated",
+            "checked_at": now,
+            "created_at": now,
+            "updated_at": now,
+        }],
     )
 
     retention_defaults = [
@@ -689,15 +703,29 @@ def upgrade() -> None:
         ("device_heartbeat_history", 30),
         ("iot_messages", 90),
     ]
-    for table_name, days in retention_defaults:
-        conn.execute(
-            sa.text(
-                "INSERT INTO retention_policies "
-                "(table_name, retention_days, archive_enabled, auto_delete_enabled, created_at, updated_at) "
-                "VALUES (:t, :d, 1, 0, :now, :now)"
-            ),
-            {"t": table_name, "d": days, "now": now},
-        )
+    retention_table = sa.table(
+        "retention_policies",
+        sa.column("table_name", sa.String),
+        sa.column("retention_days", sa.Integer),
+        sa.column("archive_enabled", sa.Boolean),
+        sa.column("auto_delete_enabled", sa.Boolean),
+        sa.column("created_at", sa.DateTime(timezone=True)),
+        sa.column("updated_at", sa.DateTime(timezone=True)),
+    )
+    op.bulk_insert(
+        retention_table,
+        [
+            {
+                "table_name": table_name,
+                "retention_days": days,
+                "archive_enabled": True,
+                "auto_delete_enabled": False,
+                "created_at": now,
+                "updated_at": now,
+            }
+            for table_name, days in retention_defaults
+        ],
+    )
 
     settings_defaults = [
         ("farm.timezone", '"UTC"', "general", "Default display timezone for FarmTwin records"),
@@ -705,15 +733,31 @@ def upgrade() -> None:
         ("backup.directory", '"backups"', "backup", "Protected directory outside web root for SQLite backups"),
         ("telemetry.archive_enabled", "true", "retention", "Archive telemetry into aggregates before any deletion"),
     ]
-    for key, val, cat, desc in settings_defaults:
-        conn.execute(
-            sa.text(
-                "INSERT INTO system_settings "
-                "(key, value_json, category, description, is_sensitive, created_at, updated_at) "
-                "VALUES (:k, :v, :c, :d, 0, :now, :now)"
-            ),
-            {"k": key, "v": val, "c": cat, "d": desc, "now": now},
-        )
+    settings_table = sa.table(
+        "system_settings",
+        sa.column("key", sa.String),
+        sa.column("value_json", sa.Text),
+        sa.column("category", sa.String),
+        sa.column("description", sa.String),
+        sa.column("is_sensitive", sa.Boolean),
+        sa.column("created_at", sa.DateTime(timezone=True)),
+        sa.column("updated_at", sa.DateTime(timezone=True)),
+    )
+    op.bulk_insert(
+        settings_table,
+        [
+            {
+                "key": key,
+                "value_json": val,
+                "category": cat,
+                "description": desc,
+                "is_sensitive": False,
+                "created_at": now,
+                "updated_at": now,
+            }
+            for key, val, cat, desc in settings_defaults
+        ],
+    )
 
 
 def downgrade() -> None:

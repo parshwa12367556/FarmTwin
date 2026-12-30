@@ -1,0 +1,22 @@
+# Gitleaks configuration for FarmTwin.
+# Only generated build/dependency artefacts and local virtual environments are
+# excluded. All source code, configuration, documentation, migrations and SQL
+# files remain fully scanned by the default Gitleaks ruleset.
+title = "FarmTwin Gitleaks Allowlist"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated build artefacts, installed dependencies and local virtual environments; no source files are excluded."
+paths = [
+  '''(^|/)frontend/\.next/''',
+  '''(^|/)frontend/node_modules/''',
+  '''(^|/)frontend/out/''',
+  '''(^|/)frontend/dist/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)venv/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)\.pytest_cache/''',
+  '''(^|/)\.tools/''',
+]

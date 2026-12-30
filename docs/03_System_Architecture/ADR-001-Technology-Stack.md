@@ -5,7 +5,7 @@
 | Document ID | ADR-001 |
 | Title | Technology Stack Decision |
 | Version | 1.0.0 |
-| Status | Approved |
+| Status | Approved (database clauses superseded by ADR-002 on 2026-12-30) |
 | Date | 2026-12-21 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover |
@@ -18,7 +18,7 @@
 
 ## 1. Decision
 
-FarmTwin uses the stack in Section 3. **SQLite is the only database technology in all software modules.** MongoDB and all other database systems are excluded from the approved architecture. All future architecture, development, testing, security and deployment work follows this decision unless a formal architecture decision changes it.
+FarmTwin uses the stack in Section 3. **SQLite was the original single-database baseline.** On 2026-12-30, ADR-002 amended the database clause to make **PostgreSQL the active target** while retaining SQLite for legacy data cutover and isolated test fixtures. MongoDB remains excluded.
 
 This decision closes DEC-004 in FT-PM-03 and supersedes the frontend part of the earlier brief baseline (HTML/CSS/JS only).
 

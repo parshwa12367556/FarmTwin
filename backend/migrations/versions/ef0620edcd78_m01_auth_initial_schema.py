@@ -10,8 +10,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Sequence, Union
 
-from alembic import op
+from alembic import context, op
 import sqlalchemy as sa
+
+from app.database.types import CaseInsensitiveString
 
 revision: str = "ef0620edcd78"
 down_revision: Union[str, None] = None
@@ -65,6 +67,8 @@ ROLE_PERMISSIONS = {
 
 
 def upgrade() -> None:
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute("CREATE EXTENSION IF NOT EXISTS citext")
     op.create_table(
         "permissions",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -80,7 +84,7 @@ def upgrade() -> None:
     op.create_table(
         "roles",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("name", sa.String(length=50, collation="NOCASE"), nullable=False),
+        sa.Column("name", CaseInsensitiveString(length=50), nullable=False),
         sa.Column("description", sa.String(length=255), nullable=True),
         sa.Column("is_system", sa.Boolean(), nullable=False),
         sa.Column("is_active", sa.Boolean(), nullable=False),
@@ -94,8 +98,8 @@ def upgrade() -> None:
     op.create_table(
         "users",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("username", sa.String(length=50, collation="NOCASE"), nullable=False),
-        sa.Column("email", sa.String(length=255, collation="NOCASE"), nullable=True),
+        sa.Column("username", CaseInsensitiveString(length=50), nullable=False),
+        sa.Column("email", CaseInsensitiveString(length=255), nullable=True),
         sa.Column("full_name", sa.String(length=100), nullable=True),
         sa.Column("password_hash", sa.String(length=255), nullable=False),
         sa.Column("status", sa.String(length=20), nullable=False),
@@ -273,7 +277,6 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("role_id", "permission_id", name=op.f("pk_role_permissions")),
-        sa.UniqueConstraint("role_id", "permission_id", name="uq_role_permissions"),
     )
     op.create_table(
         "user_roles",
@@ -293,7 +296,6 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("user_id", "role_id", name=op.f("pk_user_roles")),
-        sa.UniqueConstraint("user_id", "role_id", name="uq_user_roles"),
     )
 
     # Seed approved roles and permissions (no user accounts or passwords).
@@ -343,8 +345,14 @@ def upgrade() -> None:
         ],
     )
     bind = op.get_bind()
-    role_ids = dict(bind.execute(sa.text("SELECT name, id FROM roles")).all())
-    permission_ids = dict(bind.execute(sa.text("SELECT name, id FROM permissions")).all())
+    if context.is_offline_mode():
+        # Offline SQL generation has no live connection: bulk_insert assigns
+        # sequential primary keys starting at 1 in insertion order.
+        role_ids = {row[0]: idx for idx, row in enumerate(ROLE_ROWS, start=1)}
+        permission_ids = {row[0]: idx for idx, row in enumerate(PERMISSION_ROWS, start=1)}
+    else:
+        role_ids = dict(bind.execute(sa.text("SELECT name, id FROM roles")).all())
+        permission_ids = dict(bind.execute(sa.text("SELECT name, id FROM permissions")).all())
     rp_table = sa.table(
         "role_permissions",
         sa.column("role_id", sa.Integer),
@@ -364,21 +372,44 @@ def upgrade() -> None:
     op.bulk_insert(rp_table, rows)
 
     # Audit records are append-only (SEC-351 / SEC-354).
-    op.execute(
-        "CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_update "
-        "BEFORE UPDATE ON auth_audit_events "
-        "BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END"
-    )
-    op.execute(
-        "CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_delete "
-        "BEFORE DELETE ON auth_audit_events "
-        "BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END"
-    )
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute(
+            "CREATE OR REPLACE FUNCTION ft_auth_audit_events_append_only() "
+            "RETURNS TRIGGER AS $$ "
+            "BEGIN RAISE EXCEPTION 'auth_audit_events is append-only'; END; "
+            "$$ LANGUAGE plpgsql"
+        )
+        op.execute(
+            "CREATE TRIGGER auth_audit_events_no_update "
+            "BEFORE UPDATE ON auth_audit_events "
+            "FOR EACH ROW EXECUTE FUNCTION ft_auth_audit_events_append_only()"
+        )
+        op.execute(
+            "CREATE TRIGGER auth_audit_events_no_delete "
+            "BEFORE DELETE ON auth_audit_events "
+            "FOR EACH ROW EXECUTE FUNCTION ft_auth_audit_events_append_only()"
+        )
+    else:
+        op.execute(
+            "CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_update "
+            "BEFORE UPDATE ON auth_audit_events "
+            "BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END"
+        )
+        op.execute(
+            "CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_delete "
+            "BEFORE DELETE ON auth_audit_events "
+            "BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END"
+        )
 
 
 def downgrade() -> None:
-    op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_delete")
-    op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_update")
+    if op.get_bind().dialect.name == "postgresql":
+        op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_delete ON auth_audit_events")
+        op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_update ON auth_audit_events")
+        op.execute("DROP FUNCTION IF EXISTS ft_auth_audit_events_append_only()")
+    else:
+        op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_delete")
+        op.execute("DROP TRIGGER IF EXISTS auth_audit_events_no_update")
     op.drop_table("user_roles")
     op.drop_table("role_permissions")
     with op.batch_alter_table("password_reset_tokens", schema=None) as batch_op:

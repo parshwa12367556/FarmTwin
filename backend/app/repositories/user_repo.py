@@ -28,8 +28,9 @@ def list_users(
     status: str | None = None,
     search: str | None = None,
 ) -> tuple[list[User], int]:
-    query = select(User)
-    count_query = select(func.count(User.id))
+    has_role = User.role_links.any()
+    query = select(User).where(has_role)
+    count_query = select(func.count(User.id)).where(has_role)
     if status:
         query = query.where(User.status == status)
         count_query = count_query.where(User.status == status)

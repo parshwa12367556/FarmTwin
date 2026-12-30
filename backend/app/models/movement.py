@@ -112,6 +112,10 @@ class MovementCommand(TimestampMixin, Base):
                 "action IN ('forward','backward','left','right') "
                 "AND status IN ('accepted','dispatched')"
             ),
+            postgresql_where=text(
+                "action IN ('forward','backward','left','right') "
+                "AND status IN ('accepted','dispatched')"
+            ),
         ),
         Index(
             "ix_movement_commands_device_created",
@@ -170,11 +174,11 @@ class RobotControlState(TimestampMixin, Base):
             "robot_id", name="uq_robot_control_states_robot_id"
         ),
         CheckConstraint(
-            "emergency_stop_active IN (0,1)",
+            "emergency_stop_active IN (true, false)",
             name="emergency_stop_active_valid",
         ),
         CheckConstraint(
-            "obstacle_stop_active IN (0,1)",
+            "obstacle_stop_active IN (true, false)",
             name="obstacle_stop_active_valid",
         ),
     )

@@ -6,11 +6,19 @@ in the migration also block UPDATE and DELETE on the table.
 
 from __future__ import annotations
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import cast, func, or_, select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 from app.models.audit import AuthAuditEvent
 from app.models.user import User
+
+
+def _metadata_text(db: Session, key: str):
+    """Extract a metadata string key on both SQLite and PostgreSQL."""
+    if db.get_bind().dialect.name == "postgresql":
+        return cast(AuthAuditEvent.metadata_json, JSONB)[key].astext
+    return func.json_extract(AuthAuditEvent.metadata_json, f"$.{key}")
 
 
 def add_event(db: Session, event: AuthAuditEvent) -> AuthAuditEvent:
@@ -58,17 +66,9 @@ def list_activity_events(
             AuthAuditEvent.target_user_id == user_id,
         ]
         if robot_uids:
-            scope.append(
-                func.json_extract(AuthAuditEvent.metadata_json, "$.robot_uid").in_(
-                    robot_uids
-                )
-            )
+            scope.append(_metadata_text(db, "robot_uid").in_(robot_uids))
         if device_ids:
-            scope.append(
-                func.json_extract(AuthAuditEvent.metadata_json, "$.device_id").in_(
-                    device_ids
-                )
-            )
+            scope.append(_metadata_text(db, "device_id").in_(device_ids))
         conditions.append(or_(*scope))
     total = int(
         db.scalar(select(func.count(AuthAuditEvent.id)).where(*conditions)) or 0

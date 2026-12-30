@@ -85,7 +85,18 @@ def test_migration_upgrade_downgrade_and_audit_trigger(tmp_path):
 
 
 def test_foreign_keys_enabled_and_cascade(db):
-    assert db.execute(text("PRAGMA foreign_keys")).scalar() == 1
+    if db.get_bind().dialect.name == "sqlite":
+        assert db.execute(text("PRAGMA foreign_keys")).scalar() == 1
+    else:
+        assert (
+            db.execute(
+                text(
+                    "select count(*) from information_schema.table_constraints "
+                    "where constraint_type = 'FOREIGN KEY'"
+                )
+            ).scalar()
+            > 0
+        )
     role = role_repo.get_role_by_name(db, "viewer")
     user = User(username="fkuser", password_hash=hash_password("StrongPass!2026"))
     db.add(user)
