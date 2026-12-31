@@ -4,7 +4,8 @@ import type {
   RobotLocation, Selection, TwinFarmSummary, TwinLayers, TwinState,
 } from "../types";
 import { fmtAgo, fmtTime, fmtVal, pretty } from "../utils";
-import { TwinMap2D } from "./TwinMap2D";
+import { featureLabel } from "../featureNames";
+import { FarmMap } from "./FarmMap";
 import { TwinScene3D } from "./TwinScene3D";
 import { Badge, Card, EmptyState, ErrorBanner, KeyValue, Loading } from "./ui";
 
@@ -138,9 +139,8 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
     <div className="twin-view">
       <div className="page-head">
         <div>
-          <div className="module-code">{code}</div>
-          <h1>3D Real-Time Digital Twin</h1>
-          <p className="muted">Interactive 3D scene powered by live M11 state from M02/M04/M05/M06/M07/M08/M09/M10/M17 — no simulated geometry or readings.</p>
+          <h1>Digital Twin</h1>
+          <p className="muted">Interactive 2D and 3D view powered by live farm, sensor, robot, irrigation, water, power, and safety data.</p>
         </div>
         <div className="head-controls">
           <label className="inline-field">
@@ -218,8 +218,18 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
 
           <div className={`viewport-grid mode-${mode}`}>
             {(mode === "split" || mode === "2d") && (
-              <Card title="2D GIS map" subtitle="Equirectangular projection using real latitude / longitude" className="viewport-card">
-                <TwinMap2D state={state} history={history} layers={layers} selection={selection} onSelect={setSelection} />
+              <Card title="2D real-world map" subtitle="Geoapify labeled basemap · exact saved boundary, zones, sensors and robot GPS" className="viewport-card">
+                <FarmMap
+                  mode="view"
+                  state={state}
+                  history={history}
+                  layers={layers}
+                  selection={selection}
+                  onSelect={setSelection}
+                  farms={farms}
+                  selectedFarmId={farmId}
+                  onSelectFarm={setFarmId}
+                />
               </Card>
             )}
             {(mode === "split" || mode === "3d") && (
@@ -229,6 +239,8 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
             )}
           </div>
 
+          <details className="mobile-panel" open>
+            <summary>Twin details &amp; inspector</summary>
           <div className="twin-detail-grid">
             <Card title="Inspector" subtitle={selection ? `${pretty(selection.kind)} · ${String(selection.id)}` : "Click a farm, zone, sensor or robot in the 3D scene"}>
               {!selection ? <EmptyState icon="◎" title="Nothing selected" message="Select an object on the 2D map or 3D scene to inspect its real backend state." /> :
@@ -236,11 +248,11 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
               }
             </Card>
             <div className="detail-stack">
-              <Card title="Module status" subtitle="Backing modules reported by M11">
+              <Card title="Connected services" subtitle="Live availability of farm data sources">
                 <div className="chip-grid">
                   {state.modules.map((m) => (
                     <span key={m.module} className="module-chip" title={m.reason || m.name}>
-                      <b>{m.module}</b> {m.name} <Badge value={m.status} />
+                      <b>{featureLabel(m.module)}</b> <Badge value={m.status} />
                     </span>
                   ))}
                 </div>
@@ -254,7 +266,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
                   ))}
                 </div>
               </Card>
-              <Card title="Live event log" subtitle="Interim SSE event cursor (M12 MQTT pending)" actions={<span className="small muted">{activity.length} events</span>}>
+              <Card title="Live event log" subtitle="Real-time farm state updates" actions={<span className="small muted">{activity.length} events</span>}>
                 {activity.length === 0
                   ? <p className="muted small">Waiting for stream events…</p>
                   : <ul className="event-list">{activity.map((a, i) => (
@@ -263,8 +275,9 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
               </Card>
             </div>
           </div>
+          </details>
 
-          <Card title="Read-only twin · real control workflows" subtitle="M11 never issues actuator commands. Use the authorized module endpoints below.">
+          <Card title="Read-only digital twin · live control workflows" subtitle="Use the authorized Operations screens to issue robot or irrigation commands.">
             <div className="callout-row">
               <p className="muted small">Robot movement, emergency stop, irrigation, telemetry ingestion and safety faults are handled by their own permission-checked modules.</p>
               <button type="button" className="btn ghost" onClick={onGoOperations}>Open operations console</button>

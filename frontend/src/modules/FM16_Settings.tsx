@@ -20,8 +20,8 @@ export function FM16_Settings() {
   const user = asArray((m.data.user as { items?: GenericRecord[] })?.items);
 
   return (
-    <ModuleShell code="FM16" title="Settings and Configuration"
-      description="M16 system settings, user preferences and application configuration stored in the backend."
+    <ModuleShell title="System Settings"
+      description="System settings, user preferences, and application configuration."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <Card title="System settings" subtitle={`${system.length} entries`}>

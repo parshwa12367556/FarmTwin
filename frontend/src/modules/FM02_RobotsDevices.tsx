@@ -44,8 +44,8 @@ export function FM02_RobotsDevices({ onGoSetup }: { onGoSetup: () => void }) {
   }
 
   return (
-    <ModuleShell code="FM02" title="Robot and Device Management"
-      description="M02 registry: robots, ESP32 devices, credentials, associations, heartbeats and connectivity."
+    <ModuleShell title="Farm Robot & Device Management"
+      description="Manage robots, ESP32 devices, credentials, associations, heartbeats, and connectivity."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn ghost small" onClick={onGoSetup}>Real data setup →</button>}>
       <div className="ops-grid">

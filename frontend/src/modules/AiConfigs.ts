@@ -4,8 +4,8 @@ import type { AiModuleConfig } from "./AiModuleView";
 export const AI_MODULE_CONFIGS: Record<"FM19" | "FM20" | "FM21" | "FM22", AiModuleConfig> = {
   FM19: {
     code: "FM19",
-    title: "AI Crop Identification and Disease Detection",
-    description: "M19 model registry and inference records for crop disease detection.",
+    title: "Crop Disease Detection",
+    description: "Vision model registry and inference records for crop identification and disease detection.",
     taskTypes: ["crop_disease"],
     advisoryCategories: ["disease"],
     defaultTask: "crop_disease",
@@ -14,7 +14,7 @@ export const AI_MODULE_CONFIGS: Record<"FM19" | "FM20" | "FM21" | "FM22", AiModu
   },
   FM20: {
     code: "FM20",
-    title: "AI Pest Identification and Risk Detection",
+    title: "Pest & Risk Detection",
     description: "Record pest identification classes and risk assessments produced by real inference workflows.",
     taskTypes: ["pest_risk"],
     advisoryCategories: ["pest"],
@@ -24,7 +24,7 @@ export const AI_MODULE_CONFIGS: Record<"FM19" | "FM20" | "FM21" | "FM22", AiModu
   },
   FM21: {
     code: "FM21",
-    title: "AI Nutrient Deficiency and Fertilizer Recommendation",
+    title: "Nutrient & Fertilizer Advisory",
     description: "Record nutrient deficiency analyses and fertilizer recommendations alongside real AI advisories.",
     taskTypes: ["nutrient_deficiency"],
     advisoryCategories: ["nutrient"],
@@ -34,7 +34,7 @@ export const AI_MODULE_CONFIGS: Record<"FM19" | "FM20" | "FM21" | "FM22", AiModu
   },
   FM22: {
     code: "FM22",
-    title: "AI Pest and Disease Management Advisory",
+    title: "Crop Protection Advisory",
     description: "Crop protection and pest/disease management guidance persisted as real backend advisories.",
     taskTypes: ["advisory"],
     advisoryCategories: ["general", "disease", "pest", "irrigation"],

@@ -271,7 +271,7 @@ export function subscribeSse(
         return;
       }
       if (!res.ok || !res.body) throw new Error(`SSE HTTP ${res.status}`);
-      handlers.onStatus?.("connected", "Live (interim SSE — M12 MQTT pending)");
+      handlers.onStatus?.("connected", "Live stream connected");
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();

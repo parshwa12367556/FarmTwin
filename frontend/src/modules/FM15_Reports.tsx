@@ -26,11 +26,11 @@ export function FM15_Reports() {
   }
 
   return (
-    <ModuleShell code="FM15" title="Reports and Export"
-      description="M15 backend-generated reports in CSV, JSON and PDF format — no client-side data fabrication."
+    <ModuleShell title="Reports & Export"
+      description="Generate and download farm reports in CSV, JSON, and PDF format."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
-        <Card title="Generate report" subtitle="M15 report request">
+        <Card title="Generate report" subtitle="Report request">
           <form className="form-stack" onSubmit={async (e: FormEvent) => {
             e.preventDefault();
             try {

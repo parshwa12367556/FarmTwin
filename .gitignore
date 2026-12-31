@@ -1,6 +1,9 @@
 # FarmTwin – local secrets, database files and build artefacts
 .env
 *.env
+.env*.local
+.env.local
+.env.*.local
 !.env.example
 
 # SQLite database and journals (SEC-330)

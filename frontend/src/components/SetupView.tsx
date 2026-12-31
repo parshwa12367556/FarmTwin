@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, saveDeviceSecret } from "../api";
 import { DeviceAuthFields, useDeviceAuth, type DeviceAuth } from "./DeviceAuthPicker";
-import type { CoordinatePoint, FarmBoundary, FarmZone, GenericRecord, SensorPosition } from "../types";
-import { computeBounds, fmtTime, fmtVal, newMessageId, nowIso, polygonAreaSqm, pretty } from "../utils";
+import type { CoordinatePoint, FarmBoundary, FarmZone, GenericRecord, SensorPosition, TwinFarmSummary, TwinState } from "../types";
+import { computeBounds, fmtTime, fmtVal, formatAreaParts, newMessageId, nowIso, polygonAreaSqm, polygonIssues, pretty } from "../utils";
 import { Badge, Card, EmptyState, ErrorBanner, JsonTable, Loading, SelectField, StatusMessage, TextField } from "./ui";
 import { BoundaryMapPicker } from "./BoundaryMapPicker";
 
@@ -21,7 +21,7 @@ function CoordEditor({ points, onChange }: { points: CoordinatePoint[]; onChange
       <div className="coord-head">
         <span className="small muted">Polygon vertices (minimum 4, closed automatically)</span>
         <div className="row-actions">
-          {area !== null && <span className="small muted">Preview: {fmtVal(area / 4046.86, "acres")}</span>}
+          {area !== null && <span className="small muted">Preview: {formatAreaParts(area).hectares} · {formatAreaParts(area).acres}</span>}
           <button type="button" className="btn ghost small" onClick={() => onChange([...points, { latitude: NaN, longitude: NaN }])}>+ Add point</button>
           {points.length > 4 && <button type="button" className="btn ghost small" onClick={() => onChange(points.slice(0, -1))}>− Remove last</button>}
         </div>
@@ -57,6 +57,8 @@ export function SetupView({ onGoTwin, onBoundarySaved }: {
   const [positions, setPositions] = useState<SensorPosition[]>([]);
   const [robots, setRobots] = useState<GenericRecord[]>([]);
   const [devices, setDevices] = useState<GenericRecord[]>([]);
+  const [mapFarms, setMapFarms] = useState<TwinFarmSummary[]>([]);
+  const [twinRobots, setTwinRobots] = useState<TwinState["robots"]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
@@ -65,12 +67,25 @@ export function SetupView({ onGoTwin, onBoundarySaved }: {
     setLoading(true);
     const res = await Promise.allSettled([
       api.farmBoundary(), api.farmZones(), api.farmPositions(), api.robots(), api.devices(),
+      api.twinFarms(),
     ]);
     if (res[0].status === "fulfilled") setBoundary(res[0].value);
     if (res[1].status === "fulfilled") setZones(res[1].value);
     if (res[2].status === "fulfilled") setPositions(res[2].value);
     if (res[3].status === "fulfilled") setRobots(res[3].value.items || []);
     if (res[4].status === "fulfilled") setDevices(res[4].value.items || []);
+    if (res[5].status === "fulfilled") {
+      setMapFarms(res[5].value.items || []);
+      const ownId = res[0].status === "fulfilled" && res[0].value ? res[0].value.farm_boundary_id : null;
+      const farmId = (res[5].value.items || []).find((f) => f.farm_id === ownId)?.farm_id
+        ?? (res[5].value.items || [])[0]?.farm_id;
+      if (farmId !== undefined) {
+        try {
+          const st = await api.twinFarmState(farmId);
+          setTwinRobots(st.robots || []);
+        } catch { /* twin state permission may be absent; real robot GPS overlay stays empty */ }
+      }
+    }
     setError("");
     setLoading(false);
   }, []);
@@ -96,7 +111,7 @@ export function SetupView({ onGoTwin, onBoundarySaved }: {
       <div className="page-head">
         <div>
           <h1>Add Farm GPS Boundary &amp; Real Data Setup</h1>
-          <p className="muted">Register your real farm perimeter on satellite imagery, then add zones, devices and telemetry through the backend. No placeholders or synthetic data are created.</p>
+          <p className="muted">Search real villages, streets and landmarks on the labeled Geoapify map, draw your farm perimeter, then add zones, devices and telemetry through the backend. No placeholders or synthetic data are created.</p>
         </div>
         <div className="head-controls">
           <button type="button" className="btn ghost" onClick={() => void load()}>Reload state</button>
@@ -121,6 +136,7 @@ export function SetupView({ onGoTwin, onBoundarySaved }: {
       {loading && <Loading label="Loading registered entities…" />}
 
       {tab === "boundary" && <BoundaryPanel boundary={boundary} run={run}
+        zones={zones} positions={positions} robots={twinRobots} farms={mapFarms}
         onGoTwin={onGoTwin} onBoundarySaved={onBoundarySaved} />}
       {tab === "zones" && <ZonesPanel zones={zones} run={run} />}
       {tab === "devices" && <DevicesPanel robots={robots} devices={devices} positions={positions} zones={zones} run={run} />}
@@ -131,9 +147,13 @@ export function SetupView({ onGoTwin, onBoundarySaved }: {
 
 type RunFn = (fn: () => Promise<unknown>, success: string) => Promise<unknown>;
 
-function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
+function BoundaryPanel({ boundary, run, zones, positions, robots, farms, onGoTwin, onBoundarySaved }: {
   boundary: FarmBoundary | null;
   run: RunFn;
+  zones: FarmZone[];
+  positions: SensorPosition[];
+  robots: TwinState["robots"];
+  farms: TwinFarmSummary[];
   onGoTwin?: () => void;
   onBoundarySaved?: () => void;
 }) {
@@ -160,6 +180,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
     Number.isFinite(p.latitude) && Number.isFinite(p.longitude)
     && p.latitude >= -90 && p.latitude <= 90 && p.longitude >= -180 && p.longitude <= 180);
   const area = valid ? polygonAreaSqm(points, computeBounds(points)) : null;
+  const areaParts = formatAreaParts(area);
 
   function goReview() {
     if (!farmName.trim()) {
@@ -168,6 +189,11 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
     }
     if (!valid) {
       setValidation("Draw or enter at least 4 valid latitude/longitude corners before reviewing.");
+      return;
+    }
+    const issues = polygonIssues(points);
+    if (issues.length) {
+      setValidation(issues.join(" "));
       return;
     }
     setValidation("");
@@ -212,7 +238,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
       <div className="setup-grid">
         <Card
           title={boundary ? "Update farm GPS boundary" : "Add farm GPS boundary"}
-          subtitle="Draw your real field perimeter on satellite imagery or enter surveyed WGS84 coordinates (M07)."
+          subtitle="Search real places on the labeled Geoapify map, draw your field perimeter, or enter surveyed WGS84 coordinates."
         >
           <StatusMessage kind="error" text={validation} />
           {step === "draw" ? (
@@ -223,19 +249,26 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
                 placeholder="7/12 or land record number (optional)" />
 
               <div>
-                <h4 style={{ marginBottom: 10 }}>Interactive satellite map</h4>
+                <h4 style={{ marginBottom: 10 }}>Interactive labeled map</h4>
                 <BoundaryMapPicker points={points} onChange={setPoints}
-                  existingBoundary={boundary?.boundary ?? []} />
+                  existingBoundary={boundary?.boundary ?? []}
+                  zones={zones} sensorPositions={positions} robots={robots} farms={farms} />
               </div>
 
               <CoordEditor points={points} onChange={setPoints} />
               <TextField label="Change reason (optional)" value={reason} onChange={setReason}
                 placeholder="Reason for this boundary revision" />
-              <div className="row-actions">
+              <div className="row-actions desktop-only-action">
                 <button type="button" className="btn primary" onClick={goReview} disabled={!valid || !farmName.trim()}>
                   Review boundary →
                 </button>
-                {area !== null && <span className="muted small">Calculated area: {fmtVal(area / 4046.86, "acres")}</span>}
+                {area !== null && <span className="muted small">Calculated area: {areaParts.hectares} · {areaParts.acres}</span>}
+              </div>
+              <div className="boundary-confirm-bar">
+                <button type="button" className="btn primary" onClick={goReview} disabled={!valid || !farmName.trim()}>
+                  Review boundary →
+                </button>
+                {area !== null && <span className="muted small">Area: {areaParts.hectares} · {areaParts.acres}</span>}
               </div>
             </div>
           ) : (
@@ -244,7 +277,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
                 <div><span>Farm name</span><b>{farmName.trim()}</b></div>
                 <div><span>Farm Utara Number (7/12 or Land Record Number)</span><b>{utara.trim() || "—"}</b></div>
                 <div><span>Boundary vertices</span><b>{points.length}</b></div>
-                <div><span>Computed area</span><b>{area !== null ? fmtVal(area / 4046.86, "acres") : "—"}</b></div>
+                <div><span>Computed area</span><b>{area !== null ? `${areaParts.hectares} · ${areaParts.acres} (${areaParts.sqm})` : "—"}</b></div>
                 {reason.trim() && <div><span>Change reason</span><b>{reason.trim()}</b></div>}
               </div>
               <div className="table-wrap">
@@ -256,7 +289,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
                 </table>
               </div>
               <p className="muted small">
-                Saving writes these exact vertices to M07. The Digital Twin 2D map and 3D scene render this same geometry with no resampling or synthetic points.
+                Saving writes these exact boundary vertices. The Digital Twin 2D map and 3D scene render this same geometry with no resampling or synthetic points.
               </p>
               <div className="row-actions">
                 <button type="submit" className="btn primary">
@@ -270,7 +303,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
         </Card>
 
         <div className="detail-stack">
-          <Card title="Current boundary" subtitle="Authoritative M07 record">
+          <Card title="Current boundary" subtitle="Saved farm boundary record">
             {!boundary ? <EmptyState icon="📐" title="No boundary registered" message="A verified boundary unlocks zones, sensor placement and the digital twin." /> : (
               <>
                 <div className="kv-compact">
@@ -312,7 +345,7 @@ function BoundaryPanel({ boundary, run, onGoTwin, onBoundarySaved }: {
           </Card>
           <Card title="How coordinates work">
             <p className="muted small">
-              Use the satellite map to click or tap four or more corners of your field, or type exact surveyed coordinates in decimal degrees (WGS84).
+              Use the labeled Geoapify map to search real villages/streets and click or tap four or more corners of your field, or type exact surveyed coordinates in decimal degrees (WGS84).
               The backend computes area using cos(mean latitude) scaling and validates that the polygon is valid.
               The 2D and 3D twin views render only this real geometry.
             </p>
@@ -339,7 +372,7 @@ function ZonesPanel({ zones, run }: { zones: FarmZone[]; run: RunFn }) {
 
   return (
     <div className="setup-grid">
-      <Card title="Add farm zone" subtitle="Define a sub-plot inside your registered boundary (M07).">
+      <Card title="Add farm zone" subtitle="Define a sub-plot inside your registered boundary.">
         <form onSubmit={submit} className="form-stack">
           <TextField label="Zone name" value={name} onChange={setName} placeholder="e.g. North Plot" required />
           <div className="form-row">
@@ -398,7 +431,7 @@ function DevicesPanel({
   return (
     <div className="setup-grid">
       <div className="detail-stack">
-        <Card title="Register robot" subtitle="M02 · requires your current account password">
+        <Card title="Register robot" subtitle="Requires your current account password">
           <form className="form-stack" onSubmit={async (e) => {
             e.preventDefault();
             await run(() => api.createRobot({ name: robotName, model: robotModel || undefined, current_password: password }), "Robot registered.");
@@ -448,7 +481,7 @@ function DevicesPanel({
           )}
         </Card>
 
-        <Card title="Set sensor position" subtitle="M07 · place a registered device on the real farm map">
+        <Card title="Set sensor position" subtitle="Place a registered device on the real farm map">
           <form className="form-stack" onSubmit={async (e) => {
             e.preventDefault();
             await run(() => api.upsertSensorPosition(posDevice, {
@@ -582,7 +615,7 @@ function TelemetryPanel({ zones, run }: { zones: FarmZone[]; run: RunFn }) {
           action: moveAction, speed_percent: Number(speed), duration_seconds: Number(moveDuration),
           request_id: msgId,
         });
-        ok = "Movement command submitted via M06."; break;
+        ok = "Movement command submitted."; break;
       default:
         return;
     }
@@ -592,7 +625,7 @@ function TelemetryPanel({ zones, run }: { zones: FarmZone[]; run: RunFn }) {
 
   return (
     <div className="setup-grid">
-      <Card title="Ingest real telemetry" subtitle="All payloads conform to the backend M04/M05/M06/M07/M08/M09/M10 schemas.">
+      <Card title="Ingest real telemetry" subtitle="All payloads follow the backend soil, environment, GPS, movement, irrigation, water, and power schemas.">
         <form className="form-stack" onSubmit={submit}>
           <DeviceAuthFields {...dauth} />
           <div className="tabs compact">
@@ -678,11 +711,11 @@ function TelemetryPanel({ zones, run }: { zones: FarmZone[]; run: RunFn }) {
       <Card title="Payload guidance">
         <p className="muted small">
           Telemetry is accepted only for registered devices and is scoped by your permissions.
-          GPS location updates immediately propagate to the digital twin through the M07/M11 interim SSE stream.
+          GPS location updates immediately propagate to the digital twin via the live event stream.
           Set source to <code>measured</code> for data from real hardware; <code>simulated</code> is explicitly labeled as such.
         </p>
         <p className="muted small">
-          Movement commands require M06 permissions. The M11 digital twin is read-only by design.
+          Movement commands require movement control permissions. The Digital Twin is read-only by design.
         </p>
       </Card>
     </div>

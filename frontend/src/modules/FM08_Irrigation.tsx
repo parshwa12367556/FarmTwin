@@ -57,8 +57,8 @@ export function FM08_Irrigation() {
   useEffect(() => { if (!deviceId && devices.length) void inspect(String(devices[0].device_id)); }, [devices, deviceId]);
 
   return (
-    <ModuleShell code="FM08" title="Smart Irrigation Management"
-      description="M08 irrigation events, schedules and automatic irrigation settings for registered devices."
+    <ModuleShell title="Irrigation Management"
+      description="Irrigation events, schedules, and automatic irrigation settings for registered devices."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="stat-grid">
         <div className="stat-tile"><span className="stat-label">System</span><span className="stat-value">{String(((m.data.irrigationOverview as GenericRecord | undefined)?.irrigation_system_status) ?? "—")}</span></div>
@@ -66,7 +66,7 @@ export function FM08_Irrigation() {
       </div>
       <div className="ops-grid">
         <div className="detail-stack">
-          <Card title="Irrigation controls" subtitle="Device-scoped M08 actions">
+          <Card title="Irrigation controls" subtitle="Device-scoped irrigation actions">
             <div className="form-stack">
               <SelectField label="Device" value={deviceId} onChange={(v) => void inspect(v)}
                 options={[{ value: "", label: "Select a device…" }, ...devices.map((d) => ({ value: String(d.device_id), label: `${String(d.name ?? d.device_id)} (${String(d.device_id)})` }))]} />

@@ -40,8 +40,8 @@ export function FM06_Movement() {
   }
 
   return (
-    <ModuleShell code="FM06" title="Robot Movement and Control"
-      description="M06 movement commands, safety stop and emergency stop with explicit device credentials."
+    <ModuleShell title="Robot Movement & Control"
+      description="Movement commands, safety stop, and emergency stop with explicit device credentials."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <div className="detail-stack">
@@ -100,7 +100,7 @@ export function FM06_Movement() {
         </div>
 
         <div className="detail-stack">
-          <Card title="Command history" subtitle="M06 robot movement command log">
+          <Card title="Command history" subtitle="Robot movement command log">
             <SelectField label="Robot" value={robotUid} onChange={(v) => void loadCommands(v)}
               options={[{ value: "", label: "Select a robot…" }, ...robots.map((r) => ({ value: String(r.robot_uid), label: `${r.name} (${r.robot_uid})` }))]} />
             {commands.length === 0 ? <EmptyState icon="📜" title="No commands" message="Select a robot to view recorded movement commands." /> :
@@ -112,7 +112,7 @@ export function FM06_Movement() {
                 </div>
               ))}</div>}
           </Card>
-          <Card title="Robot operational status" subtitle="M02 status maintenance">
+          <Card title="Robot operational status" subtitle="Robot status maintenance">
             <SelectField label="Robot" value={robotUid} onChange={(v) => void loadCommands(v)}
               options={[{ value: "", label: "Select a robot…" }, ...robots.map((r) => ({ value: String(r.robot_uid), label: `${r.name} (${r.robot_uid})` }))]} />
             <div className="form-row" style={{ marginTop: 10 }}>

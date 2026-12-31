@@ -48,8 +48,8 @@ export function FM14_Analytics() {
   const retention = asArray(m.data.retention as GenericRecord[]);
 
   return (
-    <ModuleShell code="FM14" title="Historical Data and Analytics"
-      description="M14 computed aggregates, retention policies and real telemetry trend charts from backend history."
+    <ModuleShell title="Farm Analytics"
+      description="Computed aggregates, retention policies, and telemetry trend charts from farm history."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn ghost small" onClick={async () => {
         try { await m.run(() => api.rebuildAnalytics(), "Analytics aggregates rebuilt."); }

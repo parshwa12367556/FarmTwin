@@ -86,8 +86,8 @@ export function Login({ onSuccess }: { onSuccess: (user: UserProfile) => void })
         <h2>{mode === "login" ? "Sign in" : mode === "forgot" ? "Reset password" : "Choose a new password"}</h2>
         <p className="muted small">
           {mode === "login"
-            ? "Authenticate with your M01 account to connect to the live farm twin."
-            : "Password reset uses the M01 backend workflow. Token delivery depends on server configuration."}
+            ? "Sign in with your FarmTwin account to connect to your live farm."
+            : "Request a password reset link or token using your registered username."}
         </p>
 
         {mode === "login" && (
@@ -149,7 +149,7 @@ export function Login({ onSuccess }: { onSuccess: (user: UserProfile) => void })
             </div>
           </form>
         )}
-        <p className="hint">Accounts are provisioned by an administrator in FM01 (User Management). No default credentials exist.</p>
+        <p className="hint">Accounts are created by an administrator in User &amp; Access Management. No default credentials exist.</p>
       </div>
     </div>
   );

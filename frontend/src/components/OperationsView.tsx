@@ -69,7 +69,7 @@ export function OperationsView({ user, onUserUpdate }: Props) {
       <div className="page-head">
         <div>
           <h1>Operations Console</h1>
-          <p className="muted">Authorized workflows across M06–M22. Every action calls a real backend endpoint.</p>
+          <p className="muted">Authorized farm, robot, irrigation, water, power, and safety workflows backed by live endpoints.</p>
         </div>
         <div className="head-controls">
           <button type="button" className="btn ghost" onClick={() => void load()}>Refresh all</button>
@@ -260,7 +260,7 @@ function ResourcesTab({ devices, run }: { devices: GenericRecord[]; run: RunFn }
 
   return (
     <div className="ops-grid">
-      <Card title="Irrigation, water & power" subtitle="M08 / M09 / M10 device-scoped workflows">
+      <Card title="Irrigation, water &amp; power" subtitle="Device-scoped irrigation, water, and solar power workflows">
         <div className="form-stack">
           <SelectField label="Device" value={deviceId} onChange={setDeviceId} options={options} />
           <ErrorBanner message={err} />
@@ -290,9 +290,9 @@ function ResourcesTab({ devices, run }: { devices: GenericRecord[]; run: RunFn }
       </Card>
       <div className="detail-stack">
         <Card title="Water & power latest">
-          <h4 className="subhead">Water (M09)</h4>
+          <h4 className="subhead">Water Management</h4>
           {water && (water.tank || water.flow) ? <JsonTable rows={[water.tank, water.flow].filter(Boolean) as GenericRecord[]} /> : <p className="muted small">No tank or flow reading yet.</p>}
-          <h4 className="subhead">Power (M10)</h4>
+          <h4 className="subhead">Solar &amp; Power Management</h4>
           {power?.reading ? <JsonTable rows={[power.reading as GenericRecord]} /> : <p className="muted small">No battery or solar reading yet.</p>}
         </Card>
         <Card title="Irrigation events" subtitle={`${events.length} records`}>
@@ -325,7 +325,7 @@ function ReportsTab({ data, run }: { data: Record<string, unknown>; run: RunFn }
 
   return (
     <div className="ops-grid">
-      <Card title="Generate report" subtitle="M15 · backend-generated CSV / JSON / PDF">
+      <Card title="Generate report" subtitle="CSV / JSON / PDF report export">
         <form className="form-stack" onSubmit={async (e) => {
           e.preventDefault();
           setErrorDownload("");
@@ -352,11 +352,11 @@ function ReportsTab({ data, run }: { data: Record<string, unknown>; run: RunFn }
               </div>
             ))}</div>}
         </Card>
-        <Card title="Analytics aggregates" subtitle="M14"
+        <Card title="Analytics aggregates" subtitle="Computed farm metrics"
           actions={<button type="button" className="btn ghost small" onClick={() => void run(() => api.rebuildAnalytics(), "Aggregates rebuilt.")}>Rebuild</button>}>
           <JsonTable rows={aggregates} empty="No aggregates computed yet." />
         </Card>
-        <Card title="Retention policies" subtitle="M14">
+        <Card title="Retention policies" subtitle="Data retention configuration">
           <JsonTable rows={retention} />
         </Card>
       </div>
@@ -368,7 +368,7 @@ function IntegrationTab({ data, run }: { data: Record<string, unknown>; run: Run
   const checks = (data.integration as { checks?: Record<string, unknown> } | undefined)?.checks ?? {};
   return (
     <div className="ops-grid">
-      <Card title="Integration health (M18)" subtitle="Live backend checks"
+      <Card title="System health checks" subtitle="Live service status"
         actions={<button type="button" className="btn ghost small" onClick={() => void run(() => api.integrationSelfTest(), "Self-test completed.")}>Run self-test</button>}>
         <div className="kv-compact">
           {Object.entries(checks).map(([k, v]) => (
@@ -377,7 +377,7 @@ function IntegrationTab({ data, run }: { data: Record<string, unknown>; run: Run
         </div>
       </Card>
       <div className="detail-stack">
-        <Card title="MQTT broker (M12)" subtitle="Interim SSE is active while MQTT integration is pending">
+        <Card title="Device connectivity" subtitle="MQTT broker integration is deferred; live updates use the built-in event stream">
           <JsonTable rows={asArray((data.broker as { items?: GenericRecord[] } | undefined)?.items)} />
         </Card>
         <Card title="IoT messages" subtitle={`${asArray(data.messages as GenericRecord[]).length} recorded`}>
@@ -407,7 +407,7 @@ function SettingsTab({ data, run }: { data: Record<string, unknown>; run: RunFn 
   return (
     <div className="ops-grid">
       <div className="detail-stack">
-        <Card title="System settings (M16)" subtitle="Read-only view of backend configuration">
+        <Card title="System settings" subtitle="Read-only view of system configuration">
           <JsonTable rows={sysSettings} />
           <form className="form-inline subform" onSubmit={(e) => {
             e.preventDefault();
@@ -423,7 +423,7 @@ function SettingsTab({ data, run }: { data: Record<string, unknown>; run: RunFn 
         </Card>
       </div>
       <div className="detail-stack">
-        <Card title="AI models, inferences & advisories (M19–M22)" subtitle="Rule-engine / registered model outputs">
+        <Card title="AI models, inferences &amp; advisories" subtitle="Crop disease, pest, nutrient, and advisory outputs">
           <h4 className="subhead">Models ({models.length})</h4>
           <JsonTable rows={models} empty="No AI models registered." />
           <h4 className="subhead">Inferences ({inferences.length})</h4>
@@ -469,7 +469,7 @@ function AccountTab({ user, data, run, onUserUpdate }: { user: UserProfile; data
 
   return (
     <div className="ops-grid">
-      <Card title="Profile & password" subtitle="M01 account security">
+      <Card title="Profile &amp; password" subtitle="Account security settings">
         <div className="kv-compact">
           <div><span className="muted">Username</span><b>{user.username}</b></div>
           <div><span className="muted">Role</span><Badge value={user.role} /></div>

@@ -5,6 +5,7 @@ import type {
   FarmBoundary, FarmOverview, LocationOverview, RobotOverviewItem, SoilOverview,
 } from "../types";
 import { asArray, fmtAgo, fmtTime, fmtVal, pretty } from "../utils";
+import { featureLabel } from "../featureNames";
 import { Badge, Card, EmptyState, ErrorBanner, JsonTable, Loading, StatTile } from "./ui";
 
 interface Props {
@@ -65,9 +66,8 @@ export function Dashboard({ onGoSetup, onGoTwin }: Props) {
     <div className="dashboard-view">
       <div className="page-head">
         <div>
-          <div className="module-code">FM03</div>
-          <h1>Farm Overview</h1>
-          <p className="muted">Aggregated live state from all connected FarmTwin modules (M03).</p>
+          <h1>Farm Dashboard</h1>
+          <p className="muted">Live overview of your farms, robots, sensors, and alerts.</p>
         </div>
         <div className="head-controls">
           <span className="muted small">{summary ? `Generated ${fmtTime(summary.generated_at)}` : ""}</span>
@@ -90,11 +90,11 @@ export function Dashboard({ onGoSetup, onGoTwin }: Props) {
           </div>
 
           <div className="dashboard-grid">
-            <Card title="Module data sources" subtitle="Live module availability reported by M03">
+            <Card title="Data sources" subtitle="Live availability of connected farm services">
               <div className="chip-grid">
                 {summary.data_sources.map((ds) => (
                   <span key={ds.module} className="module-chip" title={ds.reason || undefined}>
-                    <b>{ds.module}</b> <Badge value={ds.status} />
+                    <b>{featureLabel(ds.module)}</b> <Badge value={ds.status} />
                   </span>
                 ))}
               </div>

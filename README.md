@@ -418,6 +418,7 @@ Never use production data for ordinary automated testing.
 
 - Full SQLite backend regression: 288 passed, 0 failed (`python -m pytest -q --durations=10`).
 - Full PostgreSQL backend regression (`FT_TEST_DATABASE_URL` → `farmtwin_test`, temporary per-test schemas): 288 passed, 0 failed.
+- Frontend typecheck, production build and Chromium browser-emulation responsive matrix (13 viewport sizes × 23 views): 0 horizontal overflow, 0 error banners, 0 clipped controls, 0 mobile touch targets below 44×44px. Browser emulation only; no physical device or automated axe/Lighthouse audit. See `docs/03_UI_UX_Design/07_Responsive_Design.md` and `docs/14_Final_Report_and_Delivery/01_Project_Final_Report.md`.
 - Existing Starlette/httpx deprecation warning: documented.
 
 These results describe the reported verification run, not a guarantee that every future code revision passes.

@@ -252,6 +252,7 @@ export interface TwinFarmSummary {
   zone_count: number;
   robot_count: number;
   sensor_count: number;
+  centroid?: CoordinatePoint | null;
   updated_at: string;
 }
 

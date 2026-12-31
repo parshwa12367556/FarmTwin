@@ -15,8 +15,8 @@ export function FM18_Integration() {
   const permissions = asArray(m.data.permissions as { items?: GenericRecord[] });
 
   return (
-    <ModuleShell code="FM18" title="Testing and System Integration"
-      description="M18 live backend health checks, self-test trigger and authorization catalog."
+    <ModuleShell title="System Health & Diagnostics"
+      description="Live service health checks, diagnostics trigger, and access permissions overview."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn primary small" onClick={async () => {
         try { await m.run(() => api.integrationSelfTest(), "Integration self-test completed."); }

@@ -51,6 +51,7 @@ class FarmSummaryItem(BaseModel):
     zone_count: int
     robot_count: int
     sensor_count: int
+    centroid: CoordinatePoint | None = None
     updated_at: UtcDatetime
 
 

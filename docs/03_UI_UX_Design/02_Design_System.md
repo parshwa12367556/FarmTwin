@@ -4,9 +4,9 @@
 |---|---|
 | Document ID | PLAN-UX-02 |
 | Title | Design System |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Implemented — verified in browser against the live test backend |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover (Next.js App Router frontend) |
 
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Skeleton created from the `14_Final_Report_and_Delivery` structure request |
 | 1.0.0 | 2026-12-30 | Developer | Replaced skeleton with the implemented Soft Minimal + Organic Modern + Premium SaaS design system, tokens, components, contrast verification and browser E2E evidence |
+| 1.1.0 | 2026-12-31 | Developer | Added responsive layout/touch tokens, mobile bottom navigation and drawer, safe-area handling and browser-emulation viewport matrix evidence |
 
 ## 1. Purpose
 
@@ -48,6 +49,8 @@ Defined in `:root` of `FarmTwin/frontend/src/styles.css`:
 Derived tokens: `--ft-surface-subtle: #F3F1E9`, `--ft-border-strong: #C8C6BC`, `--ft-primary-hover: #125737`, `--ft-primary-tint: #E7F6EC`, `--ft-aqua-tint: #E4F6F7`, `--ft-aqua-ink: #125864`, `--ft-success: #176B45`, `--ft-warning: #845500`, `--ft-critical: #A52C23`, `--ft-info: #185669`, `--ft-viewport-bg: #102D21`.
 
 Radii: `--ft-radius-sm: 8px`, `--ft-radius-md: 12px`, `--ft-radius-lg: 16px`, `--ft-radius-xl: 20px`. Elevation: `--ft-shadow-soft: 0 2px 12px rgba(25, 45, 32, 0.045)`.
+
+Responsive layout/touch tokens: `--ft-header-h: 64px`, `--ft-bottom-nav-h: 62px`, `--ft-sidebar-w: 256px`, `--ft-touch: 44px`. Fluid type uses `clamp()`, grids use `minmax(min(180px, 100%), 1fr)` and `min(300px, 86vw)` for the drawer, and spacing uses `clamp()` plus `env(safe-area-inset-*)` (see `07_Responsive_Design.md`).
 
 ### Contrast verification (WCAG 2.2 AA target)
 
@@ -100,9 +103,13 @@ Browser E2E (Chromium via in-app browser, `http://localhost:5173`, 798px viewpor
 - Boundary draw → review → save persisted real farm `E2E North Field` (farm_id 6, 7.21 acres, 4 vertices, Utara `7/12`) into `farmtwin_test`; FM11 rendered the identical stored boundary from `/api/v1/digital-twin/farms/6/state`.
 - Loading, empty, error/success notices, validation and permission states render from real backend responses.
 
-Screenshots: `docs/14_Final_Report_and_Delivery/screenshots/` (`01-overview-desktop.png`, `02-farm-gps-boundary-satellite-map.png`, `03-digital-twin-3d.png`, `04-digital-twin-narrow.png`).
+### Responsive verification (emulation)
+
+All 23 views across 13 viewport cases (320×568, 375×667, 390×844, 430×932, 667×375, 768×1024, 820×1180, 1024×768, 1180×820, 1280×800, 1366×768, 1440×900, 1920×1080) recorded 0 horizontal overflow, 0 error banners, 0 clipped controls and 0 touch targets below 44×44px on phone/tablet sizes. Mobile drawer (12 permission-gated groups, module search, active-farm selector), 5-item bottom navigation, bottom-sheet popovers, sticky boundary review bar and collapsible Twin details were exercised interactively at 375×667. These are Chromium browser-emulation results only — no real device was tested.
+
+Screenshots: `docs/14_Final_Report_and_Delivery/screenshots/` (`01-overview-desktop.png`, `02-farm-gps-boundary-satellite-map.png`, `03-digital-twin-3d.png`, `04-digital-twin-narrow.png`, `05-responsive-phone-375x667-overview.png`, `06-responsive-phone-375x667-boundary-map.png`, `07-responsive-phone-375x667-digital-twin.png`, `08-responsive-tablet-768x720-drawer.png`, `09-responsive-small-desktop-1024x768.png`).
 
 ## 8. Open verification items
 
-- Automated accessibility audit (axe/Lighthouse) and physical device viewport matrix (real Android/iPhone hardware) not executed in this environment.
+- Automated accessibility audit (axe/Lighthouse) and physical device viewport matrix (real Android/iPhone/iPad hardware) not executed in this environment; responsive verification is browser-emulation only.
 - Third-party satellite/OSM tiles require outbound internet; when blocked, the map shows an explicit tile-load notice while still allowing coordinate entry.

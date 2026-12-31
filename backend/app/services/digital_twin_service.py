@@ -830,6 +830,7 @@ def list_accessible_farms(db: Session, *, actor: User) -> FarmTwinListResponse:
                 zone_count=len(zones),
                 robot_count=len(farm_robots),
                 sensor_count=len(devices),
+                centroid=_polygon_centroid(location_service._json_to_points(fb.boundary_json)),
                 updated_at=ensure_utc(fb.updated_at),
             )
         )

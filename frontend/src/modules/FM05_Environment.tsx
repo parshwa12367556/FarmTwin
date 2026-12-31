@@ -44,12 +44,12 @@ export function FM05_Environment() {
   }
 
   return (
-    <ModuleShell code="FM05" title="Environmental Monitoring"
-      description="M05 temperature, humidity and rainfall readings, freshness status and per-device thresholds."
+    <ModuleShell title="Environmental Monitoring"
+      description="Temperature, humidity, and rainfall readings, freshness status, and per-device thresholds."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <div className="detail-stack">
-          <Card title="Ingest environment telemetry" subtitle="M05 schema_version 1">
+          <Card title="Ingest environment telemetry" subtitle="Device environment reading payload">
             <form className="form-stack" onSubmit={async (e: FormEvent) => {
               e.preventDefault();
               const auth = dauth.auth();

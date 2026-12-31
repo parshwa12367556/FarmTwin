@@ -4,9 +4,9 @@
 |---|---|
 | Document ID | PLAN-FIN-01 |
 | Title | Project Final Report |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Status | Consolidated delivery status with verified evidence |
-| Date | 2026-12-30 |
+| Date | 2026-12-31 |
 | Owner | Individual Developer (Project Owner) |
 | Applies to | FarmTwin – Smart Agricultural Rover (PostgreSQL backend + Next.js frontend, FM01–FM22) |
 
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | 0.1.0 | 2026-12-21 | Developer | Skeleton created from the `14_Final_Report_and_Delivery` structure request |
 | 1.0.0 | 2026-12-30 | Developer | Consolidated Section 16 delivery status, PostgreSQL verification, frontend redesign, browser E2E evidence and open limitations |
+| 1.1.0 | 2026-12-31 | Developer | Added full responsive UI/UX implementation and browser-emulation viewport matrix (13 cases × 23 views), mobile drawer/bottom navigation/safe areas/touch targets and five responsive screenshots |
 
 ## 1. Purpose and scope
 
@@ -36,7 +37,7 @@ Status vocabulary: `COMPLETED — VERIFIED | IMPLEMENTED — NEEDS VERIFICATION 
 | 7 | Add Farm GPS boundary registration and Digital Twin parity | **COMPLETED — VERIFIED** | `BoundaryMapPicker.tsx` (Esri satellite / OSM tiles, draw/add/remove/undo/clear, GPS, jump-to-coordinates, live area, keyboard/touch) and `SetupView.tsx` with exact label **"Farm Utara Number (7/12 or Land Record Number)"** immediately after Farm name and no other Utara/land-record fields. Browser E2E drew 4 vertices, reviewed, saved `E2E North Field` (farm_id 6, `7/12`, 7.21 acres) into `farmtwin_test`; `/api/v1/digital-twin/farms/6/state` and FM11 rendered the identical authoritative M07 coordinates. |
 | 8 | Digital Twin real-time state (REST + SSE) and 3D/2D views | **COMPLETED — VERIFIED** | Read-only FM11 renders real backend state with 3D scene / split / 2D GIS modes, layer toggles, selection and activity; PG snapshot revision race fixed via `SELECT … FOR UPDATE` + `revision = max(twin_state.revision, max_snapshot_revision) + 1`. Qualification: `TwinScene3D.tsx` is a 2D canvas isometric projection, not WebGL/three.js; no physical robot telemetry is connected yet. |
 | 9 | AI and Advisory interfaces (contracts, real persistence) | **COMPLETED — VERIFIED** | FM19–FM22 share `AiModuleView.tsx`, display an explicit backend-integration scope notice and record models, inferences and advisories through real endpoints; empty states show only stored data. No classification results or fertilizer recommendations are synthesized. |
-| 10 | Responsive layouts, accessibility and UI evidence | **IMPLEMENTED — NEEDS VERIFICATION** | Manual browser checks: `scrollWidth === clientWidth` on all 23 views, 798px desktop/narrow and 420px capture, header module search, Escape closes menus, role-gated nav (viewer sees 11/12 groups; direct `#FM16` → "Permission required"), loading/empty/error/success/validation states. Four screenshots captured in `docs/14_Final_Report_and_Delivery/screenshots/`. Automated axe/Lighthouse audit and real Android/iPhone device testing have not been run. |
+| 10 | Responsive layouts, accessibility and UI evidence | **IMPLEMENTED — NEEDS VERIFICATION** | Full responsive implementation: device-category breakpoints (320–374, 375–479, 480–767, 768–1023, 1024–1279, 1280–1535, ≥1536), mobile bottom navigation and permission-gated drawer with search and active-farm selector, safe-area insets, ≥44×44px touch targets, adaptive grids/forms/tables/charts/dialogs/map/Digital Twin. Browser-emulation matrix (same-origin sized iframes on Chromium): 13 viewport cases (320×568, 375×667, 390×844, 430×932, 667×375, 768×1024, 820×1180, 1024×768, 1180×820, 1280×800, 1366×768, 1440×900, 1920×1080) × 23 views = 0 horizontal overflow, 0 error banners, 0 clipped controls, 0 undersized touch targets; interactive drawer/bottom-nav/popover/map/twin checks at 375×667; 0 console errors; AA contrast ratios 5.06:1–16.70:1; nine screenshots in `docs/14_Final_Report_and_Delivery/screenshots/`. Qualification: **browser emulation only** — no real Android/iPhone/iPad hardware testing and no automated axe/Lighthouse audit, so physical-device and automated accessibility verification remain open. |
 | 11 | Automated testing and verification evidence | **COMPLETED — VERIFIED** | Full backend regression: 288 passed / 0 failed on SQLite and 288 passed / 0 failed on PostgreSQL with isolated per-test schemas; targeted M01 user/role + security tests passed after the role-less-user listing fix (`user_repo.list_users` filters to users with role links; `user_service.get_user` returns 404 for incomplete users). `npm run typecheck` and `npm run build` pass; Bandit and Gitleaks clean. |
 | 12 | MQTT/ESP32 hardware connectivity and AI model training/inference execution | **BLOCKED** | Deferred by specification: no MQTT broker, ESP32 device, certificates or wiring; `NotIntegratedTransport` remains active until broker settings are supplied. No dataset training or YOLO/TabPFN/LSTM inference runtime is deployed; only documented API/UI contracts exist. |
 
@@ -52,6 +53,8 @@ Status vocabulary: `COMPLETED — VERIFIED | IMPLEMENTED — NEEDS VERIFICATION 
 | Static security analysis | `python -m bandit -r app -x tests -f txt -q` | 0 issues |
 | Secret scanning | `gitleaks dir . --no-banner` | 0 leaks |
 | Browser E2E | `http://localhost:5173` against port 8001 / `farmtwin_test` | 23 views, exact 12 groups, exact palette, 0 horizontal overflow, 0 console errors, boundary save + twin parity verified |
+| Responsive viewport matrix | Same-origin iframe emulation in Chromium, 13 viewport sizes × 23 views | 0 horizontal overflow, 0 error banners, 0 clipped controls, 0 mobile touch targets <44px; interactive drawer/bottom-nav/popover/map/twin checks passed at 375×667 |
+| Frontend final checks | `npm run typecheck`, `npm run build` | pass (Next.js 16.5.3 Turbopack, no warnings) |
 
 ## 4. Screenshots and evidence files
 
@@ -59,6 +62,11 @@ Status vocabulary: `COMPLETED — VERIFIED | IMPLEMENTED — NEEDS VERIFICATION 
 - `docs/14_Final_Report_and_Delivery/screenshots/02-farm-gps-boundary-satellite-map.png` — Add Farm GPS Boundary satellite map and exact Utara field.
 - `docs/14_Final_Report_and_Delivery/screenshots/03-digital-twin-3d.png` — FM11 3D Digital Twin viewport with real backend state.
 - `docs/14_Final_Report_and_Delivery/screenshots/04-digital-twin-narrow.png` — Narrow viewport capture for responsive inspection.
+- `docs/14_Final_Report_and_Delivery/screenshots/05-responsive-phone-375x667-overview.png` — 375×667 phone Overview with bottom navigation and compact header.
+- `docs/14_Final_Report_and_Delivery/screenshots/06-responsive-phone-375x667-boundary-map.png` — 375×667 phone satellite boundary map with sticky review bar above bottom navigation.
+- `docs/14_Final_Report_and_Delivery/screenshots/07-responsive-phone-375x667-digital-twin.png` — 375×667 phone Digital Twin with full-width mode switch and collapsible details.
+- `docs/14_Final_Report_and_Delivery/screenshots/08-responsive-tablet-768x720-drawer.png` — 768px tablet slide-in forest-green navigation drawer with search and active-farm selector.
+- `docs/14_Final_Report_and_Delivery/screenshots/09-responsive-small-desktop-1024x768.png` — 1024×768 small desktop persistent sidebar and single-column content grids.
 
 ## 5. Known limitations and unresolved findings
 
@@ -66,7 +74,7 @@ Status vocabulary: `COMPLETED — VERIFIED | IMPLEMENTED — NEEDS VERIFICATION 
 2. **Security hardening:** extended-router null-target IDOR, unchecked `/ai/advisories` `farm_zone_id`, SSE auth frozen at connect, missing rate limits on token/MFA/recovery routes, `expose_reset_token` production guard, MFA enroll password reauth and TOTP replay protection, unbounded sliding refresh lifetime.
 3. **Partial backend contracts:** M03 non-soil overviews, M08/M15/M16/M19–M22 CRUD/metadata stubs, M13 automatic alerts, M14 analytics/retention, SQLite-only backup service, M07 boundary verification gaps.
 4. **Digital Twin rendering:** 3D mode is a 2D canvas isometric projection (no WebGL/three.js dependency); no live hardware stream.
-5. **Verification gaps:** automated accessibility audit, physical device matrix, pip-audit and CodeQL CLI not run in this environment; external satellite/OSM tiles require outbound internet with an explicit fallback notice when blocked.
+5. **Verification gaps:** responsive layout was verified by Chromium browser emulation only (13 viewport sizes × 23 views); automated axe/Lighthouse accessibility audit, physical Android/iPhone/iPad device matrix, pip-audit and CodeQL CLI were not run in this environment; external satellite/OSM tiles require outbound internet with an explicit fallback notice when blocked.
 
 ## 6. Conclusion
 

@@ -36,8 +36,8 @@ export function FM09_Water() {
   useEffect(() => { if (!deviceId && devices.length) void inspect(String(devices[0].device_id)); }, [devices, deviceId]);
 
   return (
-    <ModuleShell code="FM09" title="Water Tank and Flow Management"
-      description="M09 tank level, flow rate, consumption and threshold configuration."
+    <ModuleShell title="Water Management"
+      description="Tank level, flow rate, water consumption, and threshold configuration."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="stat-grid">
         <div className="stat-tile"><span className="stat-label">Tank level</span><span className="stat-value">{overview.tank_level_percent != null ? `${overview.tank_level_percent}%` : "No reading"}</span></div>
@@ -45,7 +45,7 @@ export function FM09_Water() {
         <div className="stat-tile"><span className="stat-label">Flow rate</span><span className="stat-value">{overview.flow_rate_liters_per_minute != null ? `${overview.flow_rate_liters_per_minute} L/min` : "—"}</span></div>
       </div>
       <div className="ops-grid">
-        <Card title="Ingest water readings" subtitle="M09 tank / flow endpoints">
+        <Card title="Ingest water readings" subtitle="Tank level and flow rate readings">
           <div className="form-stack">
             <SelectField label="Device" value={deviceId} onChange={(v) => void inspect(v)}
               options={[{ value: "", label: "Select a device…" }, ...devices.map((d) => ({ value: String(d.device_id), label: `${d.name ?? d.device_id} (${d.device_id})` }))]} />

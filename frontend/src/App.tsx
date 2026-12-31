@@ -26,6 +26,8 @@ import { FM18_Integration } from "./modules/FM18_Integration";
 import { AiModuleView } from "./modules/AiModuleView";
 import { AI_MODULE_CONFIGS } from "./modules/AiConfigs";
 
+import { FEATURE_NAMES } from "./featureNames";
+
 type ModuleId =
   | "FM01" | "FM02" | "FM03" | "FM04" | "FM05" | "FM06" | "FM07" | "FM08"
   | "FM09" | "FM10" | "FM11" | "FM12" | "FM13" | "FM14" | "FM15" | "FM16"
@@ -52,79 +54,78 @@ interface NavSection {
   items: NavItem[];
 }
 
-/** Exactly 12 top-level sidebar sections covering all FM01–FM22 views plus real-data setup. */
+/** Top-level sidebar sections using farmer-friendly feature names. Deferred IoT (MQTT) is not exposed. */
 const NAV_SECTIONS: NavSection[] = [
   {
     key: "overview", label: "Overview", icon: "◫",
-    items: [{ id: "FM03", label: "Main Dashboard", icon: "◫", permission: "dashboard:view", code: "FM03" }],
+    items: [{ id: "FM03", label: FEATURE_NAMES.FM03, icon: "◫", permission: "dashboard:view", code: "" }],
   },
   {
     key: "farm-management", label: "Farm Management", icon: "🌾",
     items: [
-      { id: "SETUP", label: "Add Farm GPS Boundary", icon: "🧭", permission: "locations:manage", code: "DATA" },
-      { id: "FM07", label: "GPS & Mapping", icon: "🗺️", permission: "dashboard:view", code: "FM07" },
+      { id: "SETUP", label: "Add Farm GPS Boundary", icon: "🧭", permission: "locations:manage", code: "" },
+      { id: "FM07", label: FEATURE_NAMES.FM07, icon: "🗺️", permission: "dashboard:view", code: "" },
     ],
   },
   {
     key: "robot-management", label: "Robot Management", icon: "🤖",
     items: [
-      { id: "FM02", label: "Robots & Devices", icon: "🤖", permission: "dashboard:view", code: "FM02" },
-      { id: "FM12", label: "IoT & Communication", icon: "📡", permission: "dashboard:view", code: "FM12" },
+      { id: "FM02", label: FEATURE_NAMES.FM02, icon: "🤖", permission: "dashboard:view", code: "" },
     ],
   },
   {
     key: "monitoring", label: "Monitoring", icon: "🌱",
     items: [
-      { id: "FM04", label: "Soil Monitoring", icon: "💧", permission: "dashboard:view", code: "FM04" },
-      { id: "FM05", label: "Environment", icon: "🌤️", permission: "dashboard:view", code: "FM05" },
+      { id: "FM04", label: FEATURE_NAMES.FM04, icon: "💧", permission: "dashboard:view", code: "" },
+      { id: "FM05", label: FEATURE_NAMES.FM05, icon: "🌤️", permission: "dashboard:view", code: "" },
     ],
   },
   {
     key: "operations", label: "Operations", icon: "🕹️",
     items: [
-      { id: "FM06", label: "Movement & Control", icon: "🕹️", permission: "dashboard:view", code: "FM06" },
-      { id: "FM08", label: "Smart Irrigation", icon: "🚿", permission: "dashboard:view", code: "FM08" },
-      { id: "FM09", label: "Water & Flow", icon: "🛢️", permission: "dashboard:view", code: "FM09" },
-      { id: "FM10", label: "Battery & Solar", icon: "🔋", permission: "dashboard:view", code: "FM10" },
+      { id: "FM06", label: FEATURE_NAMES.FM06, icon: "🕹️", permission: "dashboard:view", code: "" },
+      { id: "FM08", label: FEATURE_NAMES.FM08, icon: "🚿", permission: "dashboard:view", code: "" },
+      { id: "FM09", label: FEATURE_NAMES.FM09, icon: "🛢️", permission: "dashboard:view", code: "" },
+      { id: "FM10", label: FEATURE_NAMES.FM10, icon: "🔋", permission: "dashboard:view", code: "" },
     ],
   },
   {
     key: "digital-twin", label: "Digital Twin", icon: "◈",
-    items: [{ id: "FM11", label: "3D Digital Twin", icon: "◈", permission: "dashboard:view", code: "FM11" }],
+    items: [{ id: "FM11", label: FEATURE_NAMES.FM11, icon: "◈", permission: "dashboard:view", code: "" }],
   },
   {
     key: "analytics", label: "Analytics", icon: "📈",
-    items: [{ id: "FM14", label: "History & Analytics", icon: "📈", permission: "history:view", code: "FM14" }],
+    items: [{ id: "FM14", label: FEATURE_NAMES.FM14, icon: "📈", permission: "history:view", code: "" }],
   },
   {
     key: "reports", label: "Reports", icon: "📄",
-    items: [{ id: "FM15", label: "Reports & Export", icon: "📄", permission: "history:view", code: "FM15" }],
+    items: [{ id: "FM15", label: FEATURE_NAMES.FM15, icon: "📄", permission: "history:view", code: "" }],
   },
   {
     key: "ai-advisory", label: "AI & Advisory", icon: "🌿",
     items: [
-      { id: "FM19", label: "Crop & Disease AI", icon: "🌿", permission: "advisory:view", code: "FM19" },
-      { id: "FM20", label: "Pest & Risk AI", icon: "🐛", permission: "advisory:view", code: "FM20" },
-      { id: "FM21", label: "Nutrient & Fertilizer AI", icon: "🧪", permission: "advisory:view", code: "FM21" },
-      { id: "FM22", label: "Crop Protection Advisory", icon: "📋", permission: "advisory:view", code: "FM22" },
+      { id: "FM19", label: FEATURE_NAMES.FM19, icon: "🌿", permission: "advisory:view", code: "" },
+      { id: "FM20", label: FEATURE_NAMES.FM20, icon: "🐛", permission: "advisory:view", code: "" },
+      { id: "FM21", label: FEATURE_NAMES.FM21, icon: "🧪", permission: "advisory:view", code: "" },
+      { id: "FM22", label: FEATURE_NAMES.FM22, icon: "📋", permission: "advisory:view", code: "" },
     ],
   },
   {
     key: "notifications", label: "Notifications", icon: "🔔",
     items: [
-      { id: "FM13", label: "Alerts & Notifications", icon: "🔔", permission: "dashboard:view", code: "FM13" },
-      { id: "FM17", label: "Safety & Faults", icon: "⚠️", permission: "dashboard:view", code: "FM17" },
+      { id: "FM13", label: FEATURE_NAMES.FM13, icon: "🔔", permission: "dashboard:view", code: "" },
+      { id: "FM17", label: FEATURE_NAMES.FM17, icon: "⚠️", permission: "dashboard:view", code: "" },
     ],
   },
   {
     key: "settings", label: "Settings", icon: "⚙️",
-    items: [{ id: "FM16", label: "Settings", icon: "⚙️", permission: "settings:manage", code: "FM16" }],
+    items: [{ id: "FM16", label: FEATURE_NAMES.FM16, icon: "⚙️", permission: "settings:manage", code: "" }],
   },
   {
     key: "administration", label: "Administration", icon: "👤",
     items: [
-      { id: "FM01", label: "Auth & Users", icon: "👤", permission: "users:read", code: "FM01" },
-      { id: "FM18", label: "Testing & Integration", icon: "🔌", permission: "dashboard:view", code: "FM18" },
+      { id: "FM01", label: FEATURE_NAMES.FM01, icon: "👤", permission: "users:read", code: "" },
+      { id: "FM18", label: FEATURE_NAMES.FM18, icon: "🔌", permission: "dashboard:view", code: "" },
     ],
   },
 ];
@@ -325,6 +326,13 @@ export function App() {
   const goSetup = () => navigate("SETUP");
   const selectedFarm = farms.find((f) => f.farm_id === selectedFarmId) ?? null;
 
+  const bottomDestinations = ([
+    { id: "FM03", label: "Overview", icon: "◫", permission: "dashboard:view" },
+    { id: hasPermission(user, "locations:manage") ? "SETUP" : "FM07", label: "Farm Map", icon: "🧭", permission: "dashboard:view" },
+    { id: "FM11", label: "Twin", icon: "◈", permission: "dashboard:view" },
+    { id: "FM13", label: "Alerts", icon: "🔔", permission: "dashboard:view" },
+  ] as Array<{ id: ModuleId; label: string; icon: string; permission: string }>).filter((d) => hasPermission(user, d.permission));
+
   return (
     <div className="app-shell">
       <header className="topbar" ref={headerRef}>
@@ -439,6 +447,30 @@ export function App() {
 
       <div className="body-layout">
         <aside className={`sidebar ${navOpen ? "open" : ""}`} aria-label="Modules">
+          <button type="button" className="sidebar-close" aria-label="Close navigation"
+            onClick={() => setNavOpen(false)}>×</button>
+          <div className="drawer-search">
+            <span className="drawer-search-icon" aria-hidden="true">⌕</span>
+            <input type="search" value={navQuery} onChange={(e) => setNavQuery(e.target.value)}
+              aria-label="Search modules in drawer" placeholder="Search modules…" />
+          </div>
+          <div className="mobile-farm-context">
+            <label className="field">
+              <span>Active farm</span>
+              {farmStatus === "loading" ? (
+                <span className="farm-picker-loading"><span className="spinner small-spinner" aria-hidden="true" /> Loading…</span>
+              ) : farmStatus === "error" ? (
+                <button type="button" className="link-btn" onClick={() => void loadFarms()} title={farmError}>Retry farms</button>
+              ) : (
+                <select aria-label="Active farm (mobile)" value={selectedFarmId ?? ""}
+                  onChange={(e) => setSelectedFarmId(e.target.value ? Number(e.target.value) : null)}>
+                  {farms.length === 0
+                    ? <option value="">No registered farm</option>
+                    : farms.map((f) => <option key={f.farm_id} value={f.farm_id}>{f.farm_name}</option>)}
+                </select>
+              )}
+            </label>
+          </div>
           <div className="sidebar-caption">{navQuery.trim() ? "MATCHING MODULES" : "PLATFORM NAVIGATION"}</div>
           {visibleSections.length === 0 && <div className="sidebar-empty">No accessible modules match “{navQuery.trim()}”.</div>}
           {visibleSections.map((section) => {
@@ -454,7 +486,7 @@ export function App() {
                   <span className="nav-title">{section.label}</span>
                   {(section.items.length > 1 || !!navQuery.trim())
                     ? <span className="nav-chevron" aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
-                    : <small className="nav-code">{section.items[0].code}</small>}
+                    : null}
                 </button>
                 {(section.items.length > 1 || !!navQuery.trim()) && isExpanded && (
                   <div className="nav-submenu">
@@ -464,7 +496,6 @@ export function App() {
                         onClick={() => navigate(item.id)}>
                         <span aria-hidden="true">{item.icon}</span>
                         <span className="nav-title">{item.label}</span>
-                        <small className="nav-code">{item.code}</small>
                       </button>
                     ))}
                   </div>
@@ -516,8 +547,24 @@ export function App() {
           )}
         </main>
       </div>
+      <nav className="bottom-nav" aria-label="Primary destinations">
+        {bottomDestinations.map((d) => (
+          <button key={d.id} type="button" data-key={d.id === "SETUP" ? "setup" : d.id.toLowerCase()}
+            className={`bottom-nav-item ${tab === d.id ? "active" : ""}`}
+            aria-current={tab === d.id ? "page" : undefined}
+            onClick={() => navigate(d.id)}>
+            <span aria-hidden="true">{d.icon}</span>
+            <span>{d.label}</span>
+          </button>
+        ))}
+        <button type="button" data-key="more" className={`bottom-nav-item ${navOpen ? "active" : ""}`}
+          aria-expanded={navOpen} onClick={() => setNavOpen(!navOpen)}>
+          <span aria-hidden="true">☰</span>
+          <span>More</span>
+        </button>
+      </nav>
       <footer className="footer">
-        <span>FarmTwin v0.7.0 · FM01–FM22 · Real backend data only · Interim SSE (M12 MQTT pending)</span>
+        <span>FarmTwin · Smart Farm Digital Twin · Real farm data only</span>
       </footer>
     </div>
   );

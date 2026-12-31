@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { ErrorBanner, StatusMessage } from "./ui";
 
 export function ModuleShell({
-  code, title, description, loading, success, errors, onRefresh, actions, children,
+  title, description, loading, success, errors, onRefresh, actions, children,
 }: {
-  code: string;
+  code?: string;
   title: string;
   description: string;
   loading?: boolean;
@@ -19,7 +19,6 @@ export function ModuleShell({
     <div className="module-view">
       <div className="page-head">
         <div>
-          <div className="module-code">{code}</div>
           <h1>{title}</h1>
           <p className="muted">{description}</p>
         </div>

@@ -16,8 +16,8 @@ export function FM17_Safety({ onGoMovement }: { onGoMovement: () => void }) {
   const faults = asArray(m.data.faults as GenericRecord[]);
 
   return (
-    <ModuleShell code="FM17" title="Safety and Fault Management"
-      description="M17 fault reporting, resolution and emergency stop controls."
+    <ModuleShell title="Safety & Fault Management"
+      description="Fault reporting, resolution, and emergency stop controls."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn ghost small" onClick={onGoMovement}>Movement controls →</button>}>
       <div className="ops-grid">

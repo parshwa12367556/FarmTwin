@@ -41,7 +41,7 @@
 - **Active indicator:** `.nav-section-btn.active` / `.nav-subitem.active` reflects the current `tab`; `.nav-section` carries `data-key` for deterministic verification.
 - **Collapsible sections:** Multi-item sections toggle via button with `aria-expanded`; single-item sections render a module code badge instead of a chevron. Header search expands matching single-item sections so matching sub-items are reachable.
 - **Header search:** `navQuery` filters `visibleSections` by group label, item label or module code; caption switches to `MATCHING MODULES`; Escape clears/closes menus.
-- **Responsive:** <=900px shows `.menu-toggle` and an overlay `.sidebar.open` with `.sidebar-backdrop`; <=620px keeps the farm selector compact in the header.
+- **Responsive:** <=1023px shows `.menu-toggle` and a 300px slide-in `.sidebar.open` with `.drawer-search`, `.mobile-farm-context`, `.sidebar-close` and `.sidebar-backdrop`; <=767px adds a fixed 5-item `.bottom-nav` (Overview, Farm Map, Twin, Alerts, More) above the safe-area inset; <=479px hides the compact header farm selector (available inside the drawer). See `07_Responsive_Design.md`.
 - **Direct hash navigation:** `#FMxx` / `#SETUP` respects permissions; unauthorized hashes render `.permission-denied` with the missing permission and a route back to FM03.
 - **Brand / home:** Clicking the FarmTwin logo navigates to FM03 (Main Dashboard).
 

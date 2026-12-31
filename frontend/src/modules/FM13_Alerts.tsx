@@ -26,8 +26,8 @@ export function FM13_Alerts() {
   const notifications = asArray(m.data.notifications as GenericRecord[]);
 
   return (
-    <ModuleShell code="FM13" title="Alerts and Notification Management"
-      description="M13 threshold rules, active alerts and notifications from real backend records."
+    <ModuleShell title="Alerts & Notifications"
+      description="Threshold rules, active alerts, and notifications from live farm records."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <div className="detail-stack">

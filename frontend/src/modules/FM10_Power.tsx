@@ -37,8 +37,8 @@ export function FM10_Power() {
   useEffect(() => { if (!deviceId && devices.length) void inspect(String(devices[0].device_id)); }, [devices, deviceId]);
 
   return (
-    <ModuleShell code="FM10" title="Battery and Solar Power Management"
-      description="M10 battery percentage, voltage, solar charging state and power threshold configuration."
+    <ModuleShell title="Solar & Power Management"
+      description="Battery percentage, voltage, solar charging state, and power threshold configuration."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="stat-grid">
         <div className="stat-tile"><span className="stat-label">Battery</span><span className="stat-value">{overview.battery_percentage != null ? `${overview.battery_percentage}%` : "No reading"}</span></div>
@@ -47,7 +47,7 @@ export function FM10_Power() {
         <div className="stat-tile"><span className="stat-label">Power health</span><span className="stat-value">{overview.power_system_health != null ? String(overview.power_system_health) : "—"}</span></div>
       </div>
       <div className="ops-grid">
-        <Card title="Ingest power reading" subtitle="M10 device-scoped endpoint">
+        <Card title="Ingest power reading" subtitle="Device-scoped power reading">
           <div className="form-stack">
             <SelectField label="Device" value={deviceId} onChange={(v) => void inspect(v)}
               options={[{ value: "", label: "Select a device…" }, ...devices.map((d) => ({ value: String(d.device_id), label: `${d.name ?? d.device_id} (${d.device_id})` }))]} />

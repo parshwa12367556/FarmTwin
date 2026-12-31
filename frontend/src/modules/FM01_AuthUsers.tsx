@@ -52,8 +52,8 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
   }
 
   return (
-    <ModuleShell code="FM01" title="Authentication and User Management"
-      description="M01 accounts, roles, permissions, sessions, MFA and password security — all backed by live endpoints."
+    <ModuleShell title="User & Access Management"
+      description="Accounts, roles, permissions, sessions, MFA, and password security — all backed by live endpoints."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="tabs">
         {(["users", "roles", "security"] as const).map((k) => (
@@ -64,7 +64,7 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
       </div>
 
       {tab === "users" && <div className="ops-grid">
-        <Card title="Create user" subtitle="Provision a new M01 account with an assigned role">
+        <Card title="Create user" subtitle="Provision a new user account with an assigned role">
           <form className="form-stack" onSubmit={createUser}>
             <div className="form-row">
               <TextField label="Username" value={username} onChange={setUsername} required hint="3–50 chars: A-Z a-z 0-9 _ . -" />

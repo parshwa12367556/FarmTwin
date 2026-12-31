@@ -65,13 +65,13 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
   }
 
   return (
-    <ModuleShell code="FM07" title="GPS Tracking and Mapping"
-      description="M07 real surveyed boundary, zones, sensor placements, robot GPS trails and live location stream."
+    <ModuleShell title="GPS & Farm Mapping"
+      description="Surveyed farm boundary, zones, sensor placements, robot GPS trails, and live location stream."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn ghost small" onClick={onGoSetup}>Setup geometry →</button>}>
       <div className="transport-bar">
         <span className="conn-pill"><i />{streamStatus}</span>
-        <span className="small muted">Live M11/M07 location stream · displays only registered coordinates</span>
+        <span className="small muted">Live location stream · displays only registered coordinates</span>
         <span className="spacer" />
         <span className="small muted">{fmtTime(String(state?.generated_at ?? ""))}</span>
       </div>
@@ -83,7 +83,7 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
               <TwinMap2D state={state} history={history} layers={ALL_LAYERS} selection={selection} onSelect={setSelection} />
             )}
           </Card>
-          <Card title="Ingest GPS location" subtitle="Device-authenticated M07 location update">
+          <Card title="Ingest GPS location" subtitle="Device-authenticated location update">
             <form className="form-stack" onSubmit={async (e: FormEvent) => {
               e.preventDefault();
               const auth = dauth.auth();
@@ -120,7 +120,7 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
         </div>
 
         <div className="detail-stack">
-          <Card title="Registered geometry" subtitle="Authoritative M07 records">
+          <Card title="Registered geometry" subtitle="Saved farm boundary, zones, and sensor positions">
             <h4 className="subhead">Boundary</h4>
             <JsonTable rows={m.data.boundary ? [m.data.boundary as unknown as GenericRecord] : []} empty="No boundary registered." />
             <h4 className="subhead">Zones ({asArray(m.data.zones as GenericRecord[]).length})</h4>
@@ -128,7 +128,7 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
             <h4 className="subhead">Sensor positions ({asArray(m.data.positions as GenericRecord[]).length})</h4>
             <JsonTable rows={asArray(m.data.positions as GenericRecord[])} empty="No sensor positions registered." />
           </Card>
-          <Card title="Robot location history" subtitle="M07 recorded fixes">
+          <Card title="Robot location history" subtitle="Recorded GPS fixes">
             <SelectField label="Robot" value={robotUid} onChange={(v) => void loadRobotLocations(v)}
               options={[{ value: "", label: "Select a robot…" }, ...asArray(m.data.robots as { items?: GenericRecord[] }).map((r) => ({ value: String(r.robot_uid), label: String(r.name ?? r.robot_uid) }))]} />
             <JsonTable rows={robotLocs} empty="Select a robot to view recorded locations." />

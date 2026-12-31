@@ -19,8 +19,8 @@ export function FM12_Iot() {
   const activities = asArray(m.data.activities as GenericRecord[]);
 
   return (
-    <ModuleShell code="FM12" title="IoT and Communication Management"
-      description="M12 MQTT broker status and IoT message log. Interim M07 SSE is active while MQTT integration is pending."
+    <ModuleShell title="Device Connectivity (Deferred)"
+      description="IoT broker integration is currently deferred. Live updates use the built-in event stream."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <div className="detail-stack">

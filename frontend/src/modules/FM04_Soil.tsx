@@ -75,8 +75,8 @@ export function FM04_Soil() {
   })).filter((p) => Number.isFinite(p.value));
 
   return (
-    <ModuleShell code="FM04" title="Soil Monitoring"
-      description="M04 soil moisture and pH readings, calibration, thresholds and crop profiles from real device telemetry."
+    <ModuleShell title="Soil Health Monitoring"
+      description="Soil moisture and pH readings, calibration, thresholds, and crop profiles from real device telemetry."
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="ops-grid">
         <div className="detail-stack">

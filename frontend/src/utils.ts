@@ -155,3 +155,94 @@ export function newMessageId(prefix = "ft"): string {
 export function nowIso(): string {
   return new Date().toISOString();
 }
+
+export const SQM_PER_ACRE = 4046.8564224;
+export const SQM_PER_HECTARE = 10_000;
+
+type Pt = [number, number]; // [latitude, longitude]
+
+const POLY_EPS = 1e-12;
+
+function polyCross(o: Pt, p: Pt, q: Pt): number {
+  return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+}
+
+function polyOnSegment(a: Pt, b: Pt, p: Pt): boolean {
+  return (
+    Math.min(a[0], b[0]) - POLY_EPS <= p[0] && p[0] <= Math.max(a[0], b[0]) + POLY_EPS
+    && Math.min(a[1], b[1]) - POLY_EPS <= p[1] && p[1] <= Math.max(a[1], b[1]) + POLY_EPS
+  );
+}
+
+function polySegmentsIntersect(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+  const d1 = polyCross(c, d, a);
+  const d2 = polyCross(c, d, b);
+  const d3 = polyCross(a, b, c);
+  const d4 = polyCross(a, b, d);
+  if (((d1 > POLY_EPS && d2 < -POLY_EPS) || (d1 < -POLY_EPS && d2 > POLY_EPS))
+    && ((d3 > POLY_EPS && d4 < -POLY_EPS) || (d3 < -POLY_EPS && d4 > POLY_EPS))) return true;
+  return (Math.abs(d1) <= POLY_EPS && polyOnSegment(c, d, a))
+    || (Math.abs(d2) <= POLY_EPS && polyOnSegment(c, d, b))
+    || (Math.abs(d3) <= POLY_EPS && polyOnSegment(a, b, c))
+    || (Math.abs(d4) <= POLY_EPS && polyOnSegment(a, b, d));
+}
+
+/**
+ * Client-side pre-check mirroring backend location_service.validate_polygon.
+ * The backend remains authoritative for validation, area and persistence.
+ */
+export function polygonIssues(points: CoordinatePoint[]): string[] {
+  const issues: string[] = [];
+  if (points.length < 4) {
+    issues.push("Draw at least 4 boundary corners to close the polygon.");
+    return issues;
+  }
+  if (points.length > 2000) issues.push("Polygon exceeds the maximum of 2000 vertices.");
+  if (points.some((p) => !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)
+    || p.latitude < -90 || p.latitude > 90 || p.longitude < -180 || p.longitude > 180)) {
+    issues.push("Every corner must have a valid WGS84 latitude (-90…90) and longitude (-180…180).");
+    return issues;
+  }
+  const pts: Pt[] = points.map((p) => [p.latitude, p.longitude]);
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (pts[i][0] === pts[i + 1][0] && pts[i][1] === pts[i + 1][1]) {
+      issues.push("Consecutive duplicate corners are not allowed.");
+      break;
+    }
+  }
+  const ring = pts.length >= 2 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]
+    ? pts.slice(0, -1) : pts;
+  if (ring.length < 3) {
+    issues.push("Draw at least 4 distinct boundary corners to close the polygon.");
+    return issues;
+  }
+  if (new Set(ring.map((p) => p.join(","))).size !== ring.length) {
+    issues.push("Repeated corners create a pinched polygon; remove duplicate vertices.");
+  }
+  const n = ring.length;
+  const segs: Array<[Pt, Pt]> = Array.from({ length: n }, (_, i) => [ring[i], ring[(i + 1) % n]]);
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      if (polySegmentsIntersect(segs[i][0], segs[i][1], segs[j][0], segs[j][1])) {
+        issues.push("Boundary edges cross or overlap; fix the self-intersecting polygon before review.");
+        return issues;
+      }
+    }
+  }
+  if (polygonAreaSqm(points, computeBounds(points)) <= 0) {
+    issues.push("Boundary has zero area; add corners that enclose a real field.");
+  }
+  return issues;
+}
+
+export function formatAreaParts(areaSqm: number | null): { hectares: string; acres: string; sqm: string } {
+  if (areaSqm === null || !Number.isFinite(areaSqm)) {
+    return { hectares: "—", acres: "—", sqm: "—" };
+  }
+  return {
+    hectares: fmtVal(areaSqm / SQM_PER_HECTARE, "ha"),
+    acres: fmtVal(areaSqm / SQM_PER_ACRE, "acres"),
+    sqm: fmtVal(areaSqm, "m²"),
+  };
+}
