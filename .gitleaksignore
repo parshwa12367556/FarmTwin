@@ -1,0 +1,2 @@
+# Public NEXT_PUBLIC_GEOAPIFY_API_KEY in gitignored frontend/.env.local (browser key, referrer-restricted, not a secret).
+frontend/.env.local:generic-api-key:1

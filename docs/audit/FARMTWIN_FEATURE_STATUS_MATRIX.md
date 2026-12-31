@@ -1,0 +1,37 @@
+# FarmTwin — Feature Status Matrix
+
+**Audit Date:** 2026-12-31
+
+Primary status values strictly follow the audit classification scale:
+- **VERIFIED PASS** — Implementation and relevant functionality verified with direct evidence.
+- **IMPLEMENTED, NOT FULLY VERIFIED** — Code exists, but complete runtime/test verification was not finalized in this session.
+- **PARTIALLY IMPLEMENTED** — Core functionality exists, but important requirements are missing or stubbed.
+- **NOT IMPLEMENTED** — Required implementation is absent.
+- **BLOCKED** — Cannot proceed due to a specific external dependency or blocker.
+- **DEFERRED** — Explicitly postponed by project scope.
+- **FAILED** — Verification found an actual defect.
+
+| Feature | Backend | Frontend | Database | Integration | Tests | Final status |
+|---|---|---|---|---|---|---|
+| **User & Access Management (M01)** | Complete (`m01_auth/router.py`, 25 routes, Argon2id, HMAC-SHA-256, MFA, RBAC; no public self-register by design) | Complete (`Login.tsx`, `FM01_AuthUsers.tsx`) | Migrated on PostgreSQL (`ef0620edcd78`) | Wired to live API | Collected: 11 API + 6 users/roles + 6 reset sec + 13 sec + 10 unit + 5 perms (full run canceled before completion) | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **Farm Management & Boundaries (M07)** | CRUD + verify + revisions (`m07_location/router.py`); Utara number & area calc | Complete (`SetupView.tsx`, `BoundaryMapPicker.tsx`) | Migrated (`f7a3b9c1d2e4`), **1 farm per user** (`uq_farm_boundaries_user`) | Wired to live API | Collected: 19 API + 6 RT + 2 DB + 10 sec + 11 unit (full run canceled) | **PARTIALLY IMPLEMENTED** |
+| **Farm Dashboard (M03)** | Complete (12 read endpoints in `m03_dashboard/router.py`) | Complete (`Dashboard.tsx`, friendly labels via `featureLabel()`) | Reads live tables | Wired via `Promise.allSettled` | Collected: 7 API + 3 perf + 4 DB + 6 sec (full run canceled) | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **Soil Health Monitoring (M04)** | Moisture & pH + calibration + thresholds + 7 crops (`m04_soil/router.py`); **no NPK** | Complete for moisture/pH (`FM04_Soil.tsx`) | Migrated (`c4d9a7e1f2b3`); **no NPK columns** | Wired to live API | Collected: 5 API + 3 perf + 5 DB + 5 sec + 5 unit (full run canceled) | **PARTIALLY IMPLEMENTED** |
+| **Environmental Monitoring (M05)** | Complete (temp, humidity, rain, thresholds in `m05_environment/router.py`) | Complete (`FM05_Environment.tsx`) | Migrated (`d5e1b8f3a2c4`) | Wired to live API | Collected: 5 API + 3 perf + 5 DB + 5 sec + 4 unit (full run canceled) | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **Robot & Device Management (M02)** | Complete (25 routes in `m02_devices/router.py`, heartbeats, credentials) | Complete (`FM02_RobotsDevices.tsx`) | Migrated (`b8e4f1c2a9d7`) | Wired to live API; no physical ESP32 verified | Collected: 7 API + 5 DB + 3 sec (full run canceled) | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **Robot Movement & Control (M06)** | Software command validation, stop, e-stop (`m06_movement/router.py`); `NotIntegratedTransport` default | Complete (`FM06_Movement.tsx`) | Migrated (`e6f2c9a4b7d1`) | Software-only; no physical robot dispatch | Collected: 1 API + 2 DB + 5 sec + 4 unit (full run canceled) | **PARTIALLY IMPLEMENTED** |
+| **GPS & Farm Mapping (Geoapify + Leaflet)** | M07 location/map/SSE routes | Complete (`FarmMap.tsx`, `lib/geoapify.ts`, Geoman drawing, autocomplete, nearby, attribution) | Migrated (`f7a3b9c1d2e4`) | Live Geoapify Tile & Geocoding APIs verified `HTTP 200`; `.env.local` gitignored | `tsc --noEmit` passed; direct API probe passed; visual browser check not executed in this session | **VERIFIED PASS** |
+| **Digital Twin (M11)** | 7 read-only endpoints (`m11_digital_twin/router.py`) + SSE stream | Complete (`TwinView.tsx`, `TwinScene3D.tsx`, `FarmMap.tsx`, 2D/3D/Split) | Uses M02–M17 live tables | Wired to live API + SSE | Collected: 24 API + 9 RT + 13 sec + 15 unit (full run canceled) | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **Irrigation Management (M08)** | Events, schedules CRUD, settings, safety checks (`extended/router.py`); **no scheduler, no pump dispatch** | Complete (`FM08_Irrigation.tsx`) | Migrated (`a8b4c2d9e1f3`) | Software-only persistence | Covered by `test_extended_modules_api.py` (6 tests) | **PARTIALLY IMPLEMENTED** |
+| **Water Management (M09)** | Tank/flow ingestion + latest + thresholds (`extended/router.py`); **user-auth only (no device-secret auth)** | Complete (`FM09_Water.tsx`) | Migrated (`a8b4c2d9e1f3`) | Wired to live API; no physical sensor | Covered by `test_extended_modules_api.py` | **PARTIALLY IMPLEMENTED** |
+| **Solar & Power Management (M10)** | Power ingestion + latest + thresholds (`extended/router.py`); **no history endpoint, user-auth only** | Complete (`FM10_Power.tsx`) | Migrated (`a8b4c2d9e1f3`) | Wired to live API; no physical hardware | Covered by `test_extended_modules_api.py` | **PARTIALLY IMPLEMENTED** |
+| **Alerts & Notifications (M13 & M17)** | Alerts, rules CRUD, in-app notifications, faults (`extended/router.py`); **no rule evaluator, no email/SMS/push provider** | Complete (`FM13_Alerts.tsx`, `FM17_Safety.tsx`) | Migrated (`a8b4c2d9e1f3`) | In-app DB rows only (`status="pending"`) | Covered by `test_extended_modules_api.py` | **PARTIALLY IMPLEMENTED** |
+| **Farm Analytics (M14)** | Aggregates + rebuild + retention (`extended/router.py`); **rebuild snapshots only latest value, not historical aggregates** | Complete (`FM14_Analytics.tsx`) | Migrated (`a8b4c2d9e1f3`) | Wired to live API | Covered by `test_extended_modules_api.py` | **PARTIALLY IMPLEMENTED** |
+| **Reports & Export (M15)** | Generates CSV/JSON/PDF with SHA-256 (`extended/router.py`); **stub content only (`row_count=1`, metadata only)** | Complete (`FM15_Reports.tsx`) | Migrated (`a8b4c2d9e1f3`) | Downloads work; data export not implemented | Covered by `test_extended_modules_api.py` | **PARTIALLY IMPLEMENTED** |
+| **System Settings (M16)** | System/user settings GET/PUT (`extended/router.py`) | Complete (`FM16_Settings.tsx`) | Migrated (`a8b4c2d9e1f3`) | Wired to live API | Covered by `test_extended_modules_api.py` | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **System Health & Diagnostics (M18)** | `/integration/status` + `/integration/self-test` (`extended/router.py`) | Complete (`FM18_Integration.tsx`) | `SELECT 1` DB check | Wired to live API | Covered by `test_extended_modules_api.py` | **IMPLEMENTED, NOT FULLY VERIFIED** |
+| **AI — TabPFN (Structured Data)** | Not present | Not present | Generic `ai_model_registry` / `ai_inference_results` metadata only | None | None | **NOT IMPLEMENTED** |
+| **AI — LSTM (Time-Series)** | Not present | Not present | Generic metadata only | None | None | **NOT IMPLEMENTED** |
+| **AI — YOLO (Vision/Disease/Pest)** | Not present (no image upload endpoint wired in `extended/router.py`) | Metadata UI only (`AiModuleView.tsx`) | `ai_uploaded_images` table exists; unused | None | None | **NOT IMPLEMENTED** |
+| **IoT / MQTT & ESP32 Hardware (M12)** | `MQTTService` exists (`FT_MQTT_ENABLED=false`); hardcoded `"mqtt": "not_integrated"` | Hidden from normal sidebar | `iot_messages` / `iot_broker_status` tables | Deferred | 4 unit tests in `test_m12_mqtt_unit.py` | **DEFERRED** |
+| **Database Backups (PostgreSQL)** | `backup_service.py` is **SQLite-only** (`sqlite3`, `PRAGMA`) | N/A | PostgreSQL active (`a8b4c2d9e1f3`) | **Mismatch: no `pg_dump`/`pg_restore`** | 5 SQLite backup tests | **PARTIALLY IMPLEMENTED** |

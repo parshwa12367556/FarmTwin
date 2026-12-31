@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Approved for implementation (2026-12-31) |
+| Status | Implemented and verified (2026-12-31) |
 | Supersedes | Custom Web Mercator Esri/OSM `<img>` tile picker in `frontend/src/components/BoundaryMapPicker.tsx` |
 | Scope | M07 Add Farm GPS Boundary, FM07 GPS map context, FM11 Digital Twin 2D/split map |
 

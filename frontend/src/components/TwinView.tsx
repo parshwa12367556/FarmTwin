@@ -202,7 +202,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
             <div className="segmented">
               {(["3d", "split", "2d"] as ViewMode[]).map((m) => (
                 <button key={m} type="button" className={mode === m ? "active" : ""} onClick={() => setMode(m)}>
-                  {m === "3d" ? "3D scene" : m === "split" ? "Split (3D + GIS)" : "2D GIS"}
+                  {m === "3d" ? "3D scene" : m === "split" ? "Split (3D + map)" : "2D map"}
                 </button>
               ))}
             </div>
@@ -242,7 +242,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
           <details className="mobile-panel" open>
             <summary>Twin details &amp; inspector</summary>
           <div className="twin-detail-grid">
-            <Card title="Inspector" subtitle={selection ? `${pretty(selection.kind)} · ${String(selection.id)}` : "Click a farm, zone, sensor or robot in the 3D scene"}>
+            <Card title="Inspector" subtitle={selection ? `${pretty(selection.kind)} · ${String(selection.id)}` : "Click a farm, zone, sensor or robot in the map or 3D scene"}>
               {!selection ? <EmptyState icon="◎" title="Nothing selected" message="Select an object on the 2D map or 3D scene to inspect its real backend state." /> :
                 <TwinInspector selection={selection} onSelect={setSelection} />
               }

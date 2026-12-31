@@ -1051,7 +1051,11 @@ button, input, select, textarea { font-family: inherit; }
     min-height: var(--ft-touch);
   }
   .btn.small { padding: 8px 12px; }
-  .icon-btn.small { width: var(--ft-touch); height: var(--ft-touch); }
+  .icon-btn.small, .coord-row .icon-btn {
+    width: var(--ft-touch); height: var(--ft-touch);
+    min-width: var(--ft-touch); min-height: var(--ft-touch);
+  }
+  .coord-row { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) var(--ft-touch); gap: 4px; }
   .field input, .field select, .field textarea, .inline-field select, .coord-row input,
   .header-search input, .drawer-search input, .satellite-toolbar input, .satellite-toolbar select,
   .ft-map-search input, .ft-map-style select,

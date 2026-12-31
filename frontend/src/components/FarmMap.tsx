@@ -1,7 +1,7 @@
 "use client";
 
 import type {} from "@geoman-io/leaflet-geoman-free";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import {
   GEOAPIFY_API_KEY,
@@ -45,6 +45,13 @@ const DEFAULT_OVERLAYS: MapOverlays = {
   robots: true,
   history: true,
 };
+
+const NO_POINTS: CoordinatePoint[] = [];
+const NO_HISTORY: RobotLocation[] = [];
+const NO_FARMS: TwinFarmSummary[] = [];
+const NO_ZONES: FarmZone[] = [];
+const NO_POSITIONS: SensorPosition[] = [];
+const NO_ROBOTS: TwinState["robots"] = [];
 
 export interface FarmMapProps {
   mode: "draw" | "view";
@@ -114,8 +121,8 @@ function fitPoints(runtime: MapRuntime, points: CoordinatePoint[], maxZoom = 17)
 /** Real Geoapify-labeled Leaflet map with Geoman polygon drawing and GeoJSON overlays. */
 export function FarmMap(props: FarmMapProps) {
   const {
-    mode, points = [], onChange, existingBoundary = [], state = null, history = [],
-    layers, selection = null, onSelect, farms = [], selectedFarmId = null, onSelectFarm,
+    mode, points = NO_POINTS, onChange, existingBoundary = NO_POINTS, state = null, history = NO_HISTORY,
+    layers, selection = null, onSelect, farms = NO_FARMS, selectedFarmId = null, onSelectFarm,
     zones = null, sensorPositions = null, robots = null, className = "", compact = false,
   } = props;
 
@@ -154,12 +161,24 @@ export function FarmMap(props: FarmMapProps) {
   onSelectRef.current = onSelect;
   onSelectFarmRef.current = onSelectFarm;
 
-  const activeBoundary = state?.farm.boundary ?? existingBoundary;
-  const activeZones = state?.zones ?? zones ?? [];
+  const activeBoundary = state?.farm.boundary ?? existingBoundary ?? NO_POINTS;
+  const activeZones = state?.zones ?? zones ?? NO_ZONES;
   const activeSensors = state?.sensors ?? null;
-  const activePositions = sensorPositions ?? [];
-  const activeRobots = state?.robots ?? robots ?? [];
+  const activePositions = sensorPositions ?? NO_POSITIONS;
+  const activeRobots = state?.robots ?? robots ?? NO_ROBOTS;
   const activeSelection = selection;
+
+  // Mirror authoritative layer toggles from TwinView without overriding local map toggles.
+  useEffect(() => {
+    if (!layers) return;
+    setOverlays((prev) => ({
+      ...prev,
+      zones: layers.zones,
+      sensors: layers.sensors,
+      robots: layers.robots,
+      history: layers.history,
+    }));
+  }, [layers?.zones, layers?.sensors, layers?.robots, layers?.history]);
 
   // ---- Initialize Leaflet + Geoman (client-only, no SSR window access) ----
   useEffect(() => {
