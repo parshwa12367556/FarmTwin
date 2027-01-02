@@ -40,7 +40,7 @@ export function FM16_Settings() {
           </form>
         </Card>
         <Card title="User preferences" subtitle={`${user.length} entries`}>
-          {!user.length ? <EmptyState icon="⚙️" title="No user preferences" message="Save a preference to personalize your session." /> :
+          {!user.length ? <EmptyState icon="settings" title="No user preferences" message="Save a preference to personalize your session." /> :
             <JsonTable rows={user} />}
           <form className="form-stack subform" onSubmit={async (e: FormEvent) => {
             e.preventDefault();

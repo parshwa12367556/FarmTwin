@@ -27,6 +27,7 @@ import type {
 import { fmtAgo, fmtTime, fmtVal, formatAreaParts, polygonAreaSqm, polygonIssues, computeBounds, pretty } from "../utils";
 
 type MapTool = "draw" | "add" | "move" | "remove" | "pan";
+export type MapTileStatus = "loading" | "available" | "unavailable";
 
 export interface MapOverlays {
   farmLocations: boolean;
@@ -76,6 +77,7 @@ export interface FarmMapProps {
   robots?: TwinState["robots"] | null;
   className?: string;
   compact?: boolean;
+  onMapStatusChange?: (status: MapTileStatus) => void;
 }
 
 interface MapRuntime {
@@ -123,7 +125,7 @@ export function FarmMap(props: FarmMapProps) {
   const {
     mode, points = NO_POINTS, onChange, existingBoundary = NO_POINTS, state = null, history = NO_HISTORY,
     layers, selection = null, onSelect, farms = NO_FARMS, selectedFarmId = null, onSelectFarm,
-    zones = null, sensorPositions = null, robots = null, className = "", compact = false,
+    zones = null, sensorPositions = null, robots = null, className = "", compact = false, onMapStatusChange,
   } = props;
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
@@ -195,13 +197,13 @@ export function FarmMap(props: FarmMapProps) {
       await import("@geoman-io/leaflet-geoman-free");
       if (cancelled || !canvasRef.current) return;
 
+      const savedCenter = state?.farm.centroid ?? farms.find((f) => f.farm_id === selectedFarmId)?.centroid;
       const initial: CoordinatePoint = activeBoundary.length >= 3
         ? (() => { const b = computeBounds(activeBoundary); return { latitude: b.centerLat, longitude: b.centerLon }; })()
-        : state?.farm.centroid ?? farms.find((f) => f.farm_id === selectedFarmId)?.centroid
-          ?? { latitude: 4.1235, longitude: 101.1234 };
+        : savedCenter ?? { latitude: 0, longitude: 0 };
       const map = L.map(canvasRef.current, {
         center: [initial.latitude, initial.longitude],
-        zoom: activeBoundary.length >= 3 ? 16 : 13,
+        zoom: activeBoundary.length >= 3 ? 16 : savedCenter ? 13 : 2,
         minZoom: 2,
         maxZoom: 20,
         zoomControl: false,
@@ -729,6 +731,11 @@ export function FarmMap(props: FarmMapProps) {
   const currentStyle = getMapStyle(style);
   const keyMissing = !GEOAPIFY_API_KEY;
   const tileFailure = tilesFailed > 0 && tilesLoaded === 0;
+
+  useEffect(() => {
+    if (!runtimeReady) return;
+    onMapStatusChange?.(keyMissing ? "unavailable" : tilesLoaded > 0 ? "available" : tileFailure ? "unavailable" : "loading");
+  }, [runtimeReady, keyMissing, tilesLoaded, tileFailure, onMapStatusChange]);
 
   const toolHint = mode === "view"
     ? "Real Geoapify labeled basemap · click overlays to inspect · use Search for villages, streets and landmarks"

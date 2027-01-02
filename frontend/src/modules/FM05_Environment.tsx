@@ -114,7 +114,7 @@ export function FM05_Environment() {
             <JsonTable rows={latest} empty="No environment telemetry ingested yet." />
           </Card>
           <Card title="History" subtitle={`${history.length} readings`}>
-            {!history.length ? <EmptyState icon="🌤️" title="No history" message="Select a device with readings to plot trends." /> : (
+            {!history.length ? <EmptyState icon="weather" title="No history" message="Select a device with readings to plot trends." /> : (
               <>
                 <LineChart title="Temperature" points={history.map((r) => ({ label: String(r.recorded_at ?? ""), value: Number(r.temperature_c) }))} unit="°C" color="#845500" />
                 <LineChart title="Humidity" points={history.map((r) => ({ label: String(r.recorded_at ?? ""), value: Number(r.humidity_percent) }))} unit="%" color="#185669" />

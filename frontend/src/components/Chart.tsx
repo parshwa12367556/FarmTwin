@@ -17,7 +17,7 @@ export function LineChart({
 }) {
   const valid = points.filter((p) => Number.isFinite(p.value));
   if (!valid.length) {
-    return <EmptyState icon="📈" title={`No ${title.toLowerCase()} history`} message="Record real readings to plot a trend." />;
+    return <EmptyState icon="chart" title={`No ${title.toLowerCase()} history`} message="Record real readings to plot a trend." />;
   }
   const ordered = valid.length > 1 ? valid : [valid[0], valid[0]];
   const width = 620;

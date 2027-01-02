@@ -38,7 +38,7 @@ export function FM12_Iot() {
           </Card>
         </div>
         <Card title="IoT messages" subtitle={`${messages.length} messages`}>
-          {messages.length === 0 ? <EmptyState icon="📨" title="No IoT messages" message="Messages ingested through the IoT pipeline appear here." /> :
+          {messages.length === 0 ? <EmptyState icon="report" title="No IoT messages" message="Messages ingested through the IoT pipeline appear here." /> :
             <JsonTable rows={messages} />}
         </Card>
       </div>

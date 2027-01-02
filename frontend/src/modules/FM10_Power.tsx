@@ -94,7 +94,7 @@ export function FM10_Power() {
           </div>
         </Card>
         <Card title="Latest device power state" subtitle={deviceId || "Select a device"}>
-          {!latest?.reading ? <EmptyState icon="🔋" title="No power reading" message="Ingest a battery/solar reading for this device." /> :
+          {!latest?.reading ? <EmptyState icon="power" title="No power reading" message="Ingest a battery/solar reading for this device." /> :
             <JsonTable rows={[latest.reading as GenericRecord]} />}
         </Card>
       </div>

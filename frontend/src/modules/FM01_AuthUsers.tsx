@@ -4,7 +4,8 @@ import type { GenericRecord, UserProfile } from "../types";
 import { asArray, fmtTime } from "../utils";
 import { ModuleShell } from "../components/ModuleShell";
 import { useModuleData } from "../components/hooks";
-import { Badge, Card, EmptyState, JsonTable, SelectField, TextField } from "../components/ui";
+import { Badge, Card, EmptyState, JsonTable, TextField } from "../components/ui";
+import { permissionLabel, permissionOptions } from "../permissionLabels";
 
 export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUserUpdate: (u: UserProfile) => void }) {
   const m = useModuleData({
@@ -23,7 +24,7 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
   const [roleName, setRoleName] = useState("");
   const [roleDesc, setRoleDesc] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
-  const [permList, setPermList] = useState("");
+  const [selectedPerms, setSelectedPerms] = useState<string[]>([]);
   const [curPw, setCurPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -47,7 +48,7 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
     if (!id) return;
     try {
       const res = await api.rolePermissions(id);
-      setPermList(asArray((res as GenericRecord).permissions as string[]).map((p) => String(p)).filter(Boolean).join(", "));
+      setSelectedPerms(asArray((res as GenericRecord).permissions as string[]).map((p) => String(p)).filter(Boolean));
     } catch (err) { m.showError(err); }
   }
 
@@ -79,7 +80,7 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
           </form>
         </Card>
         <Card title="Registered users" subtitle={`${users.length} accounts`}>
-          {users.length === 0 ? <EmptyState icon="👤" title="No users" message="No user accounts returned by the backend." /> :
+          {users.length === 0 ? <EmptyState icon="users" title="No users" message="No user accounts returned by the backend." /> :
             <div className="entity-list">{users.map((u, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(u.username)}</b> <Badge value={u.status ? String(u.status) : "active"} /> <Badge value={u.role ? String(u.role) : null} />
@@ -121,25 +122,38 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
           </form>
         </Card>
         <div className="detail-stack">
-          <Card title="Assign permissions" subtitle={selectedRole ? `Role #${selectedRole}` : "Select a role first"}>
-            {!selectedRole ? <EmptyState icon="🔑" title="No role selected" message="Click Edit permissions on a role." /> : (
+          <Card title="Assign access" subtitle={selectedRole ? `Role #${selectedRole}` : "Select a role first"}>
+            {!selectedRole ? <EmptyState icon="shield" title="No role selected" message="Choose Edit permissions on a role to manage its access." /> : (
               <form className="form-stack" onSubmit={async (e) => {
                 e.preventDefault();
-                const perms = permList.split(",").map((s) => s.trim()).filter(Boolean);
-                if (!perms.length) return;
+                if (!selectedPerms.length) { m.showError(new Error("Select at least one access capability.")); return; }
                 try {
-                  await m.run(() => api.setRolePermissions(selectedRole, { permissions: perms, current_password: adminPw || null }), "Role permissions updated.");
+                  await m.run(() => api.setRolePermissions(selectedRole, { permissions: selectedPerms, current_password: adminPw || null }), "Role permissions updated.");
                   setAdminPw("");
                 } catch (err) { m.showError(err); }
               }}>
-                <TextField label="Permission names (comma separated)" value={permList} onChange={setPermList} required />
+                <div className="perm-checklist" role="group" aria-label="Access capabilities">
+                  {permissionOptions(permissions).map(({ id, label }) => (
+                    <label key={id} className="perm-option">
+                      <input type="checkbox" checked={selectedPerms.includes(id)}
+                        onChange={(e) => setSelectedPerms((prev) => e.target.checked ? [...prev, id] : prev.filter((p) => p !== id))} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
                 <TextField label="Current password (if required)" type="password" value={adminPw} onChange={setAdminPw} autoComplete="current-password" />
-                <button type="submit" className="btn primary small">Save permissions</button>
+                <button type="submit" className="btn primary small">Save access</button>
               </form>
             )}
           </Card>
-          <Card title="Permission catalog" subtitle={`${permissions.length} available`}>
-            <JsonTable rows={permissions} empty="No permissions defined." />
+          <Card title="Available access" subtitle={`${permissions.length} capabilities`}>
+            {permissions.length === 0 ? <EmptyState icon="shield" title="No capabilities defined" message="Access capabilities returned by the backend appear here." /> : (
+              <ul className="perm-summary-list">
+                {permissionOptions(permissions).map(({ id, label }) => (
+                  <li key={id}>{label}</li>
+                ))}
+              </ul>
+            )}
           </Card>
           <Card title="Active sessions" subtitle={`${sessions.length} sessions`}>
             <JsonTable rows={sessions} empty="No active sessions." />
@@ -153,9 +167,9 @@ export function FM01_AuthUsers({ user, onUserUpdate }: { user: UserProfile; onUs
             <div><span className="muted">Username</span><b>{user.username}</b></div>
             <div><span className="muted">Role</span><Badge value={user.role} /></div>
             <div><span className="muted">MFA</span><Badge value={user.mfa_enabled ? "active" : "inactive"} /></div>
-            <div><span className="muted">Permissions</span><b>{user.permissions.length} granted</b></div>
+            <div><span className="muted">Access</span><b>{user.permissions.length} granted</b></div>
           </div>
-          <p className="small muted">{user.permissions.join(", ") || "No permissions granted"}</p>
+          <p className="small muted">{user.permissions.length ? user.permissions.map((p) => permissionLabel(p, permissions)).join(" · ") : "No access capabilities granted"}</p>
           <form className="form-stack subform" onSubmit={async (e) => {
             e.preventDefault();
             try { await m.run(() => api.changePassword(curPw, newPw), "Password changed."); setCurPw(""); setNewPw(""); }

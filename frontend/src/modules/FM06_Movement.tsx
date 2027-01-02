@@ -95,7 +95,7 @@ export function FM06_Movement() {
               ))}
             </div>
             {controlError && <p className="small muted">{controlError}</p>}
-            {control ? <JsonTable rows={[control]} /> : <EmptyState icon="🕹️" title="No control state" message="Select a device to inspect its live control state." />}
+            {control ? <JsonTable rows={[control]} /> : <EmptyState icon="robot" title="No control state" message="Select a device to inspect its live control state." />}
           </Card>
         </div>
 
@@ -103,7 +103,7 @@ export function FM06_Movement() {
           <Card title="Command history" subtitle="Robot movement command log">
             <SelectField label="Robot" value={robotUid} onChange={(v) => void loadCommands(v)}
               options={[{ value: "", label: "Select a robot…" }, ...robots.map((r) => ({ value: String(r.robot_uid), label: `${r.name} (${r.robot_uid})` }))]} />
-            {commands.length === 0 ? <EmptyState icon="📜" title="No commands" message="Select a robot to view recorded movement commands." /> :
+            {commands.length === 0 ? <EmptyState icon="report" title="No commands" message="Select a robot to view recorded movement commands." /> :
               <div className="entity-list">{commands.map((c, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(c.action ?? "Command")}</b> <Badge value={c.status ? String(c.status) : null} />

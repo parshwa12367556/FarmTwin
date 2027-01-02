@@ -55,6 +55,25 @@ export const FEATURE_NAMES: Record<string, string> = {
   SETUP: "Farm Boundary & Setup",
 };
 
+/** Friendly alert-source choices; values remain the backend module identifiers. */
+export const ALERT_MODULE_OPTIONS: Array<{ value: string; label: string }> = Object.entries(FEATURE_NAMES)
+  .filter(([k]) => /^M\d{2}$/.test(k))
+  .map(([value, label]) => ({ value, label }));
+
+/**
+ * Keeps backend status/error messages farmer-friendly by translating internal
+ * module codes into product language without changing API behavior.
+ */
+export function friendlyMessage(text: string | null | undefined): string {
+  if (!text) return "";
+  if (/Using interim .* in-process SSE event stream/i.test(text)) {
+    return "Using the built-in live event stream. External MQTT device connectivity is not available yet.";
+  }
+  return text
+    .replace(/\bF?(M\d{2})\b/g, (code) => FEATURE_NAMES[code] || "this feature")
+    .replace(/\binterim_sse\b/gi, "built-in live event stream");
+}
+
 /**
  * Returns a farmer-friendly display name for an internal module code or
  * falls back to a formatted version of the raw identifier.

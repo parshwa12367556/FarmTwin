@@ -2,9 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
 import type { GenericRecord, RobotLocation, Selection, TwinLayers, TwinFarmSummary, TwinState } from "../types";
 import { asArray, fmtTime, newMessageId, nowIso } from "../utils";
+import { friendlyMessage } from "../featureNames";
 import { ModuleShell } from "../components/ModuleShell";
 import { useModuleData } from "../components/hooks";
 import { DeviceAuthFields, useDeviceAuth } from "../components/DeviceAuthPicker";
+import { FarmMap } from "../components/FarmMap";
 import { TwinMap2D } from "../components/TwinMap2D";
 import { Card, EmptyState, JsonTable, SelectField, TextField } from "../components/ui";
 
@@ -30,6 +32,7 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
   const [heading, setHeading] = useState("");
   const [fixQuality, setFixQuality] = useState("3d");
   const [streamStatus, setStreamStatus] = useState("idle");
+  const [mapView, setMapView] = useState<"labeled" | "projection">("labeled");
   const [robotUid, setRobotUid] = useState("");
   const [robotLocs, setRobotLocs] = useState<GenericRecord[]>([]);
 
@@ -70,16 +73,23 @@ export function FM07_GpsMapping({ onGoSetup }: { onGoSetup: () => void }) {
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}
       actions={<button type="button" className="btn ghost small" onClick={onGoSetup}>Setup geometry →</button>}>
       <div className="transport-bar">
-        <span className="conn-pill"><i />{streamStatus}</span>
+        <span className="conn-pill"><i />{friendlyMessage(streamStatus)}</span>
         <span className="small muted">Live location stream · displays only registered coordinates</span>
         <span className="spacer" />
         <span className="small muted">{fmtTime(String(state?.generated_at ?? ""))}</span>
       </div>
       <div className="ops-grid">
         <div className="detail-stack">
-          <Card title="2D GIS map" subtitle="Real latitude / longitude projection">
-            {!state ? <EmptyState icon="🗺️" title="No farm geometry" message="Register a farm boundary in Setup to activate GPS mapping."
-              action={<button type="button" className="btn primary" onClick={onGoSetup}>Set up farm</button>} /> : (
+          <Card title="Farm map" subtitle="Real saved boundary, zones, sensors and registered robot positions"
+            actions={<div className="segmented compact-segmented">
+              <button type="button" className={mapView === "labeled" ? "active" : ""} onClick={() => setMapView("labeled")}>Labeled map</button>
+              <button type="button" className={mapView === "projection" ? "active" : ""} onClick={() => setMapView("projection")}>2D projection</button>
+            </div>}>
+            {!state ? <EmptyState icon="map" title="No farm geometry" message="Register a farm boundary in Setup to activate GPS mapping."
+              action={<button type="button" className="btn primary" onClick={onGoSetup}>Set up farm</button>} /> : mapView === "labeled" ? (
+              <FarmMap mode="view" state={state} history={history} layers={ALL_LAYERS} selection={selection}
+                onSelect={setSelection} farms={farms} selectedFarmId={farmId} />
+            ) : (
               <TwinMap2D state={state} history={history} layers={ALL_LAYERS} selection={selection} onSelect={setSelection} />
             )}
           </Card>

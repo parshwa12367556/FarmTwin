@@ -60,7 +60,7 @@ export function FM14_Analytics() {
           <Card title="Telemetry trends" subtitle="Select a device to chart its real recorded history">
             <SelectField label="Device" value={deviceId} onChange={setDeviceId}
               options={[{ value: "", label: "Select a device…" }, ...devices.map((d) => ({ value: String(d.device_id), label: `${d.name ?? d.device_id} (${d.device_id})` }))]} />
-            {!deviceId ? <EmptyState icon="📈" title="No device selected" message="Charts render only from actual stored readings." /> : (
+            {!deviceId ? <EmptyState icon="chart" title="No device selected" message="Charts render only from actual stored readings." /> : (
               <div className="form-stack" style={{ marginTop: 12 }}>
                 <LineChart title="Soil moisture" points={soil.map((r) => ({ label: String(r.recorded_at ?? ""), value: Number(r.soil_moisture_calibrated ?? r.soil_moisture_raw) }))} unit="%" />
                 <LineChart title="Soil pH" points={soil.map((r) => ({ label: String(r.recorded_at ?? ""), value: Number(r.soil_ph_calibrated ?? r.soil_ph_raw) }))} color="#176B45" />
@@ -70,7 +70,7 @@ export function FM14_Analytics() {
             )}
           </Card>
           <Card title="Robot movement history" subtitle={`${history.length} recorded fixes`}>
-            {!history.length ? <EmptyState icon="🧭" title="No movement history" message="Record GPS location telemetry to build a trail." /> :
+            {!history.length ? <EmptyState icon="map" title="No movement history" message="Record GPS location telemetry to build a trail." /> :
               <LineChart title="Recorded fix sequence" points={history.map((h, i) => ({ label: String(h.received_at ?? ""), value: i + 1 }))} color="#185669" />}
           </Card>
         </div>

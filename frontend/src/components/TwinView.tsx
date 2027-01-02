@@ -4,12 +4,14 @@ import type {
   RobotLocation, Selection, TwinFarmSummary, TwinLayers, TwinState,
 } from "../types";
 import { fmtAgo, fmtTime, fmtVal, pretty } from "../utils";
-import { featureLabel } from "../featureNames";
-import { FarmMap } from "./FarmMap";
+import { featureLabel, friendlyMessage } from "../featureNames";
+import { FarmMap, type MapTileStatus } from "./FarmMap";
 import { TwinScene3D } from "./TwinScene3D";
 import { Badge, Card, EmptyState, ErrorBanner, KeyValue, Loading } from "./ui";
+import { Icon } from "./icons";
 
 type ViewMode = "split" | "2d" | "3d";
+type TwinMapStatus = MapTileStatus | "not shown";
 
 interface ActivityEntry {
   seq: number | null;
@@ -31,7 +33,8 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
   const [state, setState] = useState<TwinState | null>(null);
   const [history, setHistory] = useState<RobotLocation[]>([]);
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [mode, setMode] = useState<ViewMode>("3d");
+  const [mode, setMode] = useState<ViewMode>("2d");
+  const [mapStatus, setMapStatus] = useState<TwinMapStatus>("loading");
   const [layers, setLayers] = useState<TwinLayers>({ zones: true, sensors: true, robots: true, history: true });
   const [streamStatus, setStreamStatus] = useState<{ status: string; label: string }>({ status: "disconnected", label: "Idle" });
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
@@ -39,6 +42,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
   const [loading, setLoading] = useState(true);
   const refreshTimer = useRef<number | null>(null);
   const activeFarm = useRef<number | null>(null);
+  const reportMapStatus = useCallback((status: MapTileStatus) => setMapStatus(status), []);
 
   const loadFarms = useCallback(async () => {
     try {
@@ -57,6 +61,10 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
   useEffect(() => {
     if (globalFarmId !== null) setFarmId(globalFarmId);
   }, [globalFarmId]);
+
+  useEffect(() => {
+    setMapStatus(mode === "3d" ? "not shown" : "loading");
+  }, [mode]);
 
   const refreshState = useCallback(async (id: number, includeHistory = true) => {
     try {
@@ -85,17 +93,22 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
 
   useEffect(() => {
     activeFarm.current = farmId;
+    setState(null);
+    setHistory([]);
     setSelection(null);
     setActivity([]);
     if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
     if (farmId === null) {
       setState(null);
       setHistory([]);
+      setMapStatus("unavailable");
       setStreamStatus({ status: "disconnected", label: "No farm selected" });
       return;
     }
     setLoading(true);
-    void refreshState(farmId).finally(() => setLoading(false));
+    void refreshState(farmId).finally(() => {
+      if (activeFarm.current === farmId) setLoading(false);
+    });
 
     const unsubscribe = subscribeSse(`/digital-twin/farms/${farmId}/stream`, {
       onStatus: (status, label) => setStreamStatus({ status, label }),
@@ -104,7 +117,6 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
         const snap = payload as unknown as TwinState;
         if (snap && snap.farm) {
           setState(snap);
-          setActivity((a) => [{ seq: snap.event_cursor ?? null, type: "snapshot", at: new Date().toISOString() }, ...a].slice(0, 25));
         }
         void refreshState(farmId, false);
       },
@@ -134,13 +146,18 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
 
   const locatedRobots = state?.robots.filter((r) => r.gps.location_available).length ?? 0;
   const positionedSensors = state?.sensors.filter((s) => s.position_available).length ?? 0;
+  const connectedEquipment = state
+    ? state.robots.filter((r) => r.online).length + state.sensors.filter((s) => s.online).length
+    : 0;
+  const registeredEquipment = state ? state.robots.length + state.sensors.length : 0;
+  const sensorsWithReadings = state?.sensors.filter((s) => s.readings.length > 0).length ?? 0;
 
   return (
     <div className="twin-view">
       <div className="page-head">
         <div>
           <h1>Digital Twin</h1>
-          <p className="muted">Interactive 2D and 3D view powered by live farm, sensor, robot, irrigation, water, power, and safety data.</p>
+          <p className="muted">Explore saved farm geometry, registered zones, device positions, and verified telemetry. Stream and device status are shown separately.</p>
         </div>
         <div className="head-controls">
           <label className="inline-field">
@@ -163,14 +180,42 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
 
       <div className="transport-bar">
         <span className={`conn-pill conn-${streamStatus.status}`}>
-          <i /> {pretty(streamStatus.status)} · {streamStatus.label}
+          <i /> {pretty(streamStatus.status)} · {friendlyMessage(streamStatus.label)}
         </span>
         {state && <>
-          <Badge value={state.transport.mode} />
-          <span className="muted small" title={state.transport.note}>{state.transport.note}</span>
+          <Badge value={state.transport.mode === "interim_sse" ? "built-in stream" : state.transport.mode} />
+          <span className="muted small" title={friendlyMessage(state.transport.note)}>{friendlyMessage(state.transport.note)}</span>
           <span className="spacer" />
           <span className="small muted">State generated {fmtTime(state.generated_at)}</span>
         </>}
+      </div>
+
+      <div className="twin-status-grid" aria-label="Digital Twin data status">
+        <div className="twin-status-item">
+          <span className="twin-status-label"><Icon name="map" size={14} /> Map tiles</span>
+          <Badge value={state ? mapStatus : loading ? "loading" : "unavailable"} />
+          <small>{mapStatus === "available" ? "Basemap loaded; not a device connection signal" : mapStatus === "not shown" ? "2D map is not currently shown" : "Basemap loading or unavailable"}</small>
+        </div>
+        <div className="twin-status-item">
+          <span className="twin-status-label"><Icon name="farm" size={14} /> Farm boundary</span>
+          <Badge value={state ? state.farm.boundary.length >= 3 ? state.farm.status : "unavailable" : loading ? "loading" : "unavailable"} />
+          <small>{state ? `${state.farm.boundary.length} saved points` : "Selected farm geometry"}</small>
+        </div>
+        <div className="twin-status-item">
+          <span className="twin-status-label"><Icon name="gps" size={14} /> Robot GPS</span>
+          <Badge value={locatedRobots ? "available" : state?.robots.length ? "unavailable" : "not registered"} />
+          <small>{locatedRobots ? `${locatedRobots} robot(s) with a position` : "No robot GPS position available"}</small>
+        </div>
+        <div className="twin-status-item">
+          <span className="twin-status-label"><Icon name="wifi" size={14} /> Backend-reported status</span>
+          <Badge value={registeredEquipment ? connectedEquipment ? "online" : "offline" : "not registered"} />
+          <small>{registeredEquipment ? `${connectedEquipment} reported online / ${registeredEquipment} registered` : "No devices or robots registered"}</small>
+        </div>
+        <div className="twin-status-item">
+          <span className="twin-status-label"><Icon name="sensor" size={14} /> Sensor readings</span>
+          <Badge value={sensorsWithReadings ? "available" : "unavailable"} />
+          <small>{sensorsWithReadings ? `${sensorsWithReadings} sensor(s) with readings` : "No verified readings available"}</small>
+        </div>
       </div>
 
       <ErrorBanner message={error} onRetry={() => farmId !== null && void refreshState(farmId)} />
@@ -180,9 +225,11 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
       {!loading && !state && (
         <Card>
           <EmptyState
-            icon="🌱"
-            title="No farm boundary registered"
-            message="The 3D digital twin renders only real georeferenced data. Register a farm boundary, zones, devices and telemetry through the backend to bring the 3D scene to life."
+            icon="leaf"
+            title={farmId === null ? "No farm selected" : "No farm boundary registered"}
+            message={farmId === null
+              ? "Select a registered farm or add its GPS boundary to open the Digital Twin."
+              : "The Digital Twin uses saved farm geometry and backend-reported device data. Register a boundary to show the farm map and 3D view."}
             action={<button type="button" className="btn primary" onClick={onGoSetup}>Open setup wizard</button>}
           />
         </Card>
@@ -194,7 +241,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
             <div className="stat-tile"><span className="stat-label">Farm area</span><span className="stat-value">{fmtVal(state.farm.area_acres, "acres")}</span><span className="stat-hint">{fmtVal(state.farm.area_sqm, "m²")} · rev {state.farm.revision}</span></div>
             <div className="stat-tile"><span className="stat-label">Zones</span><span className="stat-value">{state.zones.length}</span><span className="stat-hint">{state.zones.filter((z) => z.status === "active").length} active</span></div>
             <div className="stat-tile"><span className="stat-label">Robots</span><span className="stat-value">{state.robots.length}</span><span className="stat-hint">{locatedRobots} with GPS fix</span></div>
-            <div className="stat-tile"><span className="stat-label">Devices / Sensors</span><span className="stat-value">{state.sensors.length}</span><span className="stat-hint">{positionedSensors} positioned</span></div>
+            <div className="stat-tile"><span className="stat-label">Sensors</span><span className="stat-value">{state.sensors.length}</span><span className="stat-hint">{positionedSensors} positioned</span></div>
             <div className="stat-tile"><span className="stat-label">Boundary status</span><span className="stat-value"><Badge value={state.farm.status} /></span><span className="stat-hint">Updated {fmtAgo(state.farm.updated_at)}</span></div>
           </div>
 
@@ -226,6 +273,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
                   layers={layers}
                   selection={selection}
                   onSelect={setSelection}
+                  onMapStatusChange={reportMapStatus}
                   farms={farms}
                   selectedFarmId={farmId}
                   onSelectFarm={setFarmId}
@@ -243,7 +291,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
             <summary>Twin details &amp; inspector</summary>
           <div className="twin-detail-grid">
             <Card title="Inspector" subtitle={selection ? `${pretty(selection.kind)} · ${String(selection.id)}` : "Click a farm, zone, sensor or robot in the map or 3D scene"}>
-              {!selection ? <EmptyState icon="◎" title="Nothing selected" message="Select an object on the 2D map or 3D scene to inspect its real backend state." /> :
+              {!selection ? <EmptyState icon="shield" title="Nothing selected" message="Select an object on the 2D map or 3D scene to inspect its real backend state." /> :
                 <TwinInspector selection={selection} onSelect={setSelection} />
               }
             </Card>
@@ -266,7 +314,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
                   ))}
                 </div>
               </Card>
-              <Card title="Live event log" subtitle="Real-time farm state updates" actions={<span className="small muted">{activity.length} events</span>}>
+              <Card title="Stream events received" subtitle="Server-sent updates received in this session" actions={<span className="small muted">{activity.length} events</span>}>
                 {activity.length === 0
                   ? <p className="muted small">Waiting for stream events…</p>
                   : <ul className="event-list">{activity.map((a, i) => (
@@ -277,7 +325,7 @@ export function TwinView({ onGoSetup, onGoOperations, code = "FM11", globalFarmI
           </div>
           </details>
 
-          <Card title="Read-only digital twin · live control workflows" subtitle="Use the authorized Operations screens to issue robot or irrigation commands.">
+          <Card title="Digital Twin is read-only" subtitle="Use the authorized Operations screens for supported robot and irrigation workflows.">
             <div className="callout-row">
               <p className="muted small">Robot movement, emergency stop, irrigation, telemetry ingestion and safety faults are handled by their own permission-checked modules.</p>
               <button type="button" className="btn ghost" onClick={onGoOperations}>Open operations console</button>
@@ -327,7 +375,7 @@ function TwinInspector({ selection, onSelect }: { selection: Selection; onSelect
               <div key={i} className="reading-tile">
                 <span className="muted small">{r.label}</span>
                 <b>{fmtVal(r.value, r.unit)}</b>
-                <span className="small"><Badge value={r.freshness} /> {r.source_module}</span>
+                <span className="small"><Badge value={r.freshness} /> {featureLabel(String(r.source_module ?? ""))}</span>
               </div>
             ))}</div>}
       </>;
@@ -361,7 +409,7 @@ function TwinInspector({ selection, onSelect }: { selection: Selection; onSelect
       const c = selection.data;
       return <>
         <KeyValue pairs={[
-          ["Component", c.name], ["Status", <Badge value={c.status} />], ["Source module", c.source_module],
+          ["Component", c.name], ["Status", <Badge value={c.status} />], ["Source", featureLabel(String(c.source_module ?? ""))],
           ["Robot", c.robot.name], ["Details", c.details],
         ]} />
         <button type="button" className="link-btn" onClick={() => onSelect({ kind: "robot", id: c.robot.robot_uid, data: c.robot })}>

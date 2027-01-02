@@ -57,7 +57,7 @@ export function FM17_Safety({ onGoMovement }: { onGoMovement: () => void }) {
         </Card>
       </div>
       <Card title="Safety faults" subtitle={`${faults.length} records`}>
-        {!faults.length ? <EmptyState icon="⚠️" title="No faults" message="No safety faults have been reported." /> :
+        {!faults.length ? <EmptyState icon="alert" title="No faults" message="No safety faults have been reported." /> :
           <div className="entity-list">{faults.map((f, i) => (
             <div key={i} className="entity-row">
               <div><b>{String(f.fault_type ?? "Fault")}</b> <Badge value={f.severity ? String(f.severity) : null} />

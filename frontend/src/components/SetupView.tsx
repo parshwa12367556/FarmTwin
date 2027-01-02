@@ -255,20 +255,15 @@ function BoundaryPanel({ boundary, run, zones, positions, robots, farms, onGoTwi
                   zones={zones} sensorPositions={positions} robots={robots} farms={farms} />
               </div>
 
-              <CoordEditor points={points} onChange={setPoints} />
-              <TextField label="Change reason (optional)" value={reason} onChange={setReason}
-                placeholder="Reason for this boundary revision" />
               <div className="row-actions desktop-only-action">
                 <button type="button" className="btn primary" onClick={goReview} disabled={!valid || !farmName.trim()}>
                   Review boundary →
                 </button>
-                {area !== null && <span className="muted small">Calculated area: {areaParts.hectares} · {areaParts.acres}</span>}
               </div>
               <div className="boundary-confirm-bar">
                 <button type="button" className="btn primary" onClick={goReview} disabled={!valid || !farmName.trim()}>
                   Review boundary →
                 </button>
-                {area !== null && <span className="muted small">Area: {areaParts.hectares} · {areaParts.acres}</span>}
               </div>
             </div>
           ) : (
@@ -304,7 +299,7 @@ function BoundaryPanel({ boundary, run, zones, positions, robots, farms, onGoTwi
 
         <div className="detail-stack">
           <Card title="Current boundary" subtitle="Saved farm boundary record">
-            {!boundary ? <EmptyState icon="📐" title="No boundary registered" message="A verified boundary unlocks zones, sensor placement and the digital twin." /> : (
+            {!boundary ? <EmptyState icon="report" title="No boundary registered" message="A verified boundary unlocks zones, sensor placement and the digital twin." /> : (
               <>
                 <div className="kv-compact">
                   <div><span className="muted">Name</span><b>{boundary.farm_name}</b></div>
@@ -385,7 +380,7 @@ function ZonesPanel({ zones, run }: { zones: FarmZone[]; run: RunFn }) {
       </Card>
       <Card title="Registered zones" subtitle={`${zones.length} total`}>
         {zones.length === 0
-          ? <EmptyState icon="▱" title="No zones defined" message="Zones group sensors and irrigation schedules by plot." />
+          ? <EmptyState icon="alert" title="No zones defined" message="Zones group sensors and irrigation schedules by plot." />
           : <div className="entity-list">{zones.map((z) => (
               <div key={z.zone_id} className="entity-row">
                 <div>
@@ -512,15 +507,15 @@ function DevicesPanel({
 
       <div className="detail-stack">
         <Card title="Registered robots" subtitle={`${robots.length} total`}>
-          {robots.length === 0 ? <EmptyState icon="🤖" title="No robots" message="Register a robot to link devices and movement commands." /> :
+          {robots.length === 0 ? <EmptyState icon="robot" title="No robots" message="Register a robot to link devices and movement commands." /> :
             <JsonTable rows={robots} />}
         </Card>
         <Card title="Registered devices" subtitle={`${devices.length} total`}>
-          {devices.length === 0 ? <EmptyState icon="📡" title="No devices" message="Register an ESP32 device to ingest telemetry." /> :
+          {devices.length === 0 ? <EmptyState icon="alert" title="No devices" message="Register an ESP32 device to ingest telemetry." /> :
             <JsonTable rows={devices} />}
         </Card>
         <Card title="Sensor positions" subtitle={`${positions.length} georeferenced`}>
-          {positions.length === 0 ? <EmptyState icon="📍" title="No sensor positions" message="Place registered devices on the farm to show them in the twin." /> :
+          {positions.length === 0 ? <EmptyState icon="map" title="No sensor positions" message="Place registered devices on the farm to show them in the twin." /> :
             <div className="entity-list">{positions.map((p) => (
               <div key={p.device_id} className="entity-row">
                 <div><b>{p.device_id}</b> <Badge value={p.status} />

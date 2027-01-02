@@ -3,7 +3,8 @@ import type { GenericRecord } from "../types";
 import { asArray, fmtTime } from "../utils";
 import { ModuleShell } from "../components/ModuleShell";
 import { useModuleData } from "../components/hooks";
-import { Badge, Card, JsonTable } from "../components/ui";
+import { Badge, Card, EmptyState } from "../components/ui";
+import { permissionOptions } from "../permissionLabels";
 
 export function FM18_Integration() {
   const m = useModuleData({
@@ -30,8 +31,12 @@ export function FM18_Integration() {
             ))}
           </div>
         </Card>
-        <Card title="Authorization catalog" subtitle={`${permissions.length} backend permissions`}>
-          <JsonTable rows={permissions} empty="No permissions available." />
+        <Card title="Access capabilities" subtitle={`${permissions.length} capabilities configured`}>
+          {permissions.length === 0 ? <EmptyState icon="shield" title="No capabilities available" message="Access capabilities returned by the backend appear here." /> : (
+            <ul className="perm-summary-list">
+              {permissionOptions(permissions).map(({ id, label }) => <li key={id}>{label}</li>)}
+            </ul>
+          )}
         </Card>
       </div>
     </ModuleShell>

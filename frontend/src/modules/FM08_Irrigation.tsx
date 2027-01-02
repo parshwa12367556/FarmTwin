@@ -136,7 +136,7 @@ export function FM08_Irrigation() {
 
         <div className="detail-stack">
           <Card title="Irrigation events" subtitle={`${events.length} records`}>
-            {!events.length ? <EmptyState icon="💦" title="No events" message="No irrigation events recorded for this device." /> :
+            {!events.length ? <EmptyState icon="water" title="No events" message="No irrigation events recorded for this device." /> :
               <div className="entity-list">{events.map((e, i) => (
                 <div key={i} className="entity-row"><div><b>{String(e.action)}</b> <Badge value={e.status ? String(e.status) : null} />
                   <div className="muted small">{String(e.mode ?? "")} · {String(e.recorded_at ?? "")}</div></div></div>

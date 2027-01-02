@@ -51,8 +51,8 @@ export function AiModuleView({ config }: { config: AiModuleConfig }) {
       loading={m.loading} success={m.notice} errors={m.errors} onRefresh={() => void m.refresh()}>
       <div className="notice notice-info" style={{ marginBottom: 16 }}>
         <div>
-          <b>Backend integration scope</b>
-          <p className="small" style={{ marginTop: 4 }}>{config.scopeNote} The backend exposes model registration, inference recording and advisory endpoints; it does not expose an image-upload or model-execution endpoint. No classification results are synthesized here.</p>
+          <b>Model integration status: awaiting verified model API</b>
+          <p className="small" style={{ marginTop: 4 }}>{config.scopeNote} Selected model families: TabPFN (structured agricultural data), LSTM (time-series forecasting), and YOLO (image-based crop, plant, weed, pest and disease detection). The backend currently exposes model registration, inference recording and advisory endpoints; it does not expose an image-upload or model-execution endpoint. No predictions, confidence scores or classification results are synthesized here.</p>
         </div>
       </div>
       <div className="tabs">
@@ -130,8 +130,8 @@ export function AiModuleView({ config }: { config: AiModuleConfig }) {
         </Card>
 
         <div className="detail-stack">
-          <Card title={`${config.code} inferences`} subtitle={`${inferences.length} records`}>
-            {!inferences.length ? <EmptyState icon="🧠" title="No inferences" message="Record real inference outputs for this module's task types." /> :
+          <Card title="Recorded inferences" subtitle={`${inferences.length} records`}>
+            {!inferences.length ? <EmptyState icon="shield" title="No inferences" message="Record real inference outputs for this module's task types." /> :
               <div className="entity-list">{inferences.map((r, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(r.prediction_label ?? r.task_type ?? "Inference")}</b> <Badge value={r.risk_level ? String(r.risk_level) : null} />
@@ -140,10 +140,10 @@ export function AiModuleView({ config }: { config: AiModuleConfig }) {
                 </div>
               ))}</div>}
           </Card>
-          <Card title={`${config.code} models`} subtitle={`${models.length} registered`}>
+          <Card title="Registered models" subtitle={`${models.length} registered`}>
             <JsonTable rows={models} empty="No models registered for these task types." />
           </Card>
-          <Card title={`${config.code} advisories`} subtitle={`${advisories.length} records`}>
+          <Card title="Advisories" subtitle={`${advisories.length} records`}>
             <JsonTable rows={advisories} empty="No advisories for this module yet." />
           </Card>
         </div>

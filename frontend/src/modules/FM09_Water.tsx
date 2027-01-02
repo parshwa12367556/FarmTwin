@@ -93,7 +93,7 @@ export function FM09_Water() {
         <div className="detail-stack">
           <Card title="Latest device water state" subtitle={deviceId || "Select a device"}>
             {!latest || (!latest.tank && !latest.flow)
-              ? <EmptyState icon="💧" title="No water readings" message="Ingest tank or flow readings for this device." />
+              ? <EmptyState icon="water" title="No water readings" message="Ingest tank or flow readings for this device." />
               : <JsonTable rows={[latest.tank, latest.flow].filter(Boolean) as GenericRecord[]} />}
           </Card>
           <Card title="Consumption summary">

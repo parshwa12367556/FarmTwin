@@ -50,7 +50,7 @@ export function FM15_Reports() {
           {downloadError && <p className="error-banner" style={{ marginTop: 12 }}>{downloadError}</p>}
         </Card>
         <Card title="Generated reports" subtitle={`${reports.length} artifacts`}>
-          {!reports.length ? <EmptyState icon="📄" title="No reports" message="Generate a report to see downloadable artifacts." /> :
+          {!reports.length ? <EmptyState icon="report" title="No reports" message="Generate a report to see downloadable artifacts." /> :
             <div className="entity-list">{reports.map((r, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(r.report_type ?? "Report")}</b> <Badge value={r.status ? String(r.status) : null} />

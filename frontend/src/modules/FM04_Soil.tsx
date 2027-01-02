@@ -112,7 +112,7 @@ export function FM04_Soil() {
           <Card title="Device calibration & thresholds" subtitle="Select a device to inspect and configure">
             <SelectField label="Device" value={historyDevice} onChange={(v) => void inspect(v)} options={[{ value: "", label: "Select a device…" }, ...deviceOptions.slice(1)]} />
             <p className="small muted">{historyError}</p>
-            {!historyDevice ? <EmptyState icon="🧪" title="No device selected" message="Choose a registered device to view calibration and alarm limits." /> : (
+            {!historyDevice ? <EmptyState icon="soil" title="No device selected" message="Choose a registered device to view calibration and alarm limits." /> : (
               <div className="form-stack">
                 <h4 className="subhead">Thresholds {thresholds?.configured ? "(configured)" : "(default)"}</h4>
                 <div className="form-row">
@@ -164,7 +164,7 @@ export function FM04_Soil() {
             <JsonTable rows={latest} empty="No soil readings ingested yet." />
           </Card>
           <Card title="Soil history" subtitle={historyDevice ? `${history.length} readings · ${historyDevice}` : "Select a device to plot trends"}>
-            {!history.length ? <EmptyState icon="📈" title="No history" message="Ingest readings to plot moisture and pH trends." /> : (
+            {!history.length ? <EmptyState icon="chart" title="No history" message="Ingest readings to plot moisture and pH trends." /> : (
               <>
                 <LineChart title="Soil moisture" points={moistureSeries} unit="%" />
                 <LineChart title="Soil pH" points={phSeries} color="#176B45" />
@@ -172,7 +172,7 @@ export function FM04_Soil() {
             )}
           </Card>
           <Card title="Crop soil profiles" subtitle={`${profiles.length} configured crops`}>
-            {profiles.length === 0 ? <EmptyState icon="🌾" title="No crop profiles" message="Soil crop profiles appear here when configured in the backend." /> :
+            {profiles.length === 0 ? <EmptyState icon="soil" title="No crop profiles" message="Soil crop profiles appear here when configured in the backend." /> :
               <JsonTable rows={profiles} />}
           </Card>
           <Card title="Reading timestamps">

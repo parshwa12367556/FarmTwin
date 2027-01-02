@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api, ApiError, setSession } from "../api";
 import type { UserProfile } from "../types";
 import { StatusMessage, TextField } from "./ui";
+import { Icon } from "./icons";
 
 export function Login({ onSuccess }: { onSuccess: (user: UserProfile) => void }) {
   const [username, setUsername] = useState("");
@@ -80,13 +81,13 @@ export function Login({ onSuccess }: { onSuccess: (user: UserProfile) => void })
     <div className="login-view">
       <div className="login-card">
         <div className="brand">
-          <span className="brand-icon" aria-hidden="true">🌱</span>
-          <span className="brand-text">FarmTwin <small>Farm Digital Twin</small></span>
+          <span className="brand-icon" aria-hidden="true"><Icon name="leaf" size={26} /></span>
+          <span className="brand-text">FarmTwin <small>Smart Agriculture Platform</small></span>
         </div>
         <h2>{mode === "login" ? "Sign in" : mode === "forgot" ? "Reset password" : "Choose a new password"}</h2>
         <p className="muted small">
           {mode === "login"
-            ? "Sign in with your FarmTwin account to connect to your live farm."
+            ? "Sign in with your FarmTwin account to view your workspace and registered farm data."
             : "Request a password reset link or token using your registered username."}
         </p>
 

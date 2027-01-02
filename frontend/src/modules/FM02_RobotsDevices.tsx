@@ -104,7 +104,7 @@ export function FM02_RobotsDevices({ onGoSetup }: { onGoSetup: () => void }) {
 
         <div className="detail-stack">
           <Card title="Robots" subtitle={`${robots.length} registered`}>
-            {robots.length === 0 ? <EmptyState icon="🤖" title="No robots" message="Register a robot to link devices and commands." /> :
+            {robots.length === 0 ? <EmptyState icon="robot" title="No robots" message="Register a robot to link devices and commands." /> :
               <div className="entity-list">{robots.map((r, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(r.name)}</b> <Badge value={r.status ? String(r.status) : null} /> <Badge value={r.operational_status ? String(r.operational_status) : null} />
@@ -130,7 +130,7 @@ export function FM02_RobotsDevices({ onGoSetup }: { onGoSetup: () => void }) {
           </Card>
 
           <Card title="Devices" subtitle={`${devices.length} registered`}>
-            {devices.length === 0 ? <EmptyState icon="📡" title="No devices" message="Register an ESP32 device to ingest telemetry." /> :
+            {devices.length === 0 ? <EmptyState icon="alert" title="No devices" message="Register an ESP32 device to ingest telemetry." /> :
               <div className="entity-list">{devices.map((d, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(d.name ?? d.device_id)}</b> <Badge value={d.status ? String(d.status) : null} /> <Badge value={d.connectivity_status ? String(d.connectivity_status) : null} />

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { fmtVal, pretty, statusTone } from "../utils";
+import { Icon } from "./icons";
+import { friendlyMessage } from "../featureNames";
 
 export function Badge({ value, children }: { value?: string | null; children?: ReactNode }) {
   const label = children ?? pretty(value);
@@ -32,7 +34,7 @@ export function Card({
 }
 
 export function EmptyState({
-  icon = "◌", title, message, action,
+  icon = "leaf", title, message, action,
 }: {
   icon?: string;
   title: string;
@@ -41,7 +43,7 @@ export function EmptyState({
 }) {
   return (
     <div className="empty-state">
-      <div className="empty-icon" aria-hidden="true">{icon}</div>
+      <div className="empty-icon" aria-hidden="true"><Icon name={icon} size={22} /></div>
       <h4>{title}</h4>
       <p className="muted">{message}</p>
       {action && <div className="empty-action">{action}</div>}
@@ -62,7 +64,7 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
   if (!message) return null;
   return (
     <div className="error-banner" role="alert">
-      <span>{message}</span>
+      <span>{friendlyMessage(message)}</span>
       {onRetry && <button type="button" className="link-btn" onClick={onRetry}>Retry</button>}
     </div>
   );
@@ -186,5 +188,5 @@ export function SelectField({
 
 export function StatusMessage({ kind, text }: { kind: "error" | "success" | "info"; text: string }) {
   if (!text) return null;
-  return <div className={`notice notice-${kind}`} role={kind === "error" ? "alert" : "status"}>{text}</div>;
+  return <div className={`notice notice-${kind}`} role={kind === "error" ? "alert" : "status"}>{friendlyMessage(text)}</div>;
 }

@@ -4,7 +4,8 @@ import type { GenericRecord } from "../types";
 import { asArray, fmtAgo, fmtTime, pretty } from "../utils";
 import { ModuleShell } from "../components/ModuleShell";
 import { useModuleData } from "../components/hooks";
-import { Badge, Card, EmptyState, JsonTable, SelectField, TextField } from "../components/ui";
+import { Badge, Card, EmptyState, SelectField, TextField } from "../components/ui";
+import { ALERT_MODULE_OPTIONS, featureLabel } from "../featureNames";
 
 export function FM13_Alerts() {
   const m = useModuleData({
@@ -32,11 +33,11 @@ export function FM13_Alerts() {
       <div className="ops-grid">
         <div className="detail-stack">
           <Card title="Alerts" subtitle={`${alerts.length} records`}>
-            {!alerts.length ? <EmptyState icon="🔔" title="No alerts" message="Alerts raised by modules or threshold rules appear here." /> :
+            {!alerts.length ? <EmptyState icon="bell" title="No alerts" message="Alerts raised by modules or threshold rules appear here." /> :
               <div className="entity-list">{alerts.map((a, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(a.message ?? "Alert")}</b> <Badge value={a.severity ? String(a.severity) : null} /> <Badge value={a.status ? String(a.status) : null} />
-                    <div className="muted small">{pretty(String(a.module ?? ""))} · {pretty(String(a.category ?? ""))} · {fmtTime(String(a.created_at ?? ""))}</div>
+                    <div className="muted small">{featureLabel(String(a.module ?? ""))} · {pretty(String(a.category ?? ""))} · {fmtTime(String(a.created_at ?? ""))}</div>
                   </div>
                   {!["cleared", "acknowledged"].includes(String(a.status)) && <button type="button" className="btn ghost small" onClick={async () => {
                     try { await m.run(() => api.updateAlert(String(a.alert_id ?? a.id), "cleared"), "Alert cleared."); }
@@ -51,7 +52,7 @@ export function FM13_Alerts() {
             }}>
               <h4 className="subhead">Raise alert</h4>
               <div className="form-row">
-                <TextField label="Module" value={module} onChange={setModule} required />
+                <SelectField label="Source area" value={module} onChange={setModule} options={ALERT_MODULE_OPTIONS} />
                 <TextField label="Category" value={category} onChange={setCategory} required />
                 <SelectField label="Severity" value={severity} onChange={setSeverity}
                   options={["info", "warning", "critical"].map((v) => ({ value: v, label: v }))} />
@@ -63,7 +64,7 @@ export function FM13_Alerts() {
         </div>
         <div className="detail-stack">
           <Card title="Alert rules" subtitle={`${rules.length} configured`}>
-            {!rules.length ? <EmptyState icon="📏" title="No rules" message="Threshold rules evaluate incoming telemetry." /> :
+            {!rules.length ? <EmptyState icon="settings" title="No rules" message="Threshold rules evaluate incoming telemetry." /> :
               <div className="entity-list">{rules.map((r, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(r.name)}</b> <Badge value={r.enabled ? "active" : "inactive"} />
@@ -96,7 +97,7 @@ export function FM13_Alerts() {
             </form>
           </Card>
           <Card title="Notifications" subtitle={`${notifications.length} total`}>
-            {!notifications.length ? <EmptyState icon="✉️" title="No notifications" message="System notifications appear here." /> :
+            {!notifications.length ? <EmptyState icon="report" title="No notifications" message="System notifications appear here." /> :
               <div className="entity-list">{notifications.map((n, i) => (
                 <div key={i} className="entity-row">
                   <div><b>{String(n.title ?? n.message ?? "Notification")}</b>

@@ -3,6 +3,8 @@ import { api } from "../api";
 import type { GenericRecord, UserProfile } from "../types";
 import { asArray, downloadBlob, fmtAgo, fmtTime, fmtVal, pretty } from "../utils";
 import { Badge, Card, EmptyState, ErrorBanner, JsonTable, Loading, SelectField, StatusMessage, TextField } from "./ui";
+import { ALERT_MODULE_OPTIONS, featureLabel } from "../featureNames";
+import { permissionLabel } from "../permissionLabels";
 
 type OpTab = "alerts" | "resources" | "reports" | "integration" | "settings" | "account";
 
@@ -123,11 +125,11 @@ function AlertsTab({ data, run }: { data: Record<string, unknown>; run: RunFn })
   return (
     <div className="ops-grid">
       <Card title="Active & historical alerts" subtitle={`${alerts.length} records`}>
-        {alerts.length === 0 ? <EmptyState icon="🔔" title="No alerts" message="Alerts raised by modules will appear here." /> :
+        {alerts.length === 0 ? <EmptyState icon="bell" title="No alerts" message="Alerts raised by modules will appear here." /> :
           <div className="entity-list">{alerts.map((a, i) => (
             <div key={i} className="entity-row">
               <div><b>{String(a.message ?? a.id ?? "Alert")}</b> <Badge value={String(a.severity ?? "")} />
-                <div className="muted small">{pretty(String(a.module ?? ""))} · {pretty(String(a.category ?? ""))} · {fmtTime(String(a.created_at ?? ""))} · {pretty(String(a.status ?? ""))}</div>
+                <div className="muted small">{featureLabel(String(a.module ?? ""))} · {pretty(String(a.category ?? ""))} · {fmtTime(String(a.created_at ?? ""))} · {pretty(String(a.status ?? ""))}</div>
               </div>
               {String(a.status ?? "") !== "resolved" && (
                 <button type="button" className="btn ghost small" onClick={() => void run(() => api.updateAlert(String(a.alert_id ?? a.id), "resolved"), "Alert resolved.")}>Resolve</button>
@@ -141,7 +143,7 @@ function AlertsTab({ data, run }: { data: Record<string, unknown>; run: RunFn })
         }}>
           <h4 className="subhead">Raise alert</h4>
           <div className="form-row">
-            <TextField label="Module" value={module} onChange={setModule} required />
+            <SelectField label="Source area" value={module} onChange={setModule} options={ALERT_MODULE_OPTIONS} />
             <TextField label="Category" value={category} onChange={setCategory} required />
             <SelectField label="Severity" value={severity} onChange={setSeverity}
               options={["low", "medium", "high", "critical"].map((v) => ({ value: v, label: v }))} />
@@ -153,7 +155,7 @@ function AlertsTab({ data, run }: { data: Record<string, unknown>; run: RunFn })
 
       <div className="detail-stack">
         <Card title="Safety faults" subtitle={`${faults.length} records`}>
-          {faults.length === 0 ? <EmptyState icon="⚠️" title="No faults" message="No safety faults have been reported." /> :
+          {faults.length === 0 ? <EmptyState icon="alert" title="No faults" message="No safety faults have been reported." /> :
             <div className="entity-list">{faults.map((f, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(f.fault_type ?? "Fault")}</b> <Badge value={String(f.severity ?? "")} />
@@ -184,7 +186,7 @@ function AlertsTab({ data, run }: { data: Record<string, unknown>; run: RunFn })
         </Card>
 
         <Card title="Alert rules" subtitle={`${rules.length} configured`}>
-          {rules.length === 0 ? <EmptyState icon="📏" title="No rules" message="Threshold rules evaluate incoming telemetry." /> :
+          {rules.length === 0 ? <EmptyState icon="settings" title="No rules" message="Threshold rules evaluate incoming telemetry." /> :
             <div className="entity-list">{rules.map((r, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(r.name ?? "Rule")}</b> <Badge value={r.enabled ? "active" : "inactive"} />
@@ -213,7 +215,7 @@ function AlertsTab({ data, run }: { data: Record<string, unknown>; run: RunFn })
         </Card>
 
         <Card title="Notifications" subtitle={`${notifications.length} total`}>
-          {notifications.length === 0 ? <EmptyState icon="✉️" title="No notifications" message="System notifications appear here." /> :
+          {notifications.length === 0 ? <EmptyState icon="report" title="No notifications" message="System notifications appear here." /> :
             <div className="entity-list">{notifications.map((n, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(n.title ?? n.message ?? "Notification")}</b>
@@ -342,7 +344,7 @@ function ReportsTab({ data, run }: { data: Record<string, unknown>; run: RunFn }
       </Card>
       <div className="detail-stack">
         <Card title="Reports" subtitle={`${reports.length} generated`}>
-          {reports.length === 0 ? <EmptyState icon="📄" title="No reports" message="Generate a report to see downloadable artifacts." /> :
+          {reports.length === 0 ? <EmptyState icon="report" title="No reports" message="Generate a report to see downloadable artifacts." /> :
             <div className="entity-list">{reports.map((r, i) => (
               <div key={i} className="entity-row">
                 <div><b>{String(r.report_type ?? "Report")}</b> <Badge value={String(r.status ?? "")} />
@@ -477,7 +479,7 @@ function AccountTab({ user, data, run, onUserUpdate }: { user: UserProfile; data
           <div><span className="muted">MFA</span><Badge value={user.mfa_enabled ? "active" : "inactive"} /></div>
           <div><span className="muted">Permissions</span><b>{user.permissions.length} granted</b></div>
         </div>
-        <p className="small muted">Permissions: {user.permissions.join(", ") || "none"}</p>
+        <p className="small muted">Access: {user.permissions.map((p) => permissionLabel(p)).join(" · ") || "none"}</p>
         <form className="form-stack subform" onSubmit={async (e) => {
           e.preventDefault();
           const res = await run(() => api.changePassword(curPw, newPw), "Password changed.");
